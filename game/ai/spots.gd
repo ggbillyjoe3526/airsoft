@@ -86,8 +86,9 @@ func place(e: GameEvent, now: float, w: BotWorld, pings: Pings) -> Character:
 ## is on (_first_under): an enemy is marked, a teammate there hides whoever is behind them. Else, as far as a ping
 ## reaches, not only to what the view meets (owner, 2026-11-20: one tap should spot), the one a ping would mark
 ## (Pings.enemy_under_view): a view on the crate they peek over, or the trunk beside them, still marks them, by the
-## bots' sight rules. Framed in the crosshair (frame_cone_deg, ZS1: `drawn_deg` the crosshair's reach as the player's screen
-## drew it, -1 not given) the night's dark hides nobody; out to spot_cone_deg it does, as the bots' night sight has it.
+## bots' sight rules. Framed in the crosshair (frame_cone_deg, ZS1: `drawn_deg` the crosshair's reach as the
+## player's screen drew it, -1 not given) the night's dark hides nobody; out to spot_cone_deg it does, as the bots'
+## night sight has it.
 func under_view(spotter: Character, eye: Vector3, dir: Vector3, w: BotWorld, pings: Pings,
 		drawn_deg: float = -1.0) -> Character:
 	var first := _first_under(spotter, eye, dir, w)

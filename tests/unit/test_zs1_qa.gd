@@ -105,7 +105,8 @@ func test_smoke_between_hides_them() -> void:
 	g.popped = true
 	g.smoking = 10.0
 	var v := _view_of(_at(orange, config.aim_height_fraction))
-	assert_false(BotSenses.smoke_clear(bots.world, v[0], _at(orange, config.aim_height_fraction)), "premise: dense smoke")
+	var chest := _at(orange, config.aim_height_fraction)
+	assert_false(BotSenses.smoke_clear(bots.world, v[0], chest), "premise: dense smoke")
 	assert_null(bots.spots.on_crosshair(you, v[0], v[1], bots.world))
 
 
