@@ -8,7 +8,9 @@ extends SceneTree
 ## Lines through more bush or smoke than a bot sees through are counted apart (hidden: the player may see leaves or
 ## smoke there). Near misses too: a look NEAR_MISS m beside the chest (either side) or the head, meeting no body, at an
 ## enemy whose chest is in a clear line from the eyes (no wall, no more bush or smoke than a bot sees through, the dark
-## apart): framed in the crosshair's gap. "Seen" here is the game's own sight test, not a picture of the screen.
+## apart): framed in the crosshair's gap. At night, for an enemy past the bots' night sight (range_between), looks
+## DARK_OFF_DEG off their chest across the view, meeting no body: the share marked at each angle (inside
+## PingConfig.spot_dark_cone_deg they should be, past it not). "Seen" here is the game's own sight test, not a picture of the screen.
 ## Measured, never asserted.
 ##   godot --headless --path . -s res://tools/crosshair_spot_probe.gd -- [seconds a match] [maps, comma separated]
 
@@ -22,6 +24,7 @@ const EVERY_TICKS := 30
 ## Beside the chest and the head (m, across the body): off a standing body's hit volume (about 0.25 m a side).
 const NEAR_MISS: Array[float] = [-0.45, 0.45]
 const NEAR_HEAD := 0.35
+const DARK_OFF_DEG: Array[float] = [0.5, 1.5, 3.0]
 
 var _hit := RayHit.new()
 var _volume := Hitbox.Volume.new()
@@ -120,6 +123,38 @@ func _near(s: Character, e: Character, eye: Vector3, state: GameState, bots: Bot
 			_count("near miss: nobody (%s)" % ("dark" if not BotSenses.made_out(flat, s, e, w) else "lit"))
 		elif got != e:
 			_count("near miss: another enemy marked")
+	if w.night == null or BotSenses.made_out(flat, s, e, w):
+		return
+	var to_chest := (chest - eye).normalized()
+	for deg in DARK_OFF_DEG:
+		for sign: float in [-1.0, 1.0]:
+			var dir := to_chest.rotated(Vector3.UP, deg_to_rad(deg) * sign)
+			if _any_body(s, eye, dir, state, w):
+				continue
+			_count("dark %.1f" % deg)
+			if _marks(s, eye, dir, bots) == e:
+				_count("dark %.1f marked" % deg)
+
+
+func _any_body(s: Character, eye: Vector3, dir: Vector3, state: GameState, w: BotWorld) -> bool:
+	for c in state.characters:
+		if c == s or not Elimination.is_in_play(c):
+			continue
+		Hitbox.build_volume(c, w.tuning.hits, _volume)
+		if Hitbox.ray_character(eye, dir, w.tuning.pings.reach, _volume) < INF:
+			return true
+	return false
+
+
+func _marks(s: Character, eye: Vector3, dir: Vector3, bots: BotController) -> Character:
+	var yaw := s.yaw
+	var pitch := s.pitch
+	s.yaw = atan2(-dir.x, -dir.z)
+	s.pitch = asin(clampf(dir.y, -1.0, 1.0))
+	var got := bots.spots.under_view(s, eye, dir, bots.world, bots.pings)
+	s.yaw = yaw
+	s.pitch = pitch
+	return got
 
 
 func _line(s: Character, e: Character, eye: Vector3, p: Vector3, state: GameState, bots: BotController) -> void:
@@ -190,8 +225,13 @@ func _report(title: String) -> void:
 			% [title, seen, missed, 100.0 * missed / maxf(1.0, seen), hidden, near]
 			+ " a body in view, %d marked nobody or another (%.1f %%)" % [near_missed,
 			100.0 * near_missed / maxf(1.0, near)])
+	for deg in DARK_OFF_DEG:
+		var n: int = _tally.get("dark %.1f" % deg, 0)
+		if n > 0:
+			print("    in the dark past night sight, %.1f° off the chest: %d looks, %.1f %% marked" % [deg, n,
+					100.0 * _tally.get("dark %.1f marked" % deg, 0) / n])
 	var keys := _tally.keys()
 	keys.sort()
 	for key: String in keys:
-		if key.contains("miss"):
+		if key.contains("miss") and not key.begins_with("dark"):
 			print("    %s: %d" % [key, _tally[key]])

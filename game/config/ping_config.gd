@@ -33,6 +33,11 @@ extends Resource
 ## marked, the spotter's bot teammates within spot_share_radius (m) of them hear where they are every spot_share_gap
 ## (s), and go after them or watch them as their own play decides; teammates further off carry on.
 @export var spot_cone_deg: float = 4.0
+## At night the dark hides nobody whose chest or head the view passes within spot_dark_cone_deg of (ZS1): framed in the
+## crosshair. The default cross reaches 11 px from the middle (gap 4, size 7: HudPrefs) at 1080p, about 0.62° at the
+## default 87° view, and opens wider on the move; 1° holds a body framed in it. The rest of spot_cone_deg keeps the
+## bots' night sight, so tapping Z across the dark marks nobody you can't make out.
+@export var spot_dark_cone_deg: float = 1.0
 @export var spot_time: float = 10.0
 @export var spot_share_radius: float = 30.0
 @export var spot_share_gap: float = 1.0

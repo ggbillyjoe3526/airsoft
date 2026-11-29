@@ -2,9 +2,9 @@ extends GutTest
 ## ZS1 (owner's playtest, 2026-11-29): right click while running with ALT aims down sights, the run coming back once
 ## the sight is let go with ALT still held; and a single tap of Z with the crosshair on an enemy spots them at all
 ## times: in the dark, on their legs up close, on legs showing under cover that hides their chest and head, through a
-## bush's gaps; a near miss in the dark too. A wall, smoke you can't see through, a teammate in front and a flash's
-## dazzle still hide them (smoke: test_zs1_qa). On an open field, headless: you (team 0) with two bot teammates and
-## one opponent nobody drives, as CW1's tests.
+## bush's gaps; framed in the crosshair in the dark too, but not a tap well off a bot in the dark. A wall, smoke you
+## can't see through, a teammate in front and a flash's dazzle still hide them (smoke: test_zs1_qa). On an open
+## field, headless: you (team 0) with two bot teammates and one opponent nobody drives, as CW1's tests.
 
 const DT := 1.0 / 60.0
 const KILL_Y := -10.0
@@ -27,6 +27,8 @@ const KNEE := 0.28
 const THIGH := 0.4
 ## Half a metre beside the chest, across the view: off the hit volume, inside the cone (40 m off: 0.7 degrees).
 const NEAR_MISS := Vector3(0.0, 0.0, 0.5)
+## Two metres beside the chest: 40 m off, about 2.9 degrees, inside spot_cone_deg, outside spot_dark_cone_deg.
+const WIDE_MISS := Vector3(0.0, 0.0, 2.0)
 
 var tuning: SimTuning = SimTuning.load_default()
 var config: BotConfig = BotConfig.load_default().duplicate() as BotConfig
@@ -212,7 +214,15 @@ func test_at_night_a_near_miss_framed_in_the_crosshair_spots_them_too() -> void:
 	var point := _at(orange, config.aim_height_fraction) + NEAR_MISS
 	assert_null(bots.spots.on_crosshair(you, eye, (point - eye).normalized(), bots.world), "off their hit volume")
 	assert_false(_cone_marks(point), "the old rule: the dark hid them")
-	assert_true(_spot_toward(point), "the cone, the dark apart, spots them")
+	assert_true(_spot_toward(point), "framed in the crosshair, the dark apart, spots them")
+
+
+func test_at_night_a_tap_well_off_a_bot_in_the_dark_marks_nobody_but_by_day_it_does() -> void:
+	_squad(ENEMY_FAR)
+	var point := _at(orange, config.aim_height_fraction) + WIDE_MISS
+	assert_true(_cone_marks(point), "by day the forgiving cone takes them, 3 degrees off")
+	bots.world.night = NightField.build(map, config, true)
+	assert_false(_spot_toward(point), "at night, past the crosshair's frame, the dark hides them")
 
 
 func test_a_flash_dazzle_hides_them() -> void:
@@ -224,12 +234,19 @@ func test_a_flash_dazzle_hides_them() -> void:
 func test_a_teammate_in_front_takes_the_crosshair() -> void:
 	_squad(ENEMY_AT)
 	var mate := state.characters[MATE]
-	mate.position = Vector3(-20.0, 0.0, 20.0)
+	for b in bots.world.bots:
+		if b.character == mate:
+			bots.world.bots.erase(b) # stands where it is put, as a player would (a bot might crouch for cover)
+			break
+	mate.position = Vector3(-14.0, 0.0, 20.0) # the view crosses its chest, not the gap at its neck
 	var eye := BotSenses.eye_of(you, tuning)
 	var dir := (_at(orange, config.aim_height_fraction) - eye).normalized()
 	assert_null(bots.spots.on_crosshair(you, eye, dir, bots.world), "your teammate is under the crosshair")
+	var hit := _spot_toward(_at(orange, config.aim_height_fraction))
+	assert_false(hit, "a tap on your teammate spots nobody behind")
 	mate.position = SPOTS[MATE]
 	assert_eq(bots.spots.on_crosshair(you, eye, dir, bots.world), orange, "stepped aside: the opponent")
+	assert_true(_spot_toward(_at(orange, config.aim_height_fraction)))
 
 
 func test_reach_still_bounds_it() -> void:

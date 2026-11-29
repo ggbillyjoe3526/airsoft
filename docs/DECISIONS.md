@@ -738,8 +738,10 @@ The pipeline's protocol is `pipeline/README.md`; its policy `docs/PROCESS.md`.
   all times").** Any part of their hit volume first under the crosshair, nothing drawn in front, within the ping's
   reach, by day or night and through a bush's counted leaves (the view reaching them is a gap you see them through):
   the bots' view cone, night sight and bush depth play no part. Smoke thicker than the bots see through, a teammate in
-  front and a flash's dazzle still hide them. Off every body the forgiving cone stays, with the bots' sight rules but
-  never the dark, so a bot framed in the crosshair's gap at night is spotted as by day.
+  front (a tap on them spots nobody behind) and a flash's dazzle still hide them. Off every body the forgiving cone
+  stays, with the bots' sight rules; within `PingConfig.spot_dark_cone_deg` (1°: framed in the default cross) the dark
+  hides nobody, so a bot just off the crosshair's middle at night is spotted as by day, while a tap well off them in
+  the dark (out to the 4° cone) marks nobody the bots' night sight couldn't make out.
 - **Bots ask the nearest teammate within 30 m for a magazine, and bring one when asked (2026-10-15, MG1).** Fights and
   cover come first. Dev settings › Bots run low on BBs (a cheat, off) shows the bot side.
 - **Routes are searched one a tick, bots and walk-offs sharing the turn (2026-10-18, BE1).** The search is Godot's
