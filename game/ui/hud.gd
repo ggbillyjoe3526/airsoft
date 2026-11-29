@@ -1149,9 +1149,10 @@ func update(state: GameState, zoom: float, delta: float) -> void:
 	# The crosshair's gap is the spread a shot really has now (Accuracy.crosshair_spread), on this screen at this zoom.
 	# A bomb in hand (MC1) keeps the crosshair, at no spread, to throw by.
 	var bomb_in_hand := c.grenades.readied != Grenade.Kind.NONE
-	_show_cross = in_play and c.aim_raise < Accuracy.CROSSHAIR_HIDDEN_RAISE and not a.replicas.is_empty() and (not a.holstered or bomb_in_hand)
+	_show_cross = in_play and c.aim_raise < Accuracy.CROSSHAIR_HIDDEN_RAISE and not a.replicas.is_empty() \
+			and (not a.holstered or bomb_in_hand)
 	if _show_cross:
-		var spread := 0.0 if bomb_in_hand else Accuracy.crosshair_spread(c)
+		var spread := Accuracy.crosshair_spread(c)
 		var half_fov := deg_to_rad(_view.vertical_fov(zoom)) * 0.5
 		# On the screen, not the HUD's scaled root: the crosshair keeps its own size.
 		_gap = CrosshairDraw.gap(_prefs, tan(spread) / tan(half_fov) * size.y * _hud_size * 0.5)

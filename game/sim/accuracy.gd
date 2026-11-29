@@ -15,10 +15,13 @@ const CROSSHAIR_HIDDEN_RAISE := 0.5
 
 
 ## The spread the crosshair shows for `c` now (rad, from the middle to its gap): CROSSHAIR_SIGMAS of the replica in
-## hand's spread at `c`'s spread_scale; 0 with none in hand.
+## hand's spread at `c`'s spread_scale; 0 with none in hand, or a bomb readied (MC1: the crosshair stays, at no
+## spread, to throw by).
 static func crosshair_spread(c: Character) -> float:
 	var r := c.armament.replica()
-	return deg_to_rad(r.spread_deg * c.spread_scale) * CROSSHAIR_SIGMAS if r != null else 0.0
+	if r == null or c.grenades.readied != Grenade.Kind.NONE:
+		return 0.0
+	return deg_to_rad(r.spread_deg * c.spread_scale) * CROSSHAIR_SIGMAS
 
 
 ## The spread multiplier `c`'s state calls for now (before settling): movement times stance times the sight.
