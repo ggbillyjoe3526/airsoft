@@ -64,8 +64,9 @@ func clear() -> void:
 	_next_share = -INF
 
 
-## A PING event `e` with value2 PING_SPOT (Simulation) at `now`: the enemy under its pinger's view (Pings
-## .enemy_under_view, spot_cone_deg) is marked for the pinger's team and told to their bot teammates near them at once.
+## A PING event `e` with value2 PING_SPOT (Simulation) at `now`: the enemy `under_view` finds (the body first under
+## the crosshair, where a teammate hides whoever is behind; else framed in the crosshair, the dark apart; else the
+## spot_cone_deg cone with the dark) is marked for the pinger's team and told to their bot teammates near them at once.
 ## Returns them, or null when nobody is under the view or the pinger is out.
 func place(e: GameEvent, now: float, w: BotWorld, pings: Pings) -> Character:
 	var spotter := w.character(e.actor)
@@ -132,7 +133,7 @@ func framed_deg(spotter: Character) -> float:
 
 
 ## The enemy whose hit volume is the first body under the crosshair (_first_under), else null: a teammate first, or
-## nobody.
+## nobody. The crosshair rule alone, for the tests; the game asks `under_view`.
 func on_crosshair(spotter: Character, eye: Vector3, dir: Vector3, w: BotWorld) -> Character:
 	var first := _first_under(spotter, eye, dir, w)
 	return first if first != null and first.team != spotter.team else null

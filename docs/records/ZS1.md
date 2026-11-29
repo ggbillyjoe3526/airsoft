@@ -13,7 +13,8 @@ The owner's playtest notes (2026-11-29), items 1 and 2 (item 3, Subway's layout,
 | 2026-11-29 | 3 | Opus 5.5 (build thread) | ✓ | 6/8 Retry | checks 1, 8: the 1° night frame left out the dynamic crosshair, so a bot inside the cross opened on the move (AEG running: a 2.3° gap) was not spotted at night; docs claimed it was |
 | 2026-11-29 | 4 | Opus 5.5 (build thread) | ✓ | 6/8 Retry | checks 1, 8: the night frame was the default dynamic cross at 1080p and 87°, not the one on screen: a static cross on the move framed far wider than drawn, a long-armed cross or FOV 110 narrower |
 | 2026-11-29 | 5 | Opus 5.5 (build thread) | ✓ | 6/8 Retry | checks 6, 8 (past the four tries: the owner's ruling, keep fixing until the critic passes): with the sight up through a 6× scope the 1° floor sat about 106 px off the reticle, so a tap well beside a bot in the dark marked them; a record line over 120 columns |
-| 2026-11-29 | 6 | Opus 5.5 (build thread) | ✓ | pending | – |
+| 2026-11-29 | 6 | Opus 5.5 (build thread) | ✓ | 7/8 Retry | check 7: `Spots.place`'s doc still named the old cone rule over the line that now calls `under_view` |
+| 2026-11-29 | 7 | Opus 5.5 (build thread) | ✓ | pending | – |
 
 ## Decisions
 
@@ -61,7 +62,9 @@ The owner's playtest notes (2026-11-29), items 1 and 2 (item 3, Subway's layout,
   still miss: the cloud is what the player sees there), a teammate first under the crosshair, and a flash's dazzle. A
   near miss still wants the chest or head seen past walls, bushes and smoke. A walk-off's body is passed by the
   crosshair (it is fading out; QA's test), and a view through the gap between a body's chest and head capsules goes on
-  to the cone, as a BB would fly it.
+  to the cone, as a BB would fly it. Past the ping's reach (`PingConfig.reach`, 120 m since CW1, kept): Woodland's long
+  field runs about 176 m, so a bot past 120 m in plain view is not spotted; one value to change if the owner wants
+  more (check N71).
 - **Cost.** One spot walks the characters once (`Hitbox.may_touch` skips all but those near the line), builds at most
   a few hit volumes and casts one sight ray and a smoke check; reused volume and ray, nothing allocated.
 - `tests/unit/test_bp13_part2_qa.gd.uid` comes along: Godot wrote the missing uid on import (CLAUDE.md §9: commit
