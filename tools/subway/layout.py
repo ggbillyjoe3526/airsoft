@@ -432,20 +432,27 @@ DEAD_W = [(x, z) for x in (-53.6, -52.8) for z in (6.4, 7.2, 8.0, 8.8)]         
 DEAD_E = [(x, z) for x in (80.4, 81.2) for z in (-12.0, -11.2, -10.4, -9.6)]    # the north tunnel's blocked end
 # Forward spawns (RS1, 2026-11-17): where a hit player may come back mid-round besides the start, by name and floor
 # (the level's height the floor is found nearest): the Street team's concourse and lift landing, the Tunnel team's
-# east passage and the north platform's east end.
+# east passage, the south train's east end and the north tunnel. A place may carry its spots' half spacing (x, z m;
+# 0.5 each, 1 m apart, when it doesn't). BS1 (the owner, 2026-11-29): the Tunnel team's three spread round both bomb
+# sites, 2 m apart where the floor allows, so respawned defenders don't come back as one bunch (the north platform's
+# east end, 1 m apart beside the east passage, sent both back to the same two posts).
 FORWARD_W = [("Concourse", -15.0, 0.0, C), ("Lift landing", -44.0, -3.2, P)]
-FORWARD_E = [("East passage", 47.0, 0.0, P), ("North platform east", 46.0, -7.5, P)]
+FORWARD_E = [("East passage", 47.4, -0.2, P, 0.5, 2.5), ("South train east", 49.9, 10.8, P, 1.0, 0.5),
+             ("North tunnel", 52.9, -10.7, T, 1.0, 1.0)]
 # MB1: flag B stands on the north platform, between its east hoarding and booth (it stood on the stair's half landing,
 # 8 m from A: one fight at the stair top decided every round). The two poles are now a platform apart, each 12 m from
 # a lower-hall door, the east passage the defenders' way between them and the stair the attackers' way in behind both.
 FLAGS = [(33.5, 10.75, P), (33.0, -7.8, P)]    # A in the south train's first car, B on the north platform
 POLE_HEIGHT = 2.1                                     # the poles drawn this tall: a car is 2.4 m inside
-# Plant The Bomb (PB1): the sites, A first, each (x, z, floor, radius m): A on the south platform and B on the north,
-# each just east of the lower hall's doors and behind the works hoarding and the staff booth as the Tunnel end sees
-# them, a crate inside the ring to arm the bomb behind; 3.5 m, as wide as a platform, not the game's 4.5. (First tried:
-# A in the south train's first car, where its one door was a funnel no carrier got through, then both 8 m further
-# east in the hoardings' chicane, in plain sight of the tunnel mouths: the bots' attackers took 26 % of rounds.)
-BOMB_SITES = [(25.5, 7.3, P, 3.5), (25.5, -7.3, P, 3.5)]
+# Plant The Bomb, the sites, A first, each (x, z, floor, radius m). BS1 (the owner's pick, 2026-11-29): A inside the
+# south train's first car beside flag A, its ring the car's width (in at the car's open door from the platform or along
+# the train from the second car's), and B on the north track bed
+# west of the engineering wagon, a step down off the platform. Until BS1 both stood on the platforms just east of the
+# lower hall's doors, their 3.5 m rings out over the platform edge, one short walk apart for the defenders: they held
+# both from one huddle and the bots' attackers took 58 % of rounds. (Also tried: A in the first car, whose one door was
+# a funnel no carrier got through; both in the hoardings' chicane in sight of the tunnel mouths, 26 %; the stair top and
+# the south train, 63 %; the platforms' far ends, 32 %.)
+BOMB_SITES = [(37.0, 10.75, P, 1.6), (32.5, -10.75, T, 1.75)]
 OT_FLAG = (12.0, 2.4, P)                              # the lower hall's west end
 # Bots' lanes, Street end to Tunnel end: (x, z, y) points on the floor. Each ends by the flags, not in the tunnel: a
 # defender (Attack / Defend, the Tunnel team) holds its lane's last point or the one before (RoundPlanner), so the last
@@ -460,18 +467,22 @@ OT_FLAG = (12.0, 2.4, P)                              # the lower hall's west en
 # passage to the stair and the east passage (posts: the stair's lower flight and the east passage); sp down the spiral
 # stair to the south platform's west end, through the mid passage to the north platform and the lower hall to flag B.
 # Each lane has a point either side of the field's middle (x 11.95, between the two ends' spawns), about equally deep.
+# BS1 (2026-11-29): the posts spread round both bomb sites, no two lanes ending on one spot (n, sp and the old s ended
+# on B's east side or the stair's foot, so the defenders stood in two huddles): n the lower hall's north door and the
+# platform west of B; m the lower hall's south door and the south train east of A; s the half landing and the east
+# passage's south side; sp the north platform east of B and the track bed beyond it; np as before.
 LANES = {
     "n": [(-50, -3, C), (-44.85, -2.6, C), (-44.85, -2.8, P), (-44, -5.25, P), (-44, -7.3, P), (-20.5, -7.0, P),
-          (-7, -6.3, P), (7.5, -7.0, P), (16.4, -7.3, P), (26, -6.8, P), (37, -8.3, P)],
+          (-7, -6.3, P), (7.5, -7.0, P), (16.4, -7.3, P), (19.9, -4.7, P), (27.5, -7.0, P)],
     "m": [(-50, 0, C), (-44, 2.5, C), (-38.7, 1.49, C), (-24, 1.2, C), (-19, 1.2, C), (-10, 0, C), (-5, 1.2, C),
-          (1.9, 1.2, -14.0), (9, 1.2, -17.5), (13, 2, P), (19.7, 4.7, P), (26, 7.2, P), (36, 7.5, P), (46.5, 7.0, P)],
+          (1.9, 1.2, -14.0), (9, 1.2, -17.5), (13, 2, P), (19.7, 4.7, P), (26, 7.2, P), (24.0, 7.3, P), (44.0, 10.75, P)],
     "s": [(-50, 3, C), (-44, 4.5, C), (-38.7, 4.47, C), (-30, 7.5, C), (-10, 6, C), (-5, 8, C), (4, 7.2, C),
           (11, 7.8, C), (19, 7.5, C), (23.5, 6.5, C), (26, 0.5, C), (30.9, -0.5, -12.0), (36.2, -1.0, LANDING),
-          (41.5, 0, -16.0)],
+          (47.0, 4.0, P)],
     "np": [(-50, -4.5, C), (-38.7, -4.47, C), (-24, -6.0, C), (-14, -8.0, C), (-4, -7.2, C), (4.5, -7.2, C),
            (10, -8.5, C), (16, -8.0, C), (23.5, -6.5, C), (26, 0.5, C), (30.9, -0.5, -12.0), (36.2, -1.0, LANDING),
            (41.5, 0, -16.0), (46.5, -4.0, P)],
     "sp": [(-50, 1.5, C), (-38.7, 2.98, C), (-28.7, 6.6, C), (-28.7, 6.6, P), (-21, 7.2, P), (-20.5, 0, P),
-           (-20.5, -6.8, P), (-8, -6.5, P), (7.5, -6.8, P), (16.4, -3.0, P), (20, -1.0, P), (26, -6.8, P),
-           (37, -8.3, P)],
+           (-20.5, -6.8, P), (-8, -6.5, P), (7.5, -6.8, P), (16.4, -3.0, P), (20, -1.0, P), (42.5, -7.3, P),
+           (41.5, -10.75, T)],
 }

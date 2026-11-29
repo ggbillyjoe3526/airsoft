@@ -1,5 +1,6 @@
 extends GutTest
-## BP13 part 2: Subway's Hard Attack / Defend wait comes from the field's wait times the Hard scale, from the real row.
+## BP13 part 2: Subway's Hard Attack / Defend wait came from the field's wait times the Hard scale (13.3 s), from the
+## real row; since BS1 (its defenders' posts spread round the bomb sites) the row sets its own, 14.8 s.
 
 
 func _delay(level: StringName, mode: RoundState.Mode, team: int) -> float:
@@ -12,16 +13,16 @@ func _delay(level: StringName, mode: RoundState.Mode, team: int) -> float:
 	return Respawns.delay(rs, t.rounds, team)
 
 
-func test_subway_has_no_own_hard_defender_wait() -> void:
-	assert_eq(MapCatalog.read_file().find("subway").defender_respawn_hard, 0.0)
+func test_subway_has_its_own_hard_defender_wait_since_bs1() -> void:
+	assert_almost_eq(MapCatalog.read_file().find("subway").defender_respawn_hard, 14.8, 0.001)
 
 
-func test_subway_hard_attack_defend_defenders_wait_the_fields_wait_times_the_hard_scale() -> void:
+func test_subway_hard_attack_defend_defenders_wait_the_fields_own_hard_wait() -> void:
 	var base := SimTuning.load_default()
 	var field := MapCatalog.read_file().find("subway").defender_respawn
-	var want := minf(field * base.rounds.defender_respawn_scale[&"hard"], maxf(field, base.rounds.defender_respawn_most))
-	assert_almost_eq(_delay(&"hard", RoundState.Mode.ATTACK_DEFEND, 1), want, 0.001)
-	assert_almost_eq(want, 13.3, 0.001)
+	var scaled := minf(field * base.rounds.defender_respawn_scale[&"hard"], maxf(field, base.rounds.defender_respawn_most))
+	assert_almost_eq(scaled, 13.3, 0.001, "the scale's, which BS1's posts left the attackers 40.7 % at")
+	assert_almost_eq(_delay(&"hard", RoundState.Mode.ATTACK_DEFEND, 1), 14.8, 0.001)
 
 
 func test_subway_normal_and_easy_waits_are_the_fields_own() -> void:

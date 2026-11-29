@@ -2,8 +2,8 @@ class_name HudRespawn
 extends PanelContainer
 ## The respawn panel (RS1), bottom centre while you are out with a respawn coming: "RESPAWN IN 7" over a chip for each
 ## place you may come back at, the start area first and then your end's forward spawns (the defenders' too where
-## RoundConfig.defender_forward_spawns lets them), each with the key that picks it (the first two replica slots' and
-## Holster's: 1, 2 and 3 by default; the mouse wheel steps through them, PlayerInput.spawn_pick). The pick is lit; a
+## RoundConfig.defender_forward_spawns lets them), each with the key that picks it (the first two replica slots',
+## Holster's and Smoke's: 1 to 4 by default; the mouse wheel steps through them, PlayerInput.spawn_pick). The pick is lit; a
 ## forward spawn an enemy stands near is greyed out, as a pick of it comes back at the start area (Respawns.resolve,
 ## owner 2026-11-17: grey it out), and nothing else changes, so an enemy walking up while you wait never moves or
 ## resizes anything. Built once for the most places an end has; a frame changes text and looks only when what they show
@@ -21,7 +21,7 @@ const KEY_GAP := 8
 ## A shut spawn's chip, greyed out: seen through, nothing else about it changes.
 const SHUT_ALPHA := 0.45
 ## The keys that pick each place, in order (the mouse wheel steps through them too).
-const KEYS: Array[StringName] = [&"slot_1", &"slot_2", &"holster"]
+const KEYS: Array[StringName] = [&"slot_1", &"slot_2", &"holster", &"throw_smoke"]
 
 var _title: Label = null
 var _chips: Array[PanelContainer] = []

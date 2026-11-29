@@ -289,6 +289,31 @@ func test_defenders_go_after_noise_near_the_pole_and_watch_far_noise_from_their_
 	assert_false(b.has_last_known, "old news forgotten at its post")
 
 
+## BS1: in Plant The Bomb on a field whose defenders spread (Subway), a defender goes after a noise only within
+## plant_defend_search_radius of its post, so a noise 10 m off (inside defend_search_radius) it watches from there;
+## where they don't spread, or in Attack / Defend, it goes.
+func test_a_spreading_bomb_defender_watches_a_noise_its_shorter_leash_leaves_out() -> void:
+	var off := (config.plant_defend_search_radius + config.defend_search_radius) * 0.5
+	assert_true(off > config.plant_defend_search_radius and off < config.defend_search_radius)
+	for plant: bool in [false, true]:
+		for spread: bool in [false, true]:
+			_start()
+			var w := bots.world
+			w.cfg = config.duplicate() as BotConfig
+			w.cfg.plant_defenders_spread = spread
+			if plant:
+				w.plant = PlantState.new()
+			var b := _bot(3)
+			b.mode = Bot.Mode.ADVANCE
+			b.has_last_known = true
+			b.heard_at = w.time
+			b.last_known = BotFlag.post_of(b, w) + Vector3(-off, 0.0, 0.0)
+			BotBrain._choose_mode(b, w, null, DT)
+			var holds := plant and spread
+			assert_eq(b.mode, Bot.Mode.ADVANCE if holds else Bot.Mode.SEARCH,
+					"plant %s, spread %s: %s" % [plant, spread, "holds and watches" if holds else "goes"])
+
+
 func test_no_late_push_in_attack_defend_and_flag_spots_kept_off_in_cover_searches() -> void:
 	_start()
 	var w := bots.world
