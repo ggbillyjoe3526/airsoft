@@ -1,9 +1,10 @@
 extends GutTest
 ## ZS1 (owner's playtest, 2026-11-29): right click while running with ALT aims down sights, the run coming back once
 ## the sight is let go with ALT still held; and a single tap of Z with the crosshair on an enemy spots them at all
-## times: in the dark, on their legs up close, on legs showing under cover that hides their chest and head. A wall, a
-## bush or smoke you can't see through, a teammate in front and a flash's dazzle still hide them. On an open field,
-## headless: you (team 0) with two bot teammates and one opponent nobody drives, as CW1's tests.
+## times: in the dark, on their legs up close, on legs showing under cover that hides their chest and head, through a
+## bush's gaps; a near miss in the dark too. A wall, smoke you can't see through, a teammate in front and a flash's
+## dazzle still hide them (smoke: test_zs1_qa). On an open field, headless: you (team 0) with two bot teammates and
+## one opponent nobody drives, as CW1's tests.
 
 const DT := 1.0 / 60.0
 const KILL_Y := -10.0
@@ -24,6 +25,8 @@ const BOARD: Array[Vector3] = [Vector3(-11.0, 1.95, 20.0), Vector3(0.4, 2.1, 3.0
 ## Up a body: the knee and the thigh, as shares of its hit top.
 const KNEE := 0.28
 const THIGH := 0.4
+## Half a metre beside the chest, across the view: off the hit volume, inside the cone (40 m off: 0.7 degrees).
+const NEAR_MISS := Vector3(0.0, 0.0, 0.5)
 
 var tuning: SimTuning = SimTuning.load_default()
 var config: BotConfig = BotConfig.load_default().duplicate() as BotConfig
@@ -193,12 +196,23 @@ func test_a_wall_still_hides_them() -> void:
 	assert_false(_spot_toward(_at(orange, config.aim_height_fraction)))
 
 
-func test_a_bush_you_cannot_see_through_still_hides_them_at_night_too() -> void:
+func test_the_crosshair_through_a_bush_spots_them_but_a_near_miss_through_it_does_not() -> void:
 	_squad(ENEMY_AT)
 	world.add_bush(Vector3(-13.0, 0.0, 20.0), 1.5, 2.2)
-	assert_false(_spot_toward(_at(orange, config.aim_height_fraction)), "by day")
+	assert_true(_spot_toward(_at(orange, config.aim_height_fraction)), "the view reaches their body: a gap you see")
+	_squad(ENEMY_AT)
+	world.add_bush(Vector3(-13.0, 0.0, 20.0), 1.5, 2.2)
+	assert_false(_spot_toward(_at(orange, config.aim_height_fraction) + NEAR_MISS), "off them, the leaves count")
+
+
+func test_at_night_a_near_miss_framed_in_the_crosshair_spots_them_too() -> void:
+	_squad(ENEMY_FAR)
 	bots.world.night = NightField.build(map, config, true)
-	assert_false(_spot_toward(_at(orange, config.aim_height_fraction)), "at night")
+	var eye := BotSenses.eye_of(you, tuning)
+	var point := _at(orange, config.aim_height_fraction) + NEAR_MISS
+	assert_null(bots.spots.on_crosshair(you, eye, (point - eye).normalized(), bots.world), "off their hit volume")
+	assert_false(_cone_marks(point), "the old rule: the dark hid them")
+	assert_true(_spot_toward(point), "the cone, the dark apart, spots them")
 
 
 func test_a_flash_dazzle_hides_them() -> void:

@@ -5,8 +5,11 @@ extends SceneTree
 ## hand's width either side of the chest). A line counts where the first thing it meets is that enemy's hit volume,
 ## with no level surface (as sight meets it: WorldQuery.sight_ray, the drawn props and leaf cards) in front: the
 ## crosshair is on them. Each such look asks Spotted (Spots.under_view) who it marks, and counts the misses by cause.
-## Lines through more bush or smoke than a bot sees through are counted apart (hidden: the player sees leaves or smoke
-## there). Measured, never asserted.
+## Lines through more bush or smoke than a bot sees through are counted apart (hidden: the player may see leaves or
+## smoke there). Near misses too: a look NEAR_MISS m beside the chest (either side) or the head, meeting no body, at an
+## enemy whose chest is in a clear line from the eyes (no wall, no more bush or smoke than a bot sees through, the dark
+## apart): framed in the crosshair's gap. "Seen" here is the game's own sight test, not a picture of the screen.
+## Measured, never asserted.
 ##   godot --headless --path . -s res://tools/crosshair_spot_probe.gd -- [seconds a match] [maps, comma separated]
 
 const SECONDS := 70.0
@@ -16,6 +19,9 @@ const MAPS: Array[String] = ["depot", "woodland", "subway"]
 const PARTS: Array[float] = [0.28, 0.5, 0.7, 0.93]
 const ACROSS: Array[float] = [-0.12, 0.12]
 const EVERY_TICKS := 30
+## Beside the chest and the head (m, across the body): off a standing body's hit volume (about 0.25 m a side).
+const NEAR_MISS: Array[float] = [-0.45, 0.45]
+const NEAR_HEAD := 0.35
 
 var _hit := RayHit.new()
 var _volume := Hitbox.Volume.new()
@@ -77,6 +83,43 @@ func _look(state: GameState, bots: BotController) -> void:
 					var side := Vector3(cos(e.yaw), 0.0, -sin(e.yaw))
 					p += side * ACROSS[i - PARTS.size()]
 				_line(s, e, eye, p, state, bots)
+			_near(s, e, eye, state, bots)
+
+
+func _near(s: Character, e: Character, eye: Vector3, state: GameState, bots: BotController) -> void:
+	var w := bots.world
+	var chest := BotSenses.body_point(e, w.tuning.hits, w.cfg.aim_height_fraction)
+	var flat := Vector2(e.position.x - s.position.x, e.position.z - s.position.z).length()
+	if w.query.sight_ray(eye, chest, _hit) or not BotSenses.smoke_clear(w, eye, chest) \
+			or (flat > w.cfg.close_awareness and not BotSenses.leaves_clear(w, eye, chest)):
+		return
+	var side := Vector3(cos(e.yaw), 0.0, -sin(e.yaw))
+	var head := BotSenses.body_point(e, w.tuning.hits, w.cfg.head_height_fraction)
+	for i in NEAR_MISS.size() + 1:
+		var p := chest + side * NEAR_MISS[i] if i < NEAR_MISS.size() else head + side * NEAR_HEAD
+		var dir := (p - eye).normalized()
+		var on_body := false
+		for c in state.characters:
+			if c == s or not Elimination.is_in_play(c):
+				continue
+			Hitbox.build_volume(c, w.tuning.hits, _volume)
+			if Hitbox.ray_character(eye, dir, w.tuning.pings.reach, _volume) < INF:
+				on_body = true
+				break
+		if on_body:
+			continue
+		_count("near")
+		var yaw := s.yaw
+		var pitch := s.pitch
+		s.yaw = atan2(-dir.x, -dir.z)
+		s.pitch = asin(clampf(dir.y, -1.0, 1.0))
+		var got := bots.spots.under_view(s, eye, dir, w, bots.pings)
+		s.yaw = yaw
+		s.pitch = pitch
+		if got == null:
+			_count("near miss: nobody (%s)" % ("dark" if not BotSenses.made_out(flat, s, e, w) else "lit"))
+		elif got != e:
+			_count("near miss: another enemy marked")
 
 
 func _line(s: Character, e: Character, eye: Vector3, p: Vector3, state: GameState, bots: BotController) -> void:
@@ -110,8 +153,7 @@ func _line(s: Character, e: Character, eye: Vector3, p: Vector3, state: GameStat
 	var pitch := s.pitch
 	s.yaw = atan2(-dir.x, -dir.z)
 	s.pitch = asin(clampf(dir.y, -1.0, 1.0))
-	var got: Character = bots.spots.under_view(s, eye, dir, w, bots.pings) if bots.spots.has_method(&"under_view") \
-			else bots.pings.enemy_under_view(s, eye, dir, w.tuning.pings.reach, w.tuning.pings.spot_cone_deg, w)
+	var got := bots.spots.under_view(s, eye, dir, w, bots.pings)
 	var cause := ""
 	if got != e:
 		if got != null:
@@ -139,8 +181,15 @@ func _report(title: String) -> void:
 	for key in _tally:
 		if key.begins_with("seen miss"):
 			missed += _tally[key]
-	print("%s: %d looks on a body in plain view, %d missed (%.1f %%); %d through bush or smoke" % [title, seen, missed,
-			100.0 * missed / maxf(1.0, seen), hidden])
+	var near: int = _tally.get("near", 0)
+	var near_missed := 0
+	for key in _tally:
+		if key.begins_with("near miss"):
+			near_missed += _tally[key]
+	print("%s: %d looks on a body in plain view, %d missed (%.1f %%); %d through bush or smoke; %d near misses beside"
+			% [title, seen, missed, 100.0 * missed / maxf(1.0, seen), hidden, near]
+			+ " a body in view, %d marked nobody or another (%.1f %%)" % [near_missed,
+			100.0 * near_missed / maxf(1.0, near)])
 	var keys := _tally.keys()
 	keys.sort()
 	for key: String in keys:

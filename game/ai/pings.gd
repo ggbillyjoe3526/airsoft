@@ -248,9 +248,10 @@ func _floor_spot(point: Vector3, dir: Vector3, hit: float, w: BotWorld) -> Vecto
 
 ## The enemy of `leader` in play nearest the line of its view (`dir` from `eye`) within `reach` m: one whose chest or
 ## head the line passes within `cone_deg` of (or enemy_reach m, up close) and whom the bots' sight rules let the
-## leader see. Null if none. A ping's enemy (enemy_cone_deg) and Spotted's (Spots, spot_cone_deg).
+## leader see (`dark` false: the night's dark plays no part, as for Spotted, ZS1). Null if none. A ping's enemy
+## (enemy_cone_deg) and Spotted's (Spots, spot_cone_deg).
 func enemy_under_view(leader: Character, eye: Vector3, dir: Vector3, reach: float, cone_deg: float,
-		w: BotWorld) -> Character:
+		w: BotWorld, dark: bool = true) -> Character:
 	var cone := tan(deg_to_rad(cone_deg))
 	var hits := w.tuning.hits
 	var best: Character = null
@@ -269,7 +270,7 @@ func enemy_under_view(leader: Character, eye: Vector3, dir: Vector3, reach: floa
 			var across := (to - dir * along).length()
 			if across <= maxf(_cfg.enemy_reach, along * cone):
 				off = minf(off, across / along)
-		if off >= best_off or BotSenses.visible_part(leader, c, w, _cfg.reach) == 0.0:
+		if off >= best_off or BotSenses.visible_part(leader, c, w, _cfg.reach, dark) == 0.0:
 			continue
 		best = c
 		best_off = off

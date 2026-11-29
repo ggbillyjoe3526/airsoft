@@ -1396,8 +1396,8 @@ Bugs the browser game had and fixed; a bug pass checks the rebuild doesn't bring
   go (or toggled off) you run on without pressing Alt again; Alt pressed again while toggled lowers the sight.
 - [ ] **Z at night and on legs.** Woodland at night, Elimination: tap Z with the crosshair on a bot 20 to 60 m off in
   the dark under the trees; then on a bot's legs showing under a fence or a log, and on a bot's legs from 3 m. Pass:
-  one tap puts the yellow arrow over each, every time; a bot deep in a bush or a smoke you can't see through is not
-  spotted.
+  one tap puts the yellow arrow over each, every time, and on a bot framed in the crosshair just off its middle; a bot
+  in thick smoke is not spotted.
 
 ## Reporting what you find
 
