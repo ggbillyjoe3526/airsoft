@@ -397,6 +397,12 @@ static func _may_fetch(b: Bot, w: BotWorld) -> bool:
 			and b.order == SquadOrder.Kind.NONE
 
 
+## Whether the round is Plant The Bomb on a field whose defending bots spread out (BotConfig.plant_defenders_spread,
+## SB1): a respawned defender takes the emptiest lane, a shorter leash, fewer retakers.
+static func spreads(w: BotWorld) -> bool:
+	return w.plant != null and w.cfg.plant_defenders_spread
+
+
 ## Whether `c` stands on the bomb's storey: within plant_player_level of its height, or both on the field's open ground
 ## (within plant_ground_reach over the terrain), which is one storey however far it climbs (LF1: on a Woodland slope a
 ## fetcher's route over a rise took it above the bomb's level, a teammate down by it took the job, and the two swapped it

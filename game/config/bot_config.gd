@@ -489,13 +489,16 @@ const DEFAULT_PATH := "res://game/config/bot_tuning.tres"
 ## Where every defender's lane ends nearer one site, this share of the defending bots guard the other site itself
 ## from the round's start (rounded down; BotPlant._post_defenders), so neither site stands open.
 @export var plant_site_guard_share: float = 0.5
-## Plant The Bomb's own spacing for its defenders, in place of defend_search_radius and respawn_retakers (SB1): a
-## defender goes after someone only within this of its post (m), so a fight at one site doesn't pull in the other's
-## guards ...
+## Plant The Bomb's defenders spread out (SB1), on a field that asks for it (MapData.bomb_defenders_spread, set by
+## for_map; Subway: its defenders held both sites from one huddle and a sweep wiped them). Then, in place of
+## defend_search_radius and respawn_retakers, a defender goes after someone only within plant_defend_search_radius of
+## its post (m), so a fight at one site doesn't pull in the other's guards ...
+@export var plant_defenders_spread: bool = false
 @export var plant_defend_search_radius: float = 8.0
 ## ... and, with respawns, this many defenders in play go to stop the planter (BotFlag.pick_retakers), not the six that
 ## retake a flag: the rest hold their posts, and the team isn't wiped as one bunch. A respawned defender also takes the
-## lane fewest of its team in play hold (RoundPlanner.rejoin).
+## lane fewest of its team in play hold (RoundPlanner.rejoin). On every field (Depot and Woodland too) the three put the
+## attackers at 37 % and Woodland's rounds running out the clock at 44 % (16 seeds each), so they are Subway's alone.
 @export var plant_respawn_retakers: int = 3
 ## Whoever has both hands on the bomb (arming or disarming it) is made out through smoke by a bot within this of them
 ## (m, level): the keys and the kit give their user away at close range (BotPlant.given_away). The player's too.
@@ -646,12 +649,20 @@ func skill_for(level: StringName) -> BotSkill:
 
 
 ## This tuning as bots play `map`: a map naming its own bot sight (MapData.bot_sight, a hall with longer views, DR1)
-## sees that far, on a copy; otherwise this config itself.
+## sees that far, and one whose bomb defenders spread out (MapData.bomb_defenders_spread, SB1) has them do so, on a
+## copy; otherwise this config itself.
 func for_map(map: MapData) -> BotConfig:
-	if map == null or map.bot_sight <= 0.0 or is_equal_approx(map.bot_sight, view_distance):
+	if map == null:
+		return self
+	var sight := map.bot_sight > 0.0 and not is_equal_approx(map.bot_sight, view_distance)
+	var spread := map.bomb_defenders_spread and not plant_defenders_spread
+	if not sight and not spread:
 		return self
 	var out := duplicate() as BotConfig
-	out.view_distance = map.bot_sight
+	if sight:
+		out.view_distance = map.bot_sight
+	if spread:
+		out.plant_defenders_spread = true
 	return out
 
 

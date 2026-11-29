@@ -856,6 +856,8 @@ def build() -> dict:
         "bombSites": [{"x": x, "y": r(y + LIFT), "z": z, "radius": radius} for x, z, y, radius in L.BOMB_SITES],
         "overtimeFlag": {"x": L.OT_FLAG[0], "y": r(L.OT_FLAG[2] + LIFT), "z": L.OT_FLAG[1]},
         "botSight": 50,
+        # SB1: its Plant The Bomb defenders spread round both sites (MapData.bomb_defenders_spread)
+        "bombDefendersSpread": True,
         "poleHeight": L.POLE_HEIGHT,
         "ambience": "tunnel",  # his tunnel recording (2026-11-11)
         # Depot's overhead light: the lamps' stand-in on Low and Medium (RoofConfig); the fill a cool white, as a

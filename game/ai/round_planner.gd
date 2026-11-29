@@ -118,14 +118,15 @@ func plan(w: BotWorld) -> void:
 
 
 ## A bot back in the round mid-way (RS1, Respawns): a fresh life (Bot.reset) on the lane passing nearest where it came
-## back (a Plant The Bomb defender: the lane fewest of its team hold, _emptiest_lane), walked on from the point ahead
+## back (a Plant The Bomb defender where they spread, BotPlant.spreads: the lane fewest of its team hold,
+## _emptiest_lane), walked on from the point ahead
 ## of it there (BotMovement.resume_point) as its team's plan walks a lane:
 ## defending, to its first or, with defend_forward_chance, second point, where it holds; otherwise as walk_points says.
 ## It sets off at once at its team's pace. Its draws are its own (Bot.rng), so a respawn never moves the plan's streams.
 func rejoin(b: Bot, w: BotWorld) -> void:
 	var c := b.character
 	var lane := nearest_lane(c.position, w.lanes)
-	if w.plant != null and w.attackers >= 0 and c.team != w.attackers:
+	if BotPlant.spreads(w) and w.attackers >= 0 and c.team != w.attackers:
 		lane = _emptiest_lane(b, w, lane)
 	var points := 0
 	if lane >= 0:
@@ -175,8 +176,8 @@ func _pushed_member(drawn: int) -> int:
 
 
 ## The lane (index) fewest of `b`'s team in play hold, `near` (the one passing nearest it) on a tie, -1 with no lanes
-## (SB1): a Plant The Bomb defender coming back takes it, or every respawn walked to the lanes nearest its spawn and
-## the defenders stood in two or three huddles one sweep cleared.
+## (SB1): a Plant The Bomb defender coming back takes it where they spread (Subway), or every respawn walked to the
+## lanes nearest its spawn and the defenders stood in two or three huddles one sweep cleared.
 static func _emptiest_lane(b: Bot, w: BotWorld, near: int) -> int:
 	var best := near
 	var best_n := w.bots.size() + 1

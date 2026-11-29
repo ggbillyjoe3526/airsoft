@@ -17045,6 +17045,7 @@
   "z": 2.4
  },
  "botSight": 50,
+ "bombDefendersSpread": true,
  "poleHeight": 2.1,
  "ambience": "tunnel",
  "lighting": {

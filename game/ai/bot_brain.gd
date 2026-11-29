@@ -176,7 +176,7 @@ static func _choose_mode(b: Bot, w: BotWorld, target: Character, dt: float) -> v
 	var post := BotFlag.post_of(b, w) if defending else b.lane_goal
 	var leash := cfg.anchor_search_radius
 	if defending:
-		leash = cfg.plant_defend_search_radius if w.plant != null else cfg.defend_search_radius
+		leash = cfg.plant_defend_search_radius if BotPlant.spreads(w) else cfg.defend_search_radius
 	# Coming along to its player's ping (CW1) it leaves its post for it.
 	var watch_from_post := fresh and holds_post and not b.joins_ping(w.time, cfg) and (_flat(b.last_known, post) > leash \
 			or absf(b.last_known.y - post.y) > cfg.anchor_search_rise)

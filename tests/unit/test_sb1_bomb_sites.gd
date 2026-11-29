@@ -1,7 +1,8 @@
 extends GutTest
 ## SB1 (the owner's pick, 2026-11-29): Subway's Plant The Bomb sites in the south train's second car (A) and on the
 ## north track bed (B), the defenders' posts and respawns spread round both, and a Plant The Bomb defender coming back
-## taking the lane fewest of its team hold (RoundPlanner.rejoin), with Plant The Bomb's own leash and retakers.
+## taking the lane fewest of its team hold (RoundPlanner.rejoin), with Plant The Bomb's own leash and retakers, on a
+## field whose map asks for it (Subway: MapData.bomb_defenders_spread, BotConfig.for_map).
 
 var loadout: Array[ReplicaConfig] = []
 
@@ -10,9 +11,10 @@ func before_all() -> void:
 	loadout.append(ReplicaConfig.new())
 
 
-func _world(plant: bool, attackers: int) -> BotWorld:
+func _world(plant: bool, attackers: int, spread: bool = true) -> BotWorld:
 	var w := BotWorld.new()
 	w.cfg = BotConfig.new()
+	w.cfg.plant_defenders_spread = spread
 	w.tuning = SimTuning.new()
 	w.mode = RoundState.Mode.PLANT_THE_BOMB if plant else RoundState.Mode.ATTACK_DEFEND
 	w.attackers = attackers
@@ -90,6 +92,29 @@ func test_attackers_and_attack_defend_take_the_nearest_lane_as_before() -> void:
 	var defender := _back(ad, 1)
 	ad.planner.rejoin(defender, ad)
 	assert_eq(defender.lane, 0, "Attack / Defend keeps the nearest lane")
+
+
+func test_a_field_that_doesnt_spread_its_bomb_defenders_keeps_the_nearest_lane() -> void:
+	var w := _world(true, 0, false)
+	_mate(w, 1, 0)
+	_mate(w, 2, 0)
+	var b := _back(w, 1)
+	w.planner.rejoin(b, w)
+	assert_eq(b.lane, 0, "Depot and Woodland: as before SB1")
+	assert_false(BotPlant.spreads(w))
+
+
+func test_only_subway_spreads_its_bomb_defenders() -> void:
+	var cfg := BotConfig.new()
+	assert_false(cfg.plant_defenders_spread, "off unless the map asks")
+	for id: String in ["depot", "woodland", "subway"]:
+		var m := MapData.load_map(id, PlayTuning.load_default().map_style, 6)
+		assert_eq(cfg.for_map(m).plant_defenders_spread, id == "subway", id)
+	var sub := MapData.load_map("subway", PlayTuning.load_default().map_style, 6)
+	var on := cfg.for_map(sub)
+	assert_ne(on, cfg, "a copy: the shared config stays as it was")
+	assert_eq(on.view_distance, sub.bot_sight, "its bot sight still taken")
+	assert_eq(cfg.for_map(null), cfg)
 
 
 func test_plant_the_bomb_has_its_own_leash_and_retakers() -> void:

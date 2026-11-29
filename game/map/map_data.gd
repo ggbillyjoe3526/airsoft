@@ -199,6 +199,10 @@ var has_moon_over: bool = false
 var lighting_overrides: Dictionary[StringName, LightingConfig.Override] = {}
 ## Its pools of light (`lights`), drawn under a night preset, in the file's order.
 var lights: Array[Light] = []
+## Whether its Plant The Bomb defending bots spread out (`bombDefendersSpread` in the file, SB1: BotConfig.for_map,
+## BotPlant.spreads), on a field whose sites the defenders could otherwise hold from one huddle; false on a map naming
+## none.
+var bomb_defenders_spread: bool = false
 ## How far its bots make someone out (m, `botSight` in the file: BotConfig.for_map), for a hall with longer views than
 ## the default; 0 on a map naming none, where BotConfig.view_distance holds.
 var bot_sight: float = 0.0
@@ -289,6 +293,7 @@ static func parse(text: String, style: MapStyle, team_size: int) -> MapData:
 	m._read_doors(d.get("doors"))
 	m._read_lifts(d.get("lifts"))
 	m.bot_sight = maxf(0.0, _number(d.get("botSight"), 0.0))
+	m.bomb_defenders_spread = d.get("bombDefendersSpread", false) is bool and bool(d.get("bombDefendersSpread", false))
 	m.pole_height = maxf(0.0, _number(d.get("poleHeight"), 0.0))
 	m._read_foliage(d.get("foliage"))
 	m._read_water(d.get("water"))

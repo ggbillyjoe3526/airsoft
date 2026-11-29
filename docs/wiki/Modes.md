@@ -127,8 +127,8 @@ from the bots).
 - **Plant The Bomb stops respawns once the bomb is armed.** Whoever is out then stays out, and the round is played out
   by whoever is left.
 - **Bots** respawn on the same rules and pick their own spawn. With respawns more of the defending bots go to pull a
-  flag down, and they don't call how many of you are left, since those hit come back. In Plant The Bomb no more than
-  three defenders go for a bomb being planted while the rest hold their posts, each goes after an attacker only close
+  flag down, and they don't call how many of you are left, since those hit come back. In Plant The Bomb on **Subway** no
+  more than three defenders go for a bomb being planted while the rest hold their posts, each goes after an attacker only close
   to its own post, and one coming back takes the post the fewest of its team are holding, so the defenders stay spread
   over both sites.
 - **A round won while you wait** counts as won with you, for your XP and the round table, which lists anyone back in
