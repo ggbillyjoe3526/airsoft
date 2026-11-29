@@ -1,6 +1,6 @@
 # ZS1 · Aim while running with ALT, and Z spots any enemy under the crosshair
 
-**Review:** pending
+**Review:** 7 attempts · critic Accept 8/8 · qa Pass · performance Pass
 
 The owner's playtest notes (2026-11-29), items 1 and 2 (item 3, Subway's layout, went to another thread).
 
@@ -14,7 +14,7 @@ The owner's playtest notes (2026-11-29), items 1 and 2 (item 3, Subway's layout,
 | 2026-11-29 | 4 | Opus 5.5 (build thread) | ✓ | 6/8 Retry | checks 1, 8: the night frame was the default dynamic cross at 1080p and 87°, not the one on screen: a static cross on the move framed far wider than drawn, a long-armed cross or FOV 110 narrower |
 | 2026-11-29 | 5 | Opus 5.5 (build thread) | ✓ | 6/8 Retry | checks 6, 8 (past the four tries: the owner's ruling, keep fixing until the critic passes): with the sight up through a 6× scope the 1° floor sat about 106 px off the reticle, so a tap well beside a bot in the dark marked them; a record line over 120 columns |
 | 2026-11-29 | 6 | Opus 5.5 (build thread) | ✓ | 7/8 Retry | check 7: `Spots.place`'s doc still named the old cone rule over the line that now calls `under_view` |
-| 2026-11-29 | 7 | Opus 5.5 (build thread) | ✓ | pending | – |
+| 2026-11-29 | 7 | Opus 5.5 (build thread) | ✓ | 8/8 Accept | – |
 
 ## Decisions
 

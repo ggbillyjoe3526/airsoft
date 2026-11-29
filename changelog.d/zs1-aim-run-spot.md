@@ -1,0 +1,8 @@
+### Aim while running, Z spots more
+- Hold Alt and right click to aim while you run: the sight comes up and you walk while it is up.
+- Let go of right click with Alt still held and you run again. Pressing Alt while aiming runs you too.
+- A toggled sight comes up while you run too, and stays up until you toggle it off or press Alt again.
+- One tap of Z spots any enemy bot under your crosshair, day or night, on every map.
+- Legs, arms, gaps in a bush and close range all count, out to 120 m.
+- At night a bot just off the middle but inside your crosshair is spotted too; a tap well beside a bot in the dark marks nobody.
+- A wall, thick smoke, a teammate in front or a flash in your eyes still hide them.
