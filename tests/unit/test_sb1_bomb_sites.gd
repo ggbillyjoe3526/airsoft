@@ -156,3 +156,112 @@ func test_subway_tunnel_end_forward_spawns_spread_their_spots() -> void:
 	for g in gaps:
 		assert_gt(g, 0.95, "each spot at least a metre from the next")
 	assert_true(gaps.max() > 1.9, "2 m apart where the floor allows")
+
+
+# --- QA: the hunt ---
+
+func _character_at(end: int, team: int, pick: int, id: int = 0) -> Character:
+	var c := Character.new(id, team, Vector3.ZERO, 0.0, loadout)
+	c.end = end
+	c.spawn_pick = pick
+	return c
+
+
+func test_a_pick_of_the_fourth_place_resolves_to_the_north_tunnel_when_clear() -> void:
+	var m := _subway()
+	var rs := RoundState.new()
+	rs.mode = RoundState.Mode.PLANT_THE_BOMB
+	rs.attackers = 0
+	var rounds: RoundConfig = SimTuning.new().rounds
+	var none: Array[Character] = []
+	var me := _character_at(1, 0, 3)
+	assert_eq(m.ends[1].forward.size(), 3)
+	assert_eq(Respawns.resolve(me, rs, m.ends, none, rounds), 3, "the third forward spawn, key 4")
+	assert_eq(m.ends[1].forward[2].name, "North tunnel")
+	var foe := _character_at(1, 1, 0, 1)
+	foe.position = m.ends[1].forward[2].centre
+	var both: Array[Character] = [me, foe]
+	assert_eq(Respawns.resolve(me, rs, m.ends, both, rounds), 0, "shut with an enemy by it: the start area")
+	me.spawn_pick = 4
+	assert_eq(Respawns.resolve(me, rs, m.ends, none, rounds), 0, "a pick past the last: the start area")
+
+
+func test_the_panel_with_four_chips_fits_960_wide_and_names_each_place() -> void:
+	var m := _subway()
+	var rounds: RoundConfig = SimTuning.new().rounds
+	var rs := RoundState.new()
+	rs.mode = RoundState.Mode.PLANT_THE_BOMB
+	rs.phase = RoundState.Phase.LIVE
+	rs.attackers = 0
+	var me := _character_at(1, 0, 3)
+	me.status = Character.Status.OUT
+	me.respawn_left = 5.0
+	var panel := HudRespawn.new()
+	add_child_autofree(panel)
+	var none: Array[Character] = []
+	panel.show_for(me, rs, m.ends, none, rounds)
+	assert_true(panel.visible)
+	assert_eq(panel.place_names().size(), 4)
+	assert_eq(panel.lit_place(), 3)
+	assert_lt(panel.get_combined_minimum_size().x, 960.0, "the row of four chips fits the smallest window")
+
+
+func test_a_smoke_throw_in_play_is_not_eaten_by_the_pick() -> void:
+	var input := PlayerInput.new()
+	input.setup(ControlsConfig.new(), 1.5)
+	add_child_autofree(input)
+	input.active = true
+	input._bomb_latch = Grenade.Kind.SMOKE
+	var cmd := PlayerCommand.new()
+	input.fill(cmd, 0, Grenades.Hand.new(), false, false)
+	assert_eq(cmd.ready_grenade, Grenade.Kind.SMOKE, "spawn_pick isn't called in play: the press reaches the command")
+
+
+func test_rejoin_with_no_lanes_and_with_a_stale_own_lane() -> void:
+	var w := _world(true, 0)
+	w.lanes.clear()
+	var b := _back(w, 1)
+	w.planner.rejoin(b, w)
+	assert_eq(b.lane, -1, "no lanes: none, no failure")
+	var w2 := _world(true, 0)
+	var stale := _back(w2, 1)
+	stale.lane = 0
+	_mate(w2, 1, 1)
+	_mate(w2, 2, 2)
+	w2.planner.rejoin(stale, w2)
+	assert_eq(stale.lane, 0, "its own old lane doesn't count against it: the one empty")
+
+
+func test_all_lanes_equal_takes_the_nearest() -> void:
+	var w := _world(true, 0)
+	_mate(w, 1, 0)
+	_mate(w, 2, 1)
+	_mate(w, 3, 2)
+	var b := _back(w, 1)
+	w.planner.rejoin(b, w)
+	assert_eq(b.lane, 0)
+
+
+func test_subway_forward_spawn_spots_are_all_walkable_on_the_nav_grid() -> void:
+	var t := SimTuning.new()
+	var m := _subway()
+	var nav := NavGrid.build(m, t.nav, t.body)
+	for f in m.ends[1].forward:
+		for s in f.spots:
+			assert_true(nav.nearest_walkable(s.position, nav.snap) >= 0, "%s %s walkable" % [f.name, s.position])
+			assert_true(nav.is_walkable_at(s.position), "%s %s stands on a walkable node" % [f.name, s.position])
+
+
+func test_subway_site_rings_cover_their_floors_in_height() -> void:
+	var m := _subway()
+	var ps := PlantState.new()
+	for i in m.bomb_sites.size():
+		ps.sites.append(m.bomb_sites[i])
+		ps.radii.append(m.bomb_site_radii[i])
+	var cfg := PlantConfig.new()
+	for i in m.bomb_sites.size():
+		assert_eq(Plant.site_at(ps, m.bomb_sites[i], cfg), i, "the site's centre is in its own ring")
+		var floor_y := m.bomb_sites[i].y
+		assert_eq(Plant.site_at(ps, m.bomb_sites[i] + Vector3(m.bomb_site_radii[i] * 0.8, 0.0, 0.0), cfg), i)
+		assert_eq(Plant.site_at(ps, m.bomb_sites[i] + Vector3(0.0, cfg.reach_height + 0.5, 0.0), cfg), -1,
+				"a roof or deck over it is not the site (floor %.2f)" % floor_y)
