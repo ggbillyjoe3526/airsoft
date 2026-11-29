@@ -191,3 +191,16 @@ func test_up_close_at_night_a_tap_half_a_metre_off_still_marks_them() -> void:
 	_squad(Vector3(-26.0, 0.0, 20.0))
 	bots.world.night = NightField.build(map, config, true)
 	assert_true(_spot_toward(_at(orange, config.aim_height_fraction) + NEAR_MISS), "enemy_reach covers 0.5 m")
+
+
+func test_framed_deg_is_the_floor_when_holstered_or_with_no_replica_and_capped_when_spread_is_huge() -> void:
+	_squad(ENEMY_FAR)
+	var pings_cfg := tuning.pings
+	you.spread_scale = 1000.0
+	assert_almost_eq(bots.spots.framed_deg(you), maxf(pings_cfg.spot_cone_deg, pings_cfg.spot_dark_cone_deg), 0.001, "huge spread is capped")
+	you.armament.holstered = true
+	assert_almost_eq(bots.spots.framed_deg(you), pings_cfg.spot_dark_cone_deg, 0.001, "holstered: no crosshair gap")
+	you.armament.holstered = false
+	you.armament.replicas.clear()
+	assert_eq(Accuracy.crosshair_spread(you), 0.0, "no replica in hand: zero spread")
+	assert_almost_eq(bots.spots.framed_deg(you), pings_cfg.spot_dark_cone_deg, 0.001, "no replica: the floor")
