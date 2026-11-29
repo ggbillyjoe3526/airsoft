@@ -132,3 +132,62 @@ func test_looking_well_away_at_night_spots_nobody() -> void:
 	bots.world.night = NightField.build(map, config, true)
 	var p := _at(orange, config.aim_height_fraction)
 	assert_false(_spot_toward(Vector3(p.x, p.y, p.z + 15.0)), "crosshair 15 m wide of them")
+
+
+# --- the dark cone and the teammate rule ---
+
+func _unbot(c: Character) -> void:
+	for b in bots.world.bots:
+		if b.character == c:
+			bots.world.bots.erase(b)
+			break
+
+
+func test_a_ping_at_night_keeps_the_dark_for_a_near_miss_but_the_spot_frame_does_not() -> void:
+	_squad(ENEMY_FAR)
+	bots.world.night = NightField.build(map, config, true)
+	var eye := BotSenses.eye_of(you, tuning)
+	var point := _at(orange, config.aim_height_fraction) + NEAR_MISS
+	var dir := (point - eye).normalized()
+	you.yaw = atan2(-dir.x, -dir.z)
+	var cone := tuning.pings.enemy_cone_deg
+	assert_null(bots.pings.enemy_under_view(you, eye, dir, tuning.pings.reach, cone, bots.world), "ping: dark hides")
+	assert_eq(bots.pings.enemy_under_view(you, eye, dir, tuning.pings.reach, cone, bots.world, false), orange,
+			"dark off: seen")
+
+
+func test_a_teammate_behind_the_enemy_does_not_hide_them() -> void:
+	_squad(ENEMY_NEAR)
+	var mate := state.characters[MATE]
+	_unbot(mate)
+	mate.position = Vector3(-18.0, 0.0, 20.0) # behind the opponent as seen from you
+	assert_true(_spot_toward(_at(orange, config.aim_height_fraction)), "the enemy is first under the line")
+
+
+func test_a_teammate_beside_the_line_does_not_hide_a_framed_enemy_at_night() -> void:
+	_squad(ENEMY_FAR)
+	bots.world.night = NightField.build(map, config, true)
+	var mate := state.characters[MATE]
+	_unbot(mate)
+	mate.position = Vector3(-20.0, 0.0, 20.5) # 10 m off, 0.5 m aside the line: not under it
+	assert_true(_spot_toward(_at(orange, config.aim_height_fraction) + NEAR_MISS), "framed near miss still marks")
+
+
+func test_a_crouched_teammate_under_the_line_does_not_hide_an_enemy_above_them() -> void:
+	_squad(ENEMY_AT)
+	var mate := state.characters[MATE]
+	_unbot(mate)
+	mate.position = Vector3(-26.0, 0.0, 20.0)
+	mate.crouch_amount = 1.0
+	mate.prev_crouch_amount = 1.0
+	var eye := BotSenses.eye_of(you, tuning)
+	var target := _at(orange, config.aim_height_fraction)
+	var dir := (target - eye).normalized()
+	var first := bots.spots._first_under(you, eye, dir, bots.world)
+	assert_eq(first, orange, "the line passes over the crouched head")
+
+
+func test_up_close_at_night_a_tap_half_a_metre_off_still_marks_them() -> void:
+	_squad(Vector3(-26.0, 0.0, 20.0))
+	bots.world.night = NightField.build(map, config, true)
+	assert_true(_spot_toward(_at(orange, config.aim_height_fraction) + NEAR_MISS), "enemy_reach covers 0.5 m")
