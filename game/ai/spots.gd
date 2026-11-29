@@ -86,16 +86,26 @@ func place(e: GameEvent, now: float, w: BotWorld, pings: Pings) -> Character:
 ## is on (_first_under): an enemy is marked, a teammate there hides whoever is behind them. Else, as far as a ping
 ## reaches, not only to what the view meets (owner, 2026-11-20: one tap should spot), the one a ping would mark
 ## (Pings.enemy_under_view): a view on the crate they peek over, or the trunk beside them, still marks them, by the bots'
-## sight rules. Within spot_dark_cone_deg (framed in the crosshair, ZS1) the night's dark hides nobody; out to
-## spot_cone_deg it does, as the bots' night sight has it.
+## sight rules. Framed in the crosshair (framed_deg, ZS1) the night's dark hides nobody; out to spot_cone_deg it does,
+## as the bots' night sight has it.
 func under_view(spotter: Character, eye: Vector3, dir: Vector3, w: BotWorld, pings: Pings) -> Character:
 	var first := _first_under(spotter, eye, dir, w)
 	if first != null:
 		return first if first.team != spotter.team else null
-	var framed := pings.enemy_under_view(spotter, eye, dir, _cfg.reach, _cfg.spot_dark_cone_deg, w, false)
+	var framed := pings.enemy_under_view(spotter, eye, dir, _cfg.reach, framed_deg(spotter), w, false)
 	if framed != null:
 		return framed
 	return pings.enemy_under_view(spotter, eye, dir, _cfg.reach, _cfg.spot_cone_deg, w)
+
+
+## How far off the view (degrees) `spotter`'s crosshair frames someone now: its gap (Accuracy.crosshair_spread, as the
+## HUD draws it while the sight is down) and its arms (spot_dark_arm_deg), at least spot_dark_cone_deg, at most
+## spot_cone_deg (PingConfig).
+func framed_deg(spotter: Character) -> float:
+	var shown := spotter.aim_raise < Accuracy.CROSSHAIR_HIDDEN_RAISE and not spotter.armament.holstered
+	var gap := rad_to_deg(Accuracy.crosshair_spread(spotter)) if shown else 0.0
+	return clampf(gap + _cfg.spot_dark_arm_deg, _cfg.spot_dark_cone_deg,
+			maxf(_cfg.spot_cone_deg, _cfg.spot_dark_cone_deg))
 
 
 ## The enemy whose hit volume is the first body under the crosshair (_first_under), else null: a teammate first, or

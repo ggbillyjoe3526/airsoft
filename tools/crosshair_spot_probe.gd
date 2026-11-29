@@ -9,8 +9,8 @@ extends SceneTree
 ## smoke there). Near misses too: a look NEAR_MISS m beside the chest (either side) or the head, meeting no body, at an
 ## enemy whose chest is in a clear line from the eyes (no wall, no more bush or smoke than a bot sees through, the dark
 ## apart): framed in the crosshair's gap. At night, for an enemy past the bots' night sight (range_between), looks
-## DARK_OFF_DEG off their chest across the view, meeting no body: the share marked at each angle (inside
-## PingConfig.spot_dark_cone_deg they should be, past it not). "Seen" here is the game's own sight test, not a picture of the screen.
+## DARK_OFF_DEG off their chest across the view, meeting no body: the share marked inside the crosshair's frame
+## (Spots.framed_deg, wider while the bot standing in for the player moves) and past it (they should be, and not). "Seen" here is the game's own sight test, not a picture of the screen.
 ## Measured, never asserted.
 ##   godot --headless --path . -s res://tools/crosshair_spot_probe.gd -- [seconds a match] [maps, comma separated]
 
@@ -25,6 +25,8 @@ const EVERY_TICKS := 30
 const NEAR_MISS: Array[float] = [-0.45, 0.45]
 const NEAR_HEAD := 0.35
 const DARK_OFF_DEG: Array[float] = [0.5, 1.5, 3.0]
+## A spotter whose spread_scale is over this counts as moving.
+const MOVING_SCALE := 1.2
 
 var _hit := RayHit.new()
 var _volume := Hitbox.Volume.new()
@@ -131,9 +133,12 @@ func _near(s: Character, e: Character, eye: Vector3, state: GameState, bots: Bot
 			var dir := to_chest.rotated(Vector3.UP, deg_to_rad(deg) * sign)
 			if _any_body(s, eye, dir, state, w):
 				continue
-			_count("dark %.1f" % deg)
+			var where := "inside" if deg < bots.spots.framed_deg(s) else "outside"
+			var moving := "moving" if s.spread_scale > MOVING_SCALE else "still"
+			var key := "dark %s %s" % [where, moving]
+			_count(key)
 			if _marks(s, eye, dir, bots) == e:
-				_count("dark %.1f marked" % deg)
+				_count(key + " marked")
 
 
 func _any_body(s: Character, eye: Vector3, dir: Vector3, state: GameState, w: BotWorld) -> bool:
@@ -225,11 +230,13 @@ func _report(title: String) -> void:
 			% [title, seen, missed, 100.0 * missed / maxf(1.0, seen), hidden, near]
 			+ " a body in view, %d marked nobody or another (%.1f %%)" % [near_missed,
 			100.0 * near_missed / maxf(1.0, near)])
-	for deg in DARK_OFF_DEG:
-		var n: int = _tally.get("dark %.1f" % deg, 0)
-		if n > 0:
-			print("    in the dark past night sight, %.1f° off the chest: %d looks, %.1f %% marked" % [deg, n,
-					100.0 * _tally.get("dark %.1f marked" % deg, 0) / n])
+	for where: String in ["inside", "outside"]:
+		for moving: String in ["still", "moving"]:
+			var key := "dark %s %s" % [where, moving]
+			var n: int = _tally.get(key, 0)
+			if n > 0:
+				print("    in the dark past night sight, %s the frame, spotter %s: %d looks, %.1f %% marked" % [where,
+						moving, n, 100.0 * _tally.get(key + " marked", 0) / n])
 	var keys := _tally.keys()
 	keys.sort()
 	for key: String in keys:

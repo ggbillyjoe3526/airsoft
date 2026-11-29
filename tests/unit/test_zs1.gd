@@ -29,6 +29,8 @@ const THIGH := 0.4
 const NEAR_MISS := Vector3(0.0, 0.0, 0.5)
 ## Two metres beside the chest: 40 m off, about 2.9 degrees, inside spot_cone_deg, outside spot_dark_cone_deg.
 const WIDE_MISS := Vector3(0.0, 0.0, 2.0)
+## A spread_scale as on the run (AccuracyConfig's moving share, about).
+const RUNNING_SPREAD := 2.6
 
 var tuning: SimTuning = SimTuning.load_default()
 var config: BotConfig = BotConfig.load_default().duplicate() as BotConfig
@@ -223,6 +225,35 @@ func test_at_night_a_tap_well_off_a_bot_in_the_dark_marks_nobody_but_by_day_it_d
 	assert_true(_cone_marks(point), "by day the forgiving cone takes them, 3 degrees off")
 	bots.world.night = NightField.build(map, config, true)
 	assert_false(_spot_toward(point), "at night, past the crosshair's frame, the dark hides them")
+
+
+func test_at_night_the_frame_opens_with_the_crosshair_on_the_move() -> void:
+	_squad(ENEMY_FAR)
+	bots.world.night = NightField.build(map, config, true)
+	you.spread_scale = 1.0
+	var still := bots.spots.framed_deg(you)
+	you.spread_scale = RUNNING_SPREAD
+	var moving := bots.spots.framed_deg(you)
+	assert_gt(moving, still + 0.5, "the crosshair's gap opens on the move, and the frame with it")
+	assert_almost_eq(moving, rad_to_deg(Accuracy.crosshair_spread(you)) + tuning.pings.spot_dark_arm_deg, 0.001)
+	var off := (still + moving) * 0.5
+	assert_eq(_marks_at(off), orange, "%.2f degrees off, inside the opened cross: spotted" % off)
+	you.spread_scale = 1.0
+	assert_null(_marks_at(off), "settled, the same tap is past the frame: the dark hides them")
+	you.aim_raise = 1.0
+	you.spread_scale = RUNNING_SPREAD
+	assert_almost_eq(bots.spots.framed_deg(you), tuning.pings.spot_dark_cone_deg, 0.001, "sight up: no crosshair")
+
+
+## Who Spotted marks looking `deg` degrees to the side of the opponent's chest, now (no tick).
+func _marks_at(deg: float) -> Character:
+	var eye := BotSenses.eye_of(you, tuning)
+	var dir := (_at(orange, config.aim_height_fraction) - eye).normalized().rotated(Vector3.UP, deg_to_rad(deg))
+	var yaw := you.yaw
+	you.yaw = atan2(-dir.x, -dir.z)
+	var got := bots.spots.under_view(you, eye, dir, bots.world, bots.pings)
+	you.yaw = yaw
+	return got
 
 
 func test_a_flash_dazzle_hides_them() -> void:
