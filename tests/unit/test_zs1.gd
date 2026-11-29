@@ -31,6 +31,9 @@ const NEAR_MISS := Vector3(0.0, 0.0, 0.5)
 const WIDE_MISS := Vector3(0.0, 0.0, 2.0)
 ## A spread_scale as on the run (AccuracyConfig's moving share, about).
 const RUNNING_SPREAD := 2.6
+## The default static cross (gap 4 + size 7 px at 1080p, 87 degrees): about 0.62 degrees from the middle.
+const STATIC_CROSS_DEG := 0.62
+const SCREEN_HEIGHT := 1080.0
 
 var tuning: SimTuning = SimTuning.load_default()
 var config: BotConfig = BotConfig.load_default().duplicate() as BotConfig
@@ -243,6 +246,69 @@ func test_at_night_the_frame_opens_with_the_crosshair_on_the_move() -> void:
 	you.aim_raise = 1.0
 	you.spread_scale = RUNNING_SPREAD
 	assert_almost_eq(bots.spots.framed_deg(you), tuning.pings.spot_dark_cone_deg, 0.001, "sight up: no crosshair")
+
+
+func test_a_spotted_frames_the_crosshair_as_drawn_not_the_spread() -> void:
+	_squad(ENEMY_FAR)
+	bots.world.night = NightField.build(map, config, true)
+	var eye := BotSenses.eye_of(you, tuning)
+	var dir := (_at(orange, config.aim_height_fraction) - eye).normalized().rotated(Vector3.UP, deg_to_rad(2.0))
+	you.spread_scale = RUNNING_SPREAD
+	assert_false(_spot_along(dir, STATIC_CROSS_DEG), "a static cross on the move: 2 degrees off is past what it shows")
+	assert_true(_spot_along(dir, 2.5), "a cross drawn out to 2.5 degrees frames them")
+	assert_almost_eq(bots.spots.frame_cone_deg(you, 0.0), tuning.pings.spot_dark_cone_deg, 0.001, "none shown: floor")
+	assert_almost_eq(bots.spots.frame_cone_deg(you, 9.0), tuning.pings.spot_cone_deg, 0.001, "never past the cone")
+
+
+## You tap Z (one tick) looking along `dir` with the crosshair drawn out to `frame_deg`; whether that marked them.
+func _spot_along(dir: Vector3, frame_deg: float) -> bool:
+	cmd.yaw = atan2(-dir.x, -dir.z)
+	cmd.pitch = asin(clampf(dir.y, -1.0, 1.0))
+	cmd.ping = true
+	cmd.ping_spot = true
+	cmd.spot_frame_deg = frame_deg
+	var before := bots.spots.placed
+	_tick()
+	cmd.ping = false
+	cmd.ping_spot = false
+	cmd.spot_frame_deg = -1.0
+	return bots.spots.placed > before and bots.spots.is_spotted(ORANGE, state.time)
+
+
+func test_the_crosshairs_reach_follows_its_shape_size_gap_and_the_fov() -> void:
+	var prefs := HudPrefs.new()
+	prefs.dynamic = false
+	assert_eq(CrosshairDraw.reach(prefs, CrosshairDraw.gap(prefs, 40.0)), prefs.gap + prefs.size, "static: the arms")
+	prefs.dynamic = true
+	assert_eq(CrosshairDraw.reach(prefs, CrosshairDraw.gap(prefs, 40.0)), 40.0 + prefs.size, "dynamic: opened")
+	var view := ViewConfig.new()
+	var per_tan := _px_per_tan(view)
+	var default_deg := CrosshairDraw.reach_deg(prefs, prefs.gap, per_tan)
+	assert_almost_eq(default_deg, STATIC_CROSS_DEG, 0.02, "the default cross at 1080p and 87 degrees")
+	prefs.size = 16.0
+	assert_gt(CrosshairDraw.reach_deg(prefs, prefs.gap, per_tan), default_deg * 1.5, "longer arms reach further")
+	prefs.size = HudPrefs.new().size
+	view.horizontal_fov_16x9 = 110.0
+	assert_gt(CrosshairDraw.reach_deg(prefs, prefs.gap, _px_per_tan(view)), default_deg, "a wider view: more degrees")
+	prefs.shape = HudPrefs.Shape.DOT
+	assert_lt(CrosshairDraw.reach(prefs, 40.0), prefs.gap, "a dot reaches only its own half")
+	prefs.shape = HudPrefs.Shape.CIRCLE
+	assert_eq(CrosshairDraw.reach(prefs, 10.0), 10.0 + (prefs.size + prefs.thickness) * 0.5, "a ring's outer edge")
+	assert_eq(CrosshairDraw.reach_deg(prefs, 10.0, 0.0), 0.0, "no screen")
+
+
+static func _px_per_tan(view: ViewConfig) -> float:
+	return SCREEN_HEIGHT * 0.5 / tan(deg_to_rad(view.vertical_fov()) * 0.5)
+
+
+func test_a_spotted_carries_the_crosshairs_reach_and_nothing_else_does() -> void:
+	input.spot_frame_deg = 1.7
+	input.fill(filled)
+	assert_eq(filled.spot_frame_deg, -1.0, "no Spotted: none carried")
+	input._latch_ping(false, false, true)
+	input.fill(filled)
+	assert_true(filled.ping_spot)
+	assert_eq(filled.spot_frame_deg, 1.7)
 
 
 ## Who Spotted marks looking `deg` degrees to the side of the opponent's chest, now (no tick).

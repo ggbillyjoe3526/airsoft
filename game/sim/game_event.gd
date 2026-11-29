@@ -92,6 +92,8 @@ var direction: Vector3 = Vector3.ZERO
 var carry: float = 1.0
 ## How far a prop's knock or ring is heard (m); how far off a ping's view met the field (m).
 var reach: float = 0.0
+## A Spotted's crosshair reach as drawn (degrees, PlayerCommand.spot_frame_deg); -1 when none was given.
+var frame_deg: float = -1.0
 
 
 func reset(new_kind: Kind) -> void:
@@ -105,3 +107,4 @@ func reset(new_kind: Kind) -> void:
 	direction = Vector3.ZERO
 	carry = 1.0
 	reach = 0.0
+	frame_deg = -1.0

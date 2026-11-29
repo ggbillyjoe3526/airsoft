@@ -186,6 +186,8 @@ var _marker_left: float = 0.0
 var _banner_left: float = 0.0
 var _hop_left: float = 0.0
 var _gap: float = 0.0
+## Screen px per unit of tan(angle off the middle) at the view's FOV and zoom, as the crosshair was last sized.
+var _px_per_tan: float = 0.0
 var _show_cross: bool = true
 ## The pause menu is up: its panel is see-through, so the crosshair would show through it (BP6).
 var _paused: bool = false
@@ -1155,7 +1157,8 @@ func update(state: GameState, zoom: float, delta: float) -> void:
 		var spread := Accuracy.crosshair_spread(c)
 		var half_fov := deg_to_rad(_view.vertical_fov(zoom)) * 0.5
 		# On the screen, not the HUD's scaled root: the crosshair keeps its own size.
-		_gap = CrosshairDraw.gap(_prefs, tan(spread) / tan(half_fov) * size.y * _hud_size * 0.5)
+		_px_per_tan = size.y * _hud_size * 0.5 / tan(half_fov)
+		_gap = CrosshairDraw.gap(_prefs, tan(spread) * _px_per_tan)
 	if not a.replicas.is_empty():
 		_replica.refresh(a, c.grenades, c.hands_on_bomb)
 		if _rail != null:
@@ -1215,6 +1218,13 @@ func team_markers_shown() -> bool:
 
 func crosshair_drawn() -> bool:
 	return _cross_drawn()
+
+
+## How far from the middle (degrees) the crosshair reaches as last drawn (CrosshairDraw.reach: its shape, size and gap,
+## open with the spread when dynamic, at the view's FOV and zoom); 0 while none shows (the sight up, holstered, out).
+## A Spotted carries it (PlayerInput.spot_frame_deg, ZS1).
+func crosshair_reach_deg() -> float:
+	return CrosshairDraw.reach_deg(_prefs, _gap, _px_per_tan) if _show_cross else 0.0
 
 
 func _cross_drawn() -> bool:

@@ -34,11 +34,12 @@ extends Resource
 ## (s), and go after them or watch them as their own play decides; teammates further off carry on.
 @export var spot_cone_deg: float = 4.0
 ## At night the dark hides nobody framed in the crosshair (ZS1): whose chest or head the view passes within the
-## crosshair's gap (Accuracy.crosshair_spread, as the HUD draws it, wider on the move) plus spot_dark_arm_deg, its
-## arms past the gap (the default cross's size is 7 px at 1080p, about 0.4° at the default 87° view), and never less
-## than spot_dark_cone_deg (with the sight up, where no crosshair shows, or a static one: the default cross reaches
-## 11 px, about 0.62°) nor more than spot_cone_deg. The rest of spot_cone_deg keeps the bots' night sight, so tapping Z
-## across the dark marks nobody you can't make out.
+## crosshair's reach as the player's screen draws it (Hud.crosshair_reach_deg: its shape, size and gap, opening with
+## the spread when dynamic, at the FOV and zoom), never less than spot_dark_cone_deg (with the sight up no crosshair
+## shows; the default static cross reaches 11 px at 1080p, about 0.62° at the default 87° view) nor more than
+## spot_cone_deg. The rest of spot_cone_deg keeps the bots' night sight, so tapping Z across the dark marks nobody you
+## can't make out. A Spotted given no reach (a bot, a test) frames the default dynamic cross: its gap
+## (Accuracy.crosshair_spread) plus spot_dark_arm_deg for its arms (size 7 px at 1080p, about 0.4° at 87°).
 @export var spot_dark_cone_deg: float = 1.0
 @export var spot_dark_arm_deg: float = 0.4
 @export var spot_time: float = 10.0

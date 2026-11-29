@@ -82,6 +82,9 @@ var view_pitch: float = 0.0
 var active: bool = false
 ## The sight's zoom right now (1: none), which slows the mouse while aiming.
 var zoom: float = 1.0
+## How far from the middle (degrees) the crosshair on screen reaches, handed in by the play session before each fill
+## (Hud.crosshair_reach_deg): a Spotted carries it (PlayerCommand.spot_frame_deg). -1: not known.
+var spot_frame_deg: float = -1.0
 
 var _controls: ControlsConfig = null
 var _max_pitch: float = 1.55
@@ -696,6 +699,7 @@ func fill_order(cmd: PlayerCommand) -> void:
 	cmd.ping_move = _ping_latch and _ping_move_latch
 	cmd.ping_watch = _ping_latch and _ping_watch_latch and not _ping_on_map
 	cmd.ping_spot = _ping_latch and _ping_spot_latch and not _ping_on_map
+	cmd.spot_frame_deg = spot_frame_deg if cmd.ping_spot else -1.0
 	cmd.ping_on_map = _ping_latch and _ping_on_map
 	cmd.ping_hold = _ping_latch and _ping_on_map and _ping_hold_latch
 	cmd.ping_target = _ping_target

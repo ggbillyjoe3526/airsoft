@@ -1266,7 +1266,9 @@ func _tick() -> void:
 	elif _spectate_any and not autopilot:
 		_follow_next_on_pull()
 	elif not autopilot:
-		# The wheel zooms if the sight will be up this tick (not last tick's: BP6), through a variable optic.
+		# The wheel zooms if the sight will be up this tick (not last tick's: BP6), through a variable optic. A Spotted
+		# frames the crosshair as drawn (ZS1).
+		_input.spot_frame_deg = _hud.crosshair_reach_deg()
 		_input.fill(_commands[PLAYER_ID], player.armament.active, player.grenades, player.armament.holstered,
 				Aiming.zoom_turns(player))
 	else:
