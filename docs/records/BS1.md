@@ -1,6 +1,6 @@
 # BS1 · Subway's Plant The Bomb sites in the south train and on the north track bed, its defenders spread
 
-**Review:** 1 attempt · critic PENDING · qa Pass · performance Pass
+**Review:** 3 attempts · critic PENDING · qa Pass · performance Pass
 
 The owner's note of 2026-11-29, item 3: "The Subway map feels unbalanced/too easy. At least for Plant the Bomb mode.
 The area in which the bomb can be planted is on the platform and extends out slightly over the platform. Also, enemy
@@ -13,7 +13,8 @@ bots tend to group up so it's easy to quickly wipe out their entire team." A con
 | Date | Attempt | Worker model | checks | Critic | Retry reason |
 |---|---|---|---|---|---|
 | 2026-11-29 | 1 | Opus 5.5 (build thread) | lint, wiki, 37 touched test files | Retry 5/8 | QA and performance read before the spreading became Subway's; the leash and retakers had no behaviour test, the smoke guard passed without the change; North tunnel respawns unmeasured; personalities unshown; "second car, two doors" (it is the first car, one open door); Subway A/D Hard on the band's floor; the Balance row stale |
-| 2026-11-29 | 2 | Opus 5.5 (build thread) | lint, wiki, 45 touched test files; CI | PENDING | – |
+| 2026-11-29 | 2 | Opus 5.5 (build thread) | lint, wiki, 45 touched test files | Retry 5/8 | the leash's test read a helper, not the bot; "second car" left in a test's header; the record's attempt count; the sharded balance runs' seeds not shown |
+| 2026-11-29 | 3 | Opus 5.5 (build thread) | lint, wiki, touched test files; CI | PENDING | – |
 
 ## What was found
 
@@ -53,6 +54,18 @@ bots tend to group up so it's easy to quickly wipe out their entire team." A con
 | Subway A/D Normal, attackers / clock run-outs (32 seeds) | 61.2 % ±2.2 (64 seeds) | 49.6 % ±3.2 / 50.4 % ±3.2 (244 rounds; ceiling 62 %) |
 | Subway A/D Easy, attackers / clock run-outs (16 seeds) | 50.4 % ±4.6 | 59.0 % ±4.5 / 41.0 % ±4.5 (122 rounds) |
 | Subway A/D Hard, attackers / clock run-outs (16 seeds) | 51.5 % ±3.2 | 40.7 % ±4.6 / 59.3 % ±4.6 (113 rounds) at the scale's 13.3 s wait; **45.3 % ±4.6 / 54.7 % (117 rounds) at Subway's own 14.8 s**, kept |
+
+How the figures were played, each match on its own seed so none repeats (shards ran side by side on the cloud's four
+cores; the reports and the scratch runners are in the shared `pipeline/runs/BS1/`):
+
+- Plant The Bomb at Easy and Hard, and Depot's and Woodland's at Normal: `tests/balance/balance_run.gd` as committed,
+  seeds 1 to 16.
+- Plant The Bomb at Normal: the concept's recorder (`sb_probe.gd`, attempt-3 folder), four shards of 8 from a first
+  seed it takes, seeds 1 to 32.
+- Attack / Defend: `balance_run.gd` with one local change (`sb_balance_run.gd` and its diff, attempt-3 folder): the
+  first seed from `SB_FIRST`, so shard k plays seeds from k x n + 1 (Normal four shards of 8: 1 to 32; Easy and Hard at
+  13.3 s two of 8: 1 to 16; Hard at 14.8 s four of 4: 1 to 16). Its report's header still prints "seeds 1 to n", the
+  count, not the range. The counts above add up each level's shards.
 
 ± is one standard error, as the balance report gives it (`tools/balance.sh`; Normal's Plant The Bomb figures and the
 spacing from the concept's recorder, `maps-redesign/subway-ptb/prototypes/sb_probe.gd`, on the same seeds). The

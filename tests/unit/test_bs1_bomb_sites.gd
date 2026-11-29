@@ -1,5 +1,5 @@
 extends GutTest
-## BS1 (the owner's pick, 2026-11-29): Subway's Plant The Bomb sites in the south train's second car (A) and on the
+## BS1 (the owner's pick, 2026-11-29): Subway's Plant The Bomb sites in the south train's first car (A) and on the
 ## north track bed (B), the defenders' posts and respawns spread round both, and a Plant The Bomb defender coming back
 ## taking the lane fewest of its team hold (RoundPlanner.rejoin), with Plant The Bomb's own leash and retakers, on a
 ## field whose map asks for it (Subway: MapData.bomb_defenders_spread, BotConfig.for_map).
