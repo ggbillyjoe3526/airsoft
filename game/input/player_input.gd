@@ -576,6 +576,7 @@ func fill(cmd: PlayerCommand, held_slot: int = 0, hand: Grenades.Hand = null, ho
 		cmd.manual_reload = not _controls.auto_reload
 		_clear_latches()
 		_sprint_first = false
+		_aim_over_sprint = false
 		return
 	cmd.forward = Input.get_action_strength(FORWARD) - Input.get_action_strength(BACK)
 	cmd.right = Input.get_action_strength(RIGHT) - Input.get_action_strength(LEFT)
