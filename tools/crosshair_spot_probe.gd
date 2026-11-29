@@ -1,0 +1,148 @@
+extends SceneTree
+## Spotted against the crosshair (ZS1; dev only, never exported). Bot matches on every field, by day and at night where
+## the field offers it, in each mode it plays; twice a second every character on team 0 in play stands in for the
+## player and looks straight at points up each enemy in play within PingConfig.reach (knee, hip, chest, head, and a
+## hand's width either side of the chest). A line counts where the first thing it meets is that enemy's hit volume,
+## with no level surface (as sight meets it: WorldQuery.sight_ray, the drawn props and leaf cards) in front: the
+## crosshair is on them. Each such look asks Spotted (Spots.under_view) who it marks, and counts the misses by cause.
+## Lines through more bush or smoke than a bot sees through are counted apart (hidden: the player sees leaves or smoke
+## there). Measured, never asserted.
+##   godot --headless --path . -s res://tools/crosshair_spot_probe.gd -- [seconds a match] [maps, comma separated]
+
+const SECONDS := 70.0
+const SEED := 5
+const MAPS: Array[String] = ["depot", "woodland", "subway"]
+## Up a body as shares of its hit top, and across it (m) at the chest.
+const PARTS: Array[float] = [0.28, 0.5, 0.7, 0.93]
+const ACROSS: Array[float] = [-0.12, 0.12]
+const EVERY_TICKS := 30
+
+var _hit := RayHit.new()
+var _volume := Hitbox.Volume.new()
+var _tally: Dictionary[String, int] = {}
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	var seconds := args[0].to_float() if args.size() > 0 else SECONDS
+	var maps: Array[String] = MAPS
+	if args.size() > 1:
+		maps.assign(args[1].split(","))
+	for map_id in maps:
+		var runner := MatchRunner.new(root, map_id)
+		await physics_frame
+		var lights: Array[bool] = [runner.night]
+		if runner.map.offers_choice():
+			lights = [false, true]
+		var modes: Array[RoundState.Mode] = [RoundState.Mode.ELIMINATION]
+		if runner.map.has_pole:
+			modes.append(RoundState.Mode.ATTACK_DEFEND)
+		if runner.map.has_bomb_sites:
+			modes.append(RoundState.Mode.PLANT_THE_BOMB)
+		for night in lights:
+			for mode in modes:
+				_tally.clear()
+				runner.night = night
+				runner.mode = mode
+				runner.each_tick = _look
+				runner.play(SEED, seconds)
+				_report("%s %s %s" % [map_id, "night" if night else "day", RoundState.Mode.keys()[mode]])
+		runner.free_level()
+		await physics_frame
+	quit()
+
+
+func _look(state: GameState, bots: BotController) -> void:
+	if state.tick % EVERY_TICKS != 0:
+		return
+	var w := bots.world
+	var tuning := w.tuning
+	var reach := tuning.pings.reach
+	for s in state.characters:
+		if s.team != 0 or not Elimination.is_in_play(s) or s.dazzle_left > 0.0:
+			continue
+		var eye := Lean.eye(s, tuning.body, tuning.hits)
+		for e in state.characters:
+			if e.team == s.team or not Elimination.is_in_play(e):
+				continue
+			if Vector2(e.position.x - s.position.x, e.position.z - s.position.z).length() > reach:
+				continue
+			for i in PARTS.size() + ACROSS.size():
+				var p := BotSenses.body_point(e, tuning.hits, PARTS[i] if i < PARTS.size() else 0.7)
+				if i >= PARTS.size():
+					var side := Vector3(cos(e.yaw), 0.0, -sin(e.yaw))
+					p += side * ACROSS[i - PARTS.size()]
+				_line(s, e, eye, p, state, bots)
+
+
+func _line(s: Character, e: Character, eye: Vector3, p: Vector3, state: GameState, bots: BotController) -> void:
+	var w := bots.world
+	var to := p - eye
+	var dist := to.length()
+	if dist < 0.5:
+		return
+	var dir := to / dist
+	var first: Character = null
+	var first_t := INF
+	for c in state.characters:
+		if c == s or not Elimination.is_in_play(c):
+			continue
+		Hitbox.build_volume(c, w.tuning.hits, _volume)
+		var t := Hitbox.ray_character(eye, dir, dist + 1.0, _volume)
+		if t < first_t:
+			first_t = t
+			first = c
+	if first != e:
+		return
+	var at := eye + dir * first_t
+	if w.query.sight_ray(eye, at, _hit):
+		return
+	var flat := Vector2(e.position.x - s.position.x, e.position.z - s.position.z).length()
+	var leafy := flat > w.cfg.close_awareness and not BotSenses.leaves_clear(w, eye, at)
+	var smoky := not BotSenses.smoke_clear(w, eye, at)
+	var kind := "hidden" if leafy or smoky else "seen"
+	_count(kind)
+	var yaw := s.yaw
+	var pitch := s.pitch
+	s.yaw = atan2(-dir.x, -dir.z)
+	s.pitch = asin(clampf(dir.y, -1.0, 1.0))
+	var got: Character = bots.spots.under_view(s, eye, dir, w, bots.pings) if bots.spots.has_method(&"under_view") \
+			else bots.pings.enemy_under_view(s, eye, dir, w.tuning.pings.reach, w.tuning.pings.spot_cone_deg, w)
+	var cause := ""
+	if got != e:
+		if got != null:
+			cause = "another enemy marked"
+		elif not BotSenses.made_out(flat, s, e, w):
+			cause = "dark (bots' night sight)"
+		elif BotSenses.visible_part(s, e, w, w.tuning.pings.reach) == 0.0:
+			cause = "chest and head hidden"
+		else:
+			cause = "off the chest and head"
+	s.yaw = yaw
+	s.pitch = pitch
+	if cause != "":
+		_count("%s miss: %s" % [kind, cause])
+
+
+func _count(key: String) -> void:
+	_tally[key] = _tally.get(key, 0) + 1
+
+
+func _report(title: String) -> void:
+	var seen: int = _tally.get("seen", 0)
+	var hidden: int = _tally.get("hidden", 0)
+	var missed := 0
+	for key in _tally:
+		if key.begins_with("seen miss"):
+			missed += _tally[key]
+	print("%s: %d looks on a body in plain view, %d missed (%.1f %%); %d through bush or smoke" % [title, seen, missed,
+			100.0 * missed / maxf(1.0, seen), hidden])
+	var keys := _tally.keys()
+	keys.sort()
+	for key: String in keys:
+		if key.contains("miss"):
+			print("    %s: %d" % [key, _tally[key]])

@@ -609,7 +609,10 @@ The pipeline's protocol is `pipeline/README.md`; its policy `docs/PROCESS.md`.
   while firing. Presentation only: the BB and the hit volume are unchanged.
 - **The sprint key always runs (owner, 2026-11-22, PC1: "ALT should always let the player run"; there is no
   stamina).** Held while moving forward, it wins over walk, a held or toggled crouch, a held or toggled sight and a lean;
-  a toggled crouch or sight is let go. The rule lives in the player's input, so bots keep the movement's own order
+  a toggled crouch or sight is let go. **Aim pressed during the run wins over it (owner, 2026-11-29, ZS1: "if running
+  pressing ALT and the player presses right click to ADS then the player should aim down sight"):** whichever of aim
+  and sprint went down last wins while both are held; the sight up, you walk (the movement's own rule) and walk, crouch
+  and lean stay let go; let go of it and you run on. Toggled, it stays up until toggled off or ALT is pressed again. The rule lives in the player's input, so bots keep the movement's own order
   (walk before sprint). Only a roof too low to stand under still keeps you down. Default taken: no sprint sideways or
   backwards, as before. The HIT! sign over a hit player is red, the same for both teams, for as long as it stands
   (owner, 2026-11-22; before, white with an outline in the team's colour).
@@ -730,7 +733,11 @@ The pipeline's protocol is `pipeline/README.md`; its policy `docs/PROCESS.md`.
   over them for 10 s, seen through cover, and bot teammates near them go after them or watch them. A ping of a spot
   says you are heading there: teammates near you may come along, never must; Go There is the strict order. Claude's
   defaults (`docs/records/CW1.md`): a 60 % roll within 40 m, shared within 30 m, Cover me as one helper beside you
-  until you are 30 m off.
+  until you are 30 m off. **The crosshair on an enemy always spots them (owner, 2026-11-29, ZS1: "it should work at
+  all times").** Any part of their hit volume first under the crosshair, nothing drawn in front, within the ping's
+  reach, by day or night: the bots' view cone and night sight play no part. A bush or smoke thicker than the bots see
+  through, a teammate in front and a flash's dazzle still hide them. Off every body the forgiving cone stays, with the
+  bots' sight rules, the dark too (Claude's default: a near miss in the dark is no sweep for hidden bots).
 - **Bots ask the nearest teammate within 30 m for a magazine, and bring one when asked (2026-10-15, MG1).** Fights and
   cover come first. Dev settings › Bots run low on BBs (a cheat, off) shows the bot side.
 - **Routes are searched one a tick, bots and walk-offs sharing the turn (2026-10-18, BE1).** The search is Godot's

@@ -1,0 +1,340 @@
+extends GutTest
+## ZS1 (owner's playtest, 2026-11-29): right click while running with ALT aims down sights, the run coming back once
+## the sight is let go with ALT still held; and a single tap of Z with the crosshair on an enemy spots them at all
+## times: in the dark, on their legs up close, on legs showing under cover that hides their chest and head. A wall, a
+## bush or smoke you can't see through, a teammate in front and a flash's dazzle still hide them. On an open field,
+## headless: you (team 0) with two bot teammates and one opponent nobody drives, as CW1's tests.
+
+const DT := 1.0 / 60.0
+const KILL_Y := -10.0
+## Yaw that looks along +X.
+const EAST := -PI * 0.5
+const YOU := 0
+const MATE := 1
+const ORANGE := 3
+const SPOTS: Array[Vector3] = [Vector3(-30.0, 0.0, 20.0), Vector3(-32.0, 0.0, 23.0), Vector3(-28.0, 0.0, 23.0),
+		Vector3(40.0, 0.0, -40.0)]
+## 20 m east of you, 4 m east of you, and 40 m east of you (beyond the bots' moonlit-open night sight).
+const ENEMY_AT := Vector3(-10.0, 0.0, 20.0)
+const ENEMY_NEAR := Vector3(-26.0, 0.0, 20.0)
+const ENEMY_FAR := Vector3(10.0, 0.0, 20.0)
+## A board hung a metre in front of the opponent at ENEMY_AT from 0.9 m up: their legs show under it, their chest and
+## head don't. [centre, size].
+const BOARD: Array[Vector3] = [Vector3(-11.0, 1.95, 20.0), Vector3(0.4, 2.1, 3.0)]
+## Up a body: the knee and the thigh, as shares of its hit top.
+const KNEE := 0.28
+const THIGH := 0.4
+
+var tuning: SimTuning = SimTuning.load_default()
+var config: BotConfig = BotConfig.load_default().duplicate() as BotConfig
+
+var map: MapData = null
+var world: BoxWorld = null
+var state: GameState = null
+var sim: Simulation = null
+var bots: BotController = null
+var commands: Array[PlayerCommand] = []
+var cmd: PlayerCommand = null
+var you: Character = null
+var orange: Character = null
+var _navs: Dictionary[String, NavGrid] = {}
+
+var input: PlayerInput = null
+var controls: ControlsConfig = null
+var filled: PlayerCommand = PlayerCommand.new()
+
+
+## A flat floor at y = 0.
+class Flat:
+	extends CharacterMover
+
+	func move(c: Character, d: Vector3) -> Vector3:
+		var out := d
+		if c.position.y + d.y <= 0.0:
+			out.y = -c.position.y
+		return out
+
+	func probe_ground(c: Character, max_drop: float) -> float:
+		return -c.position.y if c.position.y <= max_drop else NAN
+
+
+func before_each() -> void:
+	controls = ControlsConfig.new()
+	input = PlayerInput.new()
+	input.setup(controls, 1.5)
+	add_child_autofree(input)
+	input.active = true
+
+
+func after_each() -> void:
+	for action: StringName in [&"move_forward", &"walk", &"crouch", &"sprint", &"aim", &"lean_right"]:
+		Input.action_release(action)
+
+
+# --- the field (CW1's) ---
+
+func _squad(enemy: Vector3, walls: Array = []) -> void:
+	map = MapData.new()
+	map.id = "open field"
+	map.kill_y = KILL_Y
+	world = BoxWorld.new(tuning.body)
+	world.add_floor(100.0, 100.0)
+	map.blocks.append(_block(&"floor", Vector3(0.0, -0.25, 0.0), Vector3(100.0, 0.5, 100.0)))
+	for pair: Array in walls:
+		map.blocks.append(_block(&"wall", pair[0], pair[1]))
+		world.add_box(pair[0], pair[1])
+	for e in 2:
+		var end := MapEnd.new()
+		for i in 3:
+			end.spawns.append(SpawnPoint.new(SPOTS[i] if e == 0 else SPOTS[3] + Vector3(2.0 * i, 0.0, 0.0), EAST))
+		end.dead_zone.append(SpawnPoint.new(Vector3(-45.0, 0.0, 45.0) if e == 0 else Vector3(45.0, 0.0, -45.0), 0.0))
+		map.ends.append(end)
+	var layout := str(walls)
+	if not _navs.has(layout):
+		_navs[layout] = NavGrid.build(map, tuning.nav, tuning.body)
+	sim = Simulation.new(tuning, world, world.mover(), map.ends, KILL_Y)
+	sim.nav = _navs[layout]
+	state = GameState.new(5, tuning)
+	var loadout := ReplicaStats.default_loadout()
+	commands.clear()
+	for i in SPOTS.size():
+		state.characters.append(Character.new(i, 0 if i < 3 else 1, SPOTS[i], EAST, loadout))
+		commands.append(PlayerCommand.new())
+	bots = BotController.new(state, YOU, map, _navs[layout], world, tuning, config)
+	sim.start_match(state)
+	state.cheats.bots_hold_fire = true
+	bots.observe(state)
+	for b in bots.world.bots:
+		if b.character.team == 1:
+			bots.world.bots.erase(b)
+			break
+	for i in SPOTS.size():
+		state.characters[i].position = enemy if i == ORANGE else SPOTS[i]
+	you = state.characters[YOU]
+	orange = state.characters[ORANGE]
+	cmd = commands[YOU]
+	cmd.reset(EAST, 0.0)
+	_run(0.5)
+
+
+static func _block(kind: StringName, center: Vector3, size: Vector3) -> MapData.Block:
+	var b := MapData.Block.new()
+	b.kind = kind
+	b.center = center
+	b.size = size
+	return b
+
+
+func _tick() -> void:
+	bots.think(state, commands, DT)
+	sim.step(state, commands, DT)
+	bots.observe(state)
+
+
+func _run(seconds: float) -> void:
+	for t in roundi(seconds / DT):
+		_tick()
+
+
+## You tap Z (one tick) looking straight at `point`; whether that marked the opponent.
+func _spot_toward(point: Vector3) -> bool:
+	var to := point - BotSenses.eye_of(you, tuning)
+	cmd.yaw = atan2(-to.x, -to.z)
+	cmd.pitch = atan2(to.y, Vector2(to.x, to.z).length())
+	cmd.ping = true
+	cmd.ping_spot = true
+	var before := bots.spots.placed
+	_tick()
+	cmd.ping = false
+	cmd.ping_spot = false
+	return bots.spots.placed > before and bots.spots.is_spotted(ORANGE, state.time)
+
+
+## The old rule alone (CW1): the one a ping would mark within spot_cone_deg, by the bots' sight rules.
+func _cone_marks(point: Vector3) -> bool:
+	var eye := BotSenses.eye_of(you, tuning)
+	var dir := (point - eye).normalized()
+	var yaw := you.yaw
+	you.yaw = atan2(-dir.x, -dir.z)
+	var got := bots.pings.enemy_under_view(you, eye, dir, tuning.pings.reach, tuning.pings.spot_cone_deg, bots.world)
+	you.yaw = yaw
+	return got == orange
+
+
+func _at(c: Character, fraction: float) -> Vector3:
+	return BotSenses.body_point(c, tuning.hits, fraction)
+
+
+# --- Z: the crosshair on them spots them ---
+
+func test_at_night_the_crosshair_on_an_enemy_in_the_dark_spots_them() -> void:
+	_squad(ENEMY_FAR)
+	bots.world.night = NightField.build(map, config, true)
+	assert_false(BotSenses.made_out(40.0, you, orange, bots.world), "40 m off in the moonlit open: past bots' sight")
+	assert_false(_cone_marks(_at(orange, config.aim_height_fraction)), "the old rule: the dark hid them")
+	assert_true(_spot_toward(_at(orange, config.aim_height_fraction)), "the crosshair on their chest spots them")
+
+
+func test_the_crosshair_on_their_legs_up_close_spots_them() -> void:
+	_squad(ENEMY_NEAR)
+	assert_false(_cone_marks(_at(orange, KNEE)), "the old rule: 4 m off, the knee is too far from the chest")
+	assert_true(_spot_toward(_at(orange, KNEE)))
+
+
+func test_legs_showing_under_cover_that_hides_their_chest_and_head_spot_them() -> void:
+	_squad(ENEMY_AT, [BOARD])
+	assert_eq(BotSenses.visible_part(you, orange, bots.world, tuning.pings.reach), 0.0, "chest and head hidden")
+	assert_true(_spot_toward(_at(orange, KNEE)), "the knee under the board is in the crosshair")
+	assert_true(_spot_toward(_at(orange, THIGH)), "the thigh too")
+
+
+func test_a_wall_still_hides_them() -> void:
+	_squad(ENEMY_AT, [[Vector3(-20.0, 1.5, 20.0), Vector3(0.4, 3.0, 8.0)]])
+	assert_false(_spot_toward(_at(orange, config.aim_height_fraction)))
+
+
+func test_a_bush_you_cannot_see_through_still_hides_them_at_night_too() -> void:
+	_squad(ENEMY_AT)
+	world.add_bush(Vector3(-13.0, 0.0, 20.0), 1.5, 2.2)
+	assert_false(_spot_toward(_at(orange, config.aim_height_fraction)), "by day")
+	bots.world.night = NightField.build(map, config, true)
+	assert_false(_spot_toward(_at(orange, config.aim_height_fraction)), "at night")
+
+
+func test_a_flash_dazzle_hides_them() -> void:
+	_squad(ENEMY_AT)
+	you.dazzle_left = 2.0
+	assert_false(_spot_toward(_at(orange, config.aim_height_fraction)))
+
+
+func test_a_teammate_in_front_takes_the_crosshair() -> void:
+	_squad(ENEMY_AT)
+	var mate := state.characters[MATE]
+	mate.position = Vector3(-20.0, 0.0, 20.0)
+	var eye := BotSenses.eye_of(you, tuning)
+	var dir := (_at(orange, config.aim_height_fraction) - eye).normalized()
+	assert_null(bots.spots.on_crosshair(you, eye, dir, bots.world), "your teammate is under the crosshair")
+	mate.position = SPOTS[MATE]
+	assert_eq(bots.spots.on_crosshair(you, eye, dir, bots.world), orange, "stepped aside: the opponent")
+
+
+func test_reach_still_bounds_it() -> void:
+	_squad(ENEMY_AT)
+	var eye := BotSenses.eye_of(you, tuning)
+	var dir := (_at(orange, config.aim_height_fraction) - eye).normalized()
+	var short := tuning.pings.duplicate() as PingConfig
+	short.reach = 10.0
+	var spots := Spots.new(state.characters, short)
+	assert_null(spots.on_crosshair(you, eye, dir, bots.world), "20 m off with a 10 m reach: nobody")
+
+
+# --- right click while running with ALT ---
+
+func _press(action: StringName) -> void:
+	Input.action_press(action)
+	var e := InputEventAction.new()
+	e.action = action
+	e.pressed = true
+	input._unhandled_input(e)
+
+
+func _move(dx: float) -> void:
+	var e := InputEventMouseMotion.new()
+	e.screen_relative = Vector2(dx, 0.0)
+	input._unhandled_input(e)
+
+
+func test_right_click_while_running_aims_and_the_run_comes_back_on_letting_go() -> void:
+	Input.action_press(&"move_forward")
+	_press(&"sprint")
+	input.fill(filled)
+	assert_true(filled.sprint and not filled.aim, "running")
+	_press(&"aim")
+	input.fill(filled)
+	assert_true(filled.aim, "right click while running: the sight comes up")
+	Input.action_release(&"aim")
+	input.fill(filled)
+	assert_true(filled.sprint and not filled.aim, "let go with ALT still held: running again")
+
+
+func test_aim_held_then_alt_runs_and_a_fresh_right_click_aims_again() -> void:
+	Input.action_press(&"move_forward")
+	_press(&"aim")
+	input.fill(filled)
+	assert_true(filled.aim)
+	_press(&"sprint")
+	input.fill(filled)
+	assert_true(filled.sprint and not filled.aim, "ALT pressed after: the run comes first (PC1)")
+	Input.action_release(&"aim")
+	_press(&"aim")
+	input.fill(filled)
+	assert_true(filled.aim, "a fresh right click: the sight again")
+
+
+func test_a_toggled_sight_comes_up_while_running_and_stays_until_toggled_off() -> void:
+	controls.aim_toggle = true
+	Input.action_press(&"move_forward")
+	_press(&"sprint")
+	input.fill(filled)
+	_press(&"aim")
+	for i in 3:
+		input.fill(filled)
+		assert_true(filled.aim, "toggled on while running: up, tick %d" % i)
+	_press(&"aim")
+	input.fill(filled)
+	assert_true(filled.sprint and not filled.aim, "toggled off: running")
+	_press(&"aim")
+	input.fill(filled)
+	assert_true(filled.aim)
+	_press(&"sprint")
+	input.fill(filled)
+	assert_false(filled.aim, "ALT pressed again lets go of the toggled sight")
+	Input.action_release(&"sprint")
+	input.fill(filled)
+	assert_false(filled.aim, "and it stays down")
+
+
+func test_aiming_over_the_run_still_keeps_walk_crouch_and_lean_off() -> void:
+	Input.action_press(&"move_forward")
+	Input.action_press(&"walk")
+	Input.action_press(&"crouch")
+	Input.action_press(&"lean_right")
+	_press(&"sprint")
+	_press(&"aim")
+	input.fill(filled)
+	assert_true(filled.aim)
+	assert_false(filled.walk or filled.crouch, "ALT still stands you up (AltGr's Ctrl)")
+	assert_eq(filled.lean, 0.0)
+
+
+func test_the_sight_wins_in_the_movement_at_walking_pace_and_turns_at_the_aimed_sensitivity() -> void:
+	controls.aim_sensitivity = 0.25
+	var c := Character.new(0, 0, Vector3.ZERO, 0.0, ReplicaStats.default_loadout())
+	c.grounded = true
+	var move := MovementConfig.new()
+	Input.action_press(&"move_forward")
+	_press(&"sprint")
+	for i in 60:
+		input.fill(filled)
+		Aiming.step(c, filled, move, DT)
+		Movement.step(c, filled, move, AccuracyConfig.new(), DT, Flat.new())
+	assert_true(c.sprinting, "a second of ALT: sprinting")
+	var a := input.view_yaw
+	_move(100.0)
+	var running_turn := absf(input.view_yaw - a)
+	_press(&"aim")
+	for i in 60:
+		input.fill(filled)
+		Aiming.step(c, filled, move, DT)
+		Movement.step(c, filled, move, AccuracyConfig.new(), DT, Flat.new())
+	assert_true(c.aiming and not c.sprinting, "the sight is up, no sprint")
+	assert_almost_eq(Vector2(c.velocity.x, c.velocity.z).length(), move.walk_speed, 0.1, "walking pace")
+	var b := input.view_yaw
+	_move(100.0)
+	assert_almost_eq(absf(input.view_yaw - b), running_turn * 0.25, running_turn * 0.01, "aimed sensitivity")
+	Input.action_release(&"aim")
+	for i in 60:
+		input.fill(filled)
+		Aiming.step(c, filled, move, DT)
+		Movement.step(c, filled, move, AccuracyConfig.new(), DT, Flat.new())
+	assert_true(c.sprinting and not c.aiming, "let go: sprinting again")

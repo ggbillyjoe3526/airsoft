@@ -2,9 +2,12 @@ class_name Spots
 extends RefCounted
 ## Spotted (CW1, owner 2026-11-15, after Battlefield's spotting): a tap of the order wheel's key (or letting it go on
 ## the wheel's middle) marks the enemy under your view for your team. The simulation raises a PING event with value2
-## PING_SPOT; BotController.observe hands it here. The enemy is the one a ping would mark, a little more forgivingly
-## (PingConfig.spot_cone_deg, and past the cover the view meets in front of them), and only one the bots' sight rules
-## let you see; nobody under the view, nothing happens.
+## PING_SPOT; BotController.observe hands it here. The enemy is the one your crosshair is on (ZS1, owner 2026-11-29: "a
+## single tap of Z when the crosshair is over a bot enemy" must spot "at all times"): the first hit volume your view
+## meets within PingConfig.reach, any part of them, with nothing drawn in front, by day or night; only a bush or smoke
+## thicker than the bots see through (the leaves or the cloud are what you see there) or a flash's dazzle hides them.
+## Off every body, the one a ping would mark, a little more forgivingly (PingConfig.spot_cone_deg, and past the cover the
+## view meets in front of them), and only one the bots' sight rules let you see; nobody, nothing happens.
 ## They stay marked PingConfig.spot_time (seconds of match time; spotted again, the time starts over), until they are
 ## out, or until the round ends; the HUD draws an arrow over their head meanwhile, through walls (HudSpotArrows). While
 ## they are marked, the spotter's bot teammates within spot_share_radius of them hear where they are now, at once and
@@ -22,6 +25,9 @@ var _by := PackedInt32Array()
 ## When the marked are next told to the spotters' teammates (s of match time).
 var _next_share: float = -INF
 var _cfg: PingConfig = null
+## under_view's hit volume and level ray, reused.
+var _volume: Hitbox.Volume = Hitbox.Volume.new()
+var _hit: RayHit = RayHit.new()
 
 
 ## A book for every character in `characters`, with `cfg`'s numbers.
@@ -64,9 +70,7 @@ func place(e: GameEvent, now: float, w: BotWorld, pings: Pings) -> Character:
 	var spotter := w.character(e.actor)
 	if spotter == null or not Elimination.is_in_play(spotter) or e.value == Pings.ON_MAP:
 		return null
-	# As far as a ping reaches, not only to what the view meets (owner, 2026-11-20: one tap should spot): a view on the
-	# crate they peek over, or the trunk beside them, still marks them; the sight rules still want them seen.
-	var enemy := pings.enemy_under_view(spotter, e.position, e.direction, _cfg.reach, _cfg.spot_cone_deg, w)
+	var enemy := under_view(spotter, e.position, e.direction, w, pings)
 	if enemy == null or enemy.id >= _until.size():
 		return null
 	_until[enemy.id] = now + _cfg.spot_time
@@ -75,6 +79,47 @@ func place(e: GameEvent, now: float, w: BotWorld, pings: Pings) -> Character:
 	last_spotter = spotter.id
 	share(w, enemy, spotter.team, _cfg.spot_share_radius)
 	return enemy
+
+
+## Who a Spotted by `spotter` looking along `dir` (unit) from `eye` marks (null: nobody). First the enemy the crosshair
+## is on (on_crosshair); else, as far as a ping reaches, not only to what the view meets (owner, 2026-11-20: one tap
+## should spot), the one a ping would mark within spot_cone_deg (Pings.enemy_under_view): a view on the crate they peek
+## over, or the trunk beside them, still marks them, and the bots' sight rules (the dark too) still want them seen.
+func under_view(spotter: Character, eye: Vector3, dir: Vector3, w: BotWorld, pings: Pings) -> Character:
+	var enemy := on_crosshair(spotter, eye, dir, w)
+	if enemy != null:
+		return enemy
+	return pings.enemy_under_view(spotter, eye, dir, _cfg.reach, _cfg.spot_cone_deg, w)
+
+
+## The enemy in play whose hit volume (Hitbox, as their figure is drawn: legs, arms and all) is the first body `dir`
+## (unit) meets from `eye` within PingConfig.reach, with no level surface in front as sight meets it (sight_ray: the
+## props and leaf cards as drawn, through glass), no more bush than foliage_see_through beyond close_awareness and no more
+## smoke than smoke_see_through; null when the view meets a teammate first, or nobody, or `spotter` is dazzled. The
+## bots' view cone and night sight play no part: what the crosshair is on, the player sees. Allocates nothing.
+func on_crosshair(spotter: Character, eye: Vector3, dir: Vector3, w: BotWorld) -> Character:
+	if spotter.dazzle_left > 0.0:
+		return null
+	var first: Character = null
+	var first_t := INF
+	for c in w.characters:
+		var reach := minf(_cfg.reach, first_t)
+		if c == spotter or not Elimination.is_in_play(c) or not Hitbox.may_touch(c, eye, dir, reach, w.tuning.hits):
+			continue
+		Hitbox.build_volume(c, w.tuning.hits, _volume)
+		var t := Hitbox.ray_character(eye, dir, reach, _volume)
+		if t < first_t:
+			first_t = t
+			first = c
+	if first == null or first.team == spotter.team:
+		return null
+	var at := eye + dir * first_t
+	if w.query.sight_ray(eye, at, _hit):
+		return null
+	var flat := Vector2(first.position.x - spotter.position.x, first.position.z - spotter.position.z).length()
+	if flat > w.cfg.close_awareness and not BotSenses.leaves_clear(w, eye, at):
+		return null
+	return first if BotSenses.smoke_clear(w, eye, at) else null
 
 
 ## Before the bots think: a marked enemy who is out is marked no longer, and every spot_share_gap each one still marked
