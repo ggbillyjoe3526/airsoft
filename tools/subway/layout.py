@@ -445,7 +445,8 @@ FORWARD_E = [("East passage", 47.4, -0.2, P, 0.5, 2.5), ("South train east", 49.
 FLAGS = [(33.5, 10.75, P), (33.0, -7.8, P)]    # A in the south train's first car, B on the north platform
 POLE_HEIGHT = 2.1                                     # the poles drawn this tall: a car is 2.4 m inside
 # Plant The Bomb, the sites, A first, each (x, z, floor, radius m). BS1 (the owner's pick, 2026-11-29): A inside the
-# south train's second car, its ring the car's width (two doors in from the platform), and B on the north track bed
+# south train's first car beside flag A, its ring the car's width (in at the car's open door from the platform or along
+# the train from the second car's), and B on the north track bed
 # west of the engineering wagon, a step down off the platform. Until BS1 both stood on the platforms just east of the
 # lower hall's doors, their 3.5 m rings out over the platform edge, one short walk apart for the defenders: they held
 # both from one huddle and the bots' attackers took 58 % of rounds. (Also tried: A in the first car, whose one door was

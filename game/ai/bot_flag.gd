@@ -98,9 +98,21 @@ static func pick_retakers(w: BotWorld) -> void:
 		if i != w.flag_index:
 			_pick_for(w, i, w.cfg.retakers)
 	if w.respawns:
-		_pick_for(w, w.flag_index, w.cfg.plant_respawn_retakers if BotPlant.spreads(w) else w.cfg.respawn_retakers)
+		_pick_for(w, w.flag_index, respawn_retakers(w))
 	for b in w.bots:
 		b.retake = b.retake_pole >= 0
+
+
+## How many defenders in play go for the pole in play with respawns on: `respawn_retakers`, or `plant_respawn_retakers`
+## in Plant The Bomb on a field whose defenders spread (BotPlant.spreads, BS1).
+static func respawn_retakers(w: BotWorld) -> int:
+	return w.cfg.plant_respawn_retakers if BotPlant.spreads(w) else w.cfg.respawn_retakers
+
+
+## How far from its post (m) a defender goes after someone seen or heard (BotBrain): `defend_search_radius`, or
+## `plant_defend_search_radius` in Plant The Bomb on a field whose defenders spread (BotPlant.spreads, BS1).
+static func defend_leash(w: BotWorld) -> float:
+	return w.cfg.plant_defend_search_radius if BotPlant.spreads(w) else w.cfg.defend_search_radius
 
 
 ## pick_retakers for pole `i` (another than the one in play only with its flag off the bottom): to those already on its

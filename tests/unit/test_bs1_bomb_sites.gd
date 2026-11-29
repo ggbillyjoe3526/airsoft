@@ -117,14 +117,53 @@ func test_only_subway_spreads_its_bomb_defenders() -> void:
 	assert_eq(cfg.for_map(null), cfg)
 
 
-func test_plant_the_bomb_has_its_own_leash_and_retakers() -> void:
+func test_a_spreading_field_s_defenders_have_a_shorter_leash() -> void:
+	var w := _world(true, 0)
+	assert_eq(BotFlag.defend_leash(w), w.cfg.plant_defend_search_radius, "Subway's: a fight at one site pulls in fewer")
+	assert_lt(BotFlag.defend_leash(w), w.cfg.defend_search_radius)
+	assert_eq(BotFlag.defend_leash(_world(true, 0, false)), w.cfg.defend_search_radius, "Depot, Woodland: as before")
+	assert_eq(BotFlag.defend_leash(_world(false, 0)), w.cfg.defend_search_radius, "Attack / Defend: as before")
+
+
+## Eight defenders in play round the site in play, the bomb being armed: with respawns three go for the planter where
+## the field spreads its defenders, six where it doesn't, and the rest hold.
+func _retakers(spread: bool) -> int:
+	var w := _world(true, 0, spread)
+	w.flags[0].position = Vector3(10.0, 0.0, 0.0)
+	w.flag_index = 0
+	for k in 8:
+		var m := _mate(w, k + 1, k % 3)
+		m.character.position = Vector3(10.0 + k, 0.0, 2.0)
+	BotFlag.pick_retakers(w)
+	var n := 0
+	for b in w.bots:
+		if b.retake:
+			n += 1
+	return n
+
+
+func test_a_spreading_field_sends_fewer_defenders_for_the_planter() -> void:
 	var cfg := BotConfig.new()
-	assert_lt(cfg.plant_defend_search_radius, cfg.defend_search_radius, "a fight at one site pulls in fewer")
-	assert_lt(cfg.plant_respawn_retakers, cfg.respawn_retakers)
+	assert_eq(_retakers(true), cfg.plant_respawn_retakers, "Subway: three")
+	assert_eq(_retakers(false), cfg.respawn_retakers, "Depot, Woodland: six, as before")
 	assert_gt(cfg.plant_respawn_retakers, cfg.retakers, "still more than with one life")
 
 
-# --- Subway's layout ---
+## The personalities' posts (PS1, bots.md › Defends) still hold on the lane the respawn takes: one that defends deep
+## holds the lane's last point, one that defends forward the one before when the draw says so.
+func test_the_personalities_hold_their_own_posts_on_the_emptiest_lane() -> void:
+	for post: BotsFile.Post in [BotsFile.Post.DEEP, BotsFile.Post.FORWARD]:
+		var w := _world(true, 0)
+		w.cfg.defend_forward_chance = 1.0
+		_mate(w, 1, 0)
+		_mate(w, 2, 1)
+		var b := _back(w, 1)
+		b.style = BotsFile.Style.new()
+		b.style.post = post
+		w.planner.rejoin(b, w)
+		assert_eq(b.lane, 2, "the emptiest lane")
+		assert_eq(b.lane_points, 1 if post == BotsFile.Post.DEEP else 2, "its own post on it: %s" % post)
+
 
 func _subway() -> MapData:
 	var m := MapData.load_map("subway", PlayTuning.load_default().map_style, 6)
@@ -240,6 +279,18 @@ func test_a_smoke_throw_in_play_is_not_eaten_by_the_pick() -> void:
 	var cmd := PlayerCommand.new()
 	input.fill(cmd, 0, Grenades.Hand.new(), false, false)
 	assert_eq(cmd.ready_grenade, Grenade.Kind.SMOKE, "spawn_pick isn't called in play: the press reaches the command")
+
+
+func test_a_smoke_press_while_out_picks_a_place_and_readies_nothing_on_coming_back() -> void:
+	var input := PlayerInput.new()
+	input.setup(ControlsConfig.new(), 1.5)
+	add_child_autofree(input)
+	input.active = true
+	input._bomb_latch = Grenade.Kind.SMOKE
+	assert_eq(input.spawn_pick(1, 3), 1, "no fourth place here: the pick stays")
+	var cmd := PlayerCommand.new()
+	input.fill(cmd, 0, Grenades.Hand.new(), false, false)
+	assert_eq(cmd.ready_grenade, Grenade.Kind.NONE, "the press went to the pick, not to a smoke readied on coming back")
 
 
 func test_rejoin_with_no_lanes_and_with_a_stale_own_lane() -> void:

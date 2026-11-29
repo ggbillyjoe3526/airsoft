@@ -196,8 +196,8 @@ One team starts in the ticket hall at the west end, the other down in the runnin
   grille. Up close the station's fittings show what they are made of: satin-painted gates and booths with steel trims
   and dark glass, and works wagons with their ribs, bolts and frames.
 - **Attack / Defend** puts flag **A** in the south train's first car and flag **B** on the north platform. Plant The
-  Bomb's **site A** is inside the south train's second car, its ring the width of the car, with two doors in from the
-  platform; **site B** is down on the north track bed, just west of the works wagon, a step off the platform. The
+  Bomb's **site A** is inside the south train's first car, just east of flag A, its ring the width of the car: in at
+  the car's open door from the platform, or along the train from the second car's; **site B** is down on the north track bed, just west of the works wagon, a step off the platform. The
   defenders hold posts spread round both, and come back at the east passage, the south train's east end or the north
   running tunnel. In Elimination's
   overtime the flag stands in the lower hall.
