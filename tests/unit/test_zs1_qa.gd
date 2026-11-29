@@ -1,0 +1,134 @@
+extends "res://tests/unit/test_zs1.gd"
+## ZS1 QA: edge cases around ALT + right click and the crosshair spot. (Inherits ZS1's field and helpers.)
+
+
+func _view_of(point: Vector3) -> Array:
+	var eye := BotSenses.eye_of(you, tuning)
+	return [eye, (point - eye).normalized()]
+
+
+# --- aim and sprint ---
+
+func test_toggled_sight_set_before_the_run_is_let_go_when_the_run_starts() -> void:
+	controls.aim_toggle = true
+	Input.action_press(&"move_forward")
+	_press(&"aim")
+	input.fill(filled)
+	assert_true(filled.aim, "standing, toggled on")
+	_press(&"sprint")
+	input.fill(filled)
+	assert_false(filled.aim, "ALT pressed after: the run comes first")
+	Input.action_release(&"sprint")
+	input.fill(filled)
+	assert_false(filled.aim, "and the sight is down for good")
+
+
+func test_release_forgets_the_aim_over_run_choice() -> void:
+	Input.action_press(&"move_forward")
+	_press(&"sprint")
+	_press(&"aim")
+	input.fill(filled)
+	assert_true(filled.aim)
+	input.release()
+	input.active = true
+	# keys still down after the resume with no new press event: the run comes first again
+	input.fill(filled)
+	assert_false(filled.aim, "no fresh right click after the resume: sprint first")
+	assert_true(filled.sprint)
+
+
+func test_aim_pressed_with_the_wheel_held_does_not_aim_after_it_closes_while_running() -> void:
+	Input.action_press(&"move_forward")
+	_press(&"sprint")
+	input.fill(filled)
+	controls.wheel_tap = 0.0
+	Input.action_press(&"order_wheel")
+	var open := InputEventAction.new()
+	open.action = &"order_wheel"
+	open.pressed = true
+	input._unhandled_input(open)
+	input.fill(filled)
+	input.fill(filled)
+	_press(&"aim")
+	input.fill(filled)
+	assert_false(filled.aim, "wheel open: the aim click is held back")
+	Input.action_release(&"order_wheel")
+	input.fill(filled)
+	input.fill(filled)
+	assert_false(filled.aim, "aim still held after the wheel: still held back, running")
+	Input.action_release(&"aim")
+	input.fill(filled)
+	assert_true(filled.sprint and not filled.aim, "released: running")
+	Input.action_release(&"order_wheel")
+
+
+func test_focus_loss_clears_toggled_sight_state_for_the_next_run() -> void:
+	controls.aim_toggle = true
+	Input.action_press(&"move_forward")
+	_press(&"sprint")
+	_press(&"aim")
+	input.fill(filled)
+	assert_true(filled.aim)
+	Input.action_release(&"sprint")
+	Input.action_release(&"aim")
+	input.release()
+	input.active = true
+	input.fill(filled)
+	Input.action_press(&"sprint")
+	input.fill(filled)
+	assert_false(filled.aim or not filled.sprint, "a new run after the focus loss is not aiming")
+
+
+# --- Z ---
+
+func test_dead_enemy_walking_off_in_the_line_does_not_take_the_crosshair() -> void:
+	_squad(ENEMY_AT)
+	var mate := state.characters[MATE]
+	mate.position = Vector3(-20.0, 0.0, 20.0)
+	mate.status = Character.Status.WALKING_OFF
+	var v := _view_of(_at(orange, config.aim_height_fraction))
+	assert_eq(bots.spots.on_crosshair(you, v[0], v[1], bots.world), orange, "a walk-off teammate is out of play")
+
+
+func test_a_glass_pane_does_not_hide_them() -> void:
+	_squad(ENEMY_AT)
+	world.add_clear_box(Vector3(-15.0, 1.5, 20.0), Vector3(0.1, 3.0, 8.0))
+	var v := _view_of(_at(orange, config.aim_height_fraction))
+	assert_eq(bots.spots.on_crosshair(you, v[0], v[1], bots.world), orange, "seen through glass")
+
+
+func test_smoke_between_hides_them() -> void:
+	_squad(ENEMY_AT)
+	var g := state.grenades[0]
+	g.launch(Grenade.Kind.SMOKE, 0, Vector3(-20.0, 1.0, 20.0), Vector3.ZERO)
+	g.resting = true
+	g.popped = true
+	g.smoking = 10.0
+	var v := _view_of(_at(orange, config.aim_height_fraction))
+	assert_false(BotSenses.smoke_clear(bots.world, v[0], _at(orange, config.aim_height_fraction)), "premise: dense smoke")
+	assert_null(bots.spots.on_crosshair(you, v[0], v[1], bots.world))
+
+
+func test_a_bush_at_point_blank_does_not_hide_them() -> void:
+	_squad(Vector3(-28.0, 0.0, 20.0))
+	world.add_bush(Vector3(-29.0, 0.0, 20.0), 1.5, 2.2)
+	assert_true(_spot_toward(_at(orange, config.aim_height_fraction)), "within close_awareness a bush hides no one")
+
+
+func test_an_enemy_in_the_dark_beyond_reach_is_not_spotted() -> void:
+	_squad(Vector3(80.0, 0.0, 20.0))
+	bots.world.night = NightField.build(map, config, true)
+	assert_false(_spot_toward(_at(orange, config.aim_height_fraction)), "beyond the 120 m ping reach")
+
+
+func test_an_enemy_out_of_play_is_not_spotted() -> void:
+	_squad(ENEMY_AT)
+	orange.status = Character.Status.WALKING_OFF
+	assert_false(_spot_toward(_at(orange, config.aim_height_fraction)))
+
+
+func test_looking_well_away_at_night_spots_nobody() -> void:
+	_squad(ENEMY_FAR)
+	bots.world.night = NightField.build(map, config, true)
+	var p := _at(orange, config.aim_height_fraction)
+	assert_false(_spot_toward(Vector3(p.x, p.y, p.z + 15.0)), "crosshair 15 m wide of them")
