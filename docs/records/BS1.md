@@ -1,6 +1,6 @@
 # BS1 · Subway's Plant The Bomb sites in the south train and on the north track bed, its defenders spread
 
-**Review:** 3 attempts · critic PENDING · qa Pass · performance Pass
+**Review:** 3 attempts · critic Accept 8/8 · qa Pass · performance Pass
 
 The owner's note of 2026-11-29, item 3: "The Subway map feels unbalanced/too easy. At least for Plant the Bomb mode.
 The area in which the bomb can be planted is on the platform and extends out slightly over the platform. Also, enemy
@@ -14,7 +14,7 @@ bots tend to group up so it's easy to quickly wipe out their entire team." A con
 |---|---|---|---|---|---|
 | 2026-11-29 | 1 | Opus 5.5 (build thread) | lint, wiki, 37 touched test files | Retry 5/8 | QA and performance read before the spreading became Subway's; the leash and retakers had no behaviour test, the smoke guard passed without the change; North tunnel respawns unmeasured; personalities unshown; "second car, two doors" (it is the first car, one open door); Subway A/D Hard on the band's floor; the Balance row stale |
 | 2026-11-29 | 2 | Opus 5.5 (build thread) | lint, wiki, 45 touched test files | Retry 5/8 | the leash's test read a helper, not the bot; "second car" left in a test's header; the record's attempt count; the sharded balance runs' seeds not shown |
-| 2026-11-29 | 3 | Opus 5.5 (build thread) | lint, wiki, touched test files; CI | PENDING | – |
+| 2026-11-29 | 3 | Opus 5.5 (build thread) | lint, wiki, touched test files; CI | Accept 8/8 | – |
 
 ## What was found
 
