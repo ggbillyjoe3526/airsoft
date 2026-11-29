@@ -256,3 +256,38 @@ func test_a_reach_of_zero_or_nothing_given_keeps_the_dark_floor_and_none_given_u
 	you.spread_scale = RUNNING_SPREAD
 	assert_almost_eq(bots.spots.frame_cone_deg(you, -1.0), bots.spots.framed_deg(you), 0.0001, "-1: the spread formula")
 	assert_almost_eq(bots.spots.frame_cone_deg(you, 0.0), tuning.pings.spot_dark_cone_deg, 0.0001, "0 is a given reach")
+
+
+# --- the night frame's floor through an optic ---
+
+func test_dark_floor_holds_at_one_degree_without_a_magnifying_optic() -> void:
+	_squad(ENEMY_FAR)
+	var base: float = tuning.pings.spot_dark_cone_deg
+	you.aim_raise = 1.0
+	for zoom: float in [0.0, 0.5, 1.0]:
+		you.armament.zooms[you.armament.active] = zoom
+		assert_almost_eq(bots.spots.dark_floor_deg(you), base, 0.0001, "zoom %s" % zoom)
+	you.armament.zooms[you.armament.active] = 6.0
+	you.aim_raise = 0.0
+	assert_almost_eq(bots.spots.dark_floor_deg(you), base, 0.0001, "sight down: the glass is not in use")
+
+
+func test_dark_floor_follows_a_variable_optic_as_the_zoom_turns() -> void:
+	_squad(ENEMY_FAR)
+	you.aim_raise = 1.0
+	var last := 99.0
+	for zoom: float in [2.0, 4.0, 8.0]:
+		you.armament.zooms[you.armament.active] = zoom
+		var now := bots.spots.dark_floor_deg(you)
+		assert_lt(now, last, "a higher zoom narrows the floor")
+		assert_almost_eq(bots.spots.frame_cone_deg(you), now, 0.0001, "and the frame is that floor, sight up")
+		last = now
+
+
+func test_holstered_with_the_sight_up_frames_the_narrowed_floor_not_a_cross() -> void:
+	_squad(ENEMY_FAR)
+	you.aim_raise = 1.0
+	you.armament.zooms[you.armament.active] = 4.0
+	you.armament.holstered = true
+	assert_almost_eq(bots.spots.framed_deg(you), bots.spots.dark_floor_deg(you), 0.0001)
+	assert_true(bots.spots.frame_cone_deg(you) <= tuning.pings.spot_dark_cone_deg)
