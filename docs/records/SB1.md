@@ -1,30 +1,84 @@
-# SB1 · Scoreboard on Tab and Pro tips
+# SB1 · Subway's Plant The Bomb sites in the south train and on the north track bed, its defenders spread
 
-**Review:** critic Accept 7/8 · qa Pass · performance Pass
+**Review:** 1 attempt · critic PENDING · qa Pass · performance Pass
+
+The owner's note of 2026-11-29, item 3: "The Subway map feels unbalanced/too easy. At least for Plant the Bomb mode.
+The area in which the bomb can be planted is on the platform and extends out slightly over the platform. Also, enemy
+bots tend to group up so it's easy to quickly wipe out their entire team." A concept report measured three layouts
+(https://claude.ai/artifact/3FAVihgtN4ApyQrZGRQtm8, files in the shared `maps-redesign/subway-ptb/`) and he picked
+"Option 2, full package" on its card.
 
 ## Attempts
 
 | Date | Attempt | Worker model | checks | Critic | Retry reason |
 |---|---|---|---|---|---|
-| 2026-10-22 | 1 | Opus (build thread) | pass | | QA: the board went stale in A/D overtime and stayed up under the pause menu; performance: refills on every BB |
-| 2026-10-22 | 2 | Opus (build thread) | pass | 7/8 accept | (record nits fixed before merge) |
+| 2026-11-29 | 1 | Opus 5.5 (build thread) | lint, wiki, 37 touched test files; CI | PENDING | – |
+
+## What was found
+
+- **The defenders bunched because their posts did and their respawns walked to the nearest lane.** Lanes n and sp
+  ended on the same two points (B's east side), s and np on the stair's foot and the east passage, so six defenders
+  stood on three spots; and `RoundPlanner.rejoin` sent a respawned bot to the lane passing nearest its spawn, so every
+  respawn from the east passage joined the same two posts. Bot against bot at Normal the defenders' median distance to
+  their nearest teammate was 2.5 m (the attackers' 8 m), 26 % of their time in a group of four or more.
+- **The old sites were one huddle apart.** Both 3.5 m rings stood on the platforms just east of the lower hall's
+  doors, out over the platform edge, 14.6 m apart: the attackers took 58 % at Normal (32 seeds).
+
+## The change
+
+- **Sites** (`tools/subway/layout.py` `BOMB_SITES`): A inside the south train's second car (37, 10.75, a 1.6 m ring,
+  the car's width, two doors in from the platform); B on the north track bed west of the works wagon (32.5, -10.75,
+  1.75 m), a step off the platform. The plant rings draw from the data (pictures in the shared
+  `pipeline/runs/SB1/attempt-1/`).
+- **Posts**: lanes n, m, s and sp end on new points spread round both sites (np as before); no two lanes' posts
+  within 3 m. Attack / Defend's poles are unchanged; its defenders hold the same new posts.
+- **Respawns**: the Tunnel end's forward spawns are East passage, South train east and North tunnel (North platform
+  east went), spots 2 m apart where the floor allows (`build_map.forward` takes a half spacing). The respawn panel
+  gains a fourth key, Smoke's (`HudRespawn.KEYS`, `PlayerInput.spawn_pick`), so the player can pick the third.
+- **Bots** (Plant The Bomb on a field whose map sets `bombDefendersSpread`: Subway): a respawned defender takes the
+  lane fewest of its team in play hold (`RoundPlanner._emptiest_lane`), a defender's leash is
+  `plant_defend_search_radius` 8 m (12) and with respawns `plant_respawn_retakers` 3 (6) go for a planter
+  (`BotPlant.spreads`, `BotConfig.for_map`).
+
+## Balance (bots against themselves, 6v6)
+
+| Figure | Before (BP13, main) | After |
+|---|---|---|
+| Subway PTB Normal, attackers (32 seeds) | 61.1 % ±3.2 | 49.8 % ±3.2 (241 rounds) |
+| Subway PTB Normal, defenders' nearest teammate (median) | 2.5 m | 5.8 m |
+| Subway PTB Normal, defenders' time in a group of 4+ | 26 % | 15.5 % |
+| Subway PTB Easy, attackers / clock run-outs (16 seeds) | 54.7 % ±4.4 | 44.8 % ±4.6 / 14.7 % ±3.3 |
+| Subway PTB Hard, attackers / clock run-outs (16 seeds) | 52.9 % ±4.5 | 41.9 % ±4.4 / 25.8 % ±3.9 |
+| Subway A/D Normal, attackers / clock run-outs (32 seeds) | 61.2 % ±2.2 (64 seeds) | 49.6 % ±3.2 / 50.4 % ±3.2 (244 rounds; ceiling 62 %) |
+| Subway A/D Easy, attackers / clock run-outs (16 seeds) | 50.4 % ±4.6 | 59.0 % ±4.5 / 41.0 % ±4.5 (122 rounds) |
+| Subway A/D Hard, attackers / clock run-outs (16 seeds) | 51.5 % ±3.2 | 40.7 % ±4.6 / 59.3 % ±4.6 (113 rounds) |
+
+± is one standard error, as the balance report gives it (`tools/balance.sh`; Normal's Plant The Bomb figures and the
+spacing from the concept's recorder, `maps-redesign/subway-ptb/prototypes/sb_probe.gd`, on the same seeds). The
+concept's own measure of main on that recorder was 57.8 % (230 rounds).
+
+Depot's and Woodland's Plant The Bomb play as before (their maps don't set `bombDefendersSpread`): with the three bot
+changes on every field they measured 36.8 % ±4.3 and 37.3 % ±4.5 for the attackers and Woodland ran out the clock in
+44.1 % of rounds (16 seeds each, Normal), so the changes are Subway's alone.
 
 ## Decisions
 
-- **Built from the approved concept** (`/mnt/project-files/concepts/step14-match-info/scoreboard.png`, William
-  2026-10-22 06:07) on RR1's `HudTable`, which gained a heading line (the map, the match line, the round and time left)
-  and a shaded column ("This round").
-- **Tab is a new action, `scoreboard`**, held, rebindable on the Controls screen. It shows only while the mouse is
-  captured, so a menu's Tab never opens it. The teammate markers hide while it is up; the hit feed stays.
-- **The board refills at once when the round, the clock's second or who is in play changes**; when only the match's
-  numbers moved (each BB fired moves MatchStats.version) it waits `HudConfig.board_refill_gap` (0.25 s of simulation
-  time) since the last refill (performance: about 2 refills a second, 6 at most, in a 5v5 fight).
-- **In Attack / Defend's overtime the heading counts the overtime down** ("ROUND 3 · OVERTIME 0:09"), as the score bar's
-  OT does, and the board keeps refilling while the clock stands at 0.
-- **The pause menu hides the board at once** (Esc or losing focus with Tab held); it comes back only while Tab is held.
-- Holding Tab between rounds draws the board over the round's table (both start under the score); a click still moves
-  on. Left for the owner to judge in play.
-- **Accuracy is hits on opponents per BB fired**, "–" before the first BB (MatchStats.Stats.accuracy).
-- **Pro tips are the browser game's four PRO_TIPS**, as translated strings (`PRO_TIP_1` to `_4` in en.po) rather than a
-  data table, so they translate with the rest; one per round, round 1 first, then round again. They show only when the
-  opponents are Pro.
+- **The owner's pick and its reach**: `docs/DECISIONS.md` › Maps and modes, Subway's Plant The Bomb sites (SB1).
+- **The spreading is a map's switch, not the mode's** (`bombDefendersSpread` in the map file, beside `botSight`):
+  measured above on Depot and Woodland, where it handed the defenders too much.
+- **A fourth respawn key, Smoke's (4)**: the next number key; while out nothing can be thrown, and the pick takes the
+  press so no smoke is readied on coming back.
+- **North tunnel's spots stand at x 51.9 and 53.9**: the concept's 54.9 stood in the works container (55 to 59).
+
+## Known issues left
+
+- Subway's South train east stands 12.9 m from site A: an attacker arming the bomb there shuts it (`docs/KNOWN_ISSUES.md`,
+  the forward spawns' row).
+- Watch Subway Attack / Defend at Hard: the attackers took 40.7 % (band 40 to 60 %) once its defenders held the new
+  posts; its Hard defender wait (blank, the scale's 13.3 s; `data/maps.md` Defender respawn at Hard) is the lever
+  (BP13: 15.2 s moved it 12 points up).
+- Watch Subway PTB Hard: the clock ran out in 25.8 % of rounds (band ≤ 25 %, within noise) with the attackers at
+  41.9 %; Subway's Hard bomb defender wait (5 s, `data/maps.md`) is the lever.
+- QA's nav probe found no route from the track-bed spawns to some posts on the grid alone (no lifts, stair links as
+  the probe built them; the same on main's start spawn). In the 32 Normal matches no respawned defender stood more
+  than 15 s at North tunnel twice in 241 rounds, so the bots walk out; noted, not reproduced.
