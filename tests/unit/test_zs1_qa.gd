@@ -197,7 +197,8 @@ func test_framed_deg_is_the_floor_when_holstered_or_with_no_replica_and_capped_w
 	_squad(ENEMY_FAR)
 	var pings_cfg := tuning.pings
 	you.spread_scale = 1000.0
-	assert_almost_eq(bots.spots.framed_deg(you), maxf(pings_cfg.spot_cone_deg, pings_cfg.spot_dark_cone_deg), 0.001, "huge spread is capped")
+	assert_almost_eq(bots.spots.framed_deg(you), maxf(pings_cfg.spot_cone_deg, pings_cfg.spot_dark_cone_deg), 0.001,
+			"huge spread is capped")
 	you.armament.holstered = true
 	assert_almost_eq(bots.spots.framed_deg(you), pings_cfg.spot_dark_cone_deg, 0.001, "holstered: no crosshair gap")
 	you.armament.holstered = false

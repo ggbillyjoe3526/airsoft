@@ -85,8 +85,8 @@ func place(e: GameEvent, now: float, w: BotWorld, pings: Pings) -> Character:
 ## Who a Spotted by `spotter` looking along `dir` (unit) from `eye` marks (null: nobody). First whoever the crosshair
 ## is on (_first_under): an enemy is marked, a teammate there hides whoever is behind them. Else, as far as a ping
 ## reaches, not only to what the view meets (owner, 2026-11-20: one tap should spot), the one a ping would mark
-## (Pings.enemy_under_view): a view on the crate they peek over, or the trunk beside them, still marks them, by the bots'
-## sight rules. Framed in the crosshair (frame_cone_deg, ZS1: `drawn_deg` the crosshair's reach as the player's screen
+## (Pings.enemy_under_view): a view on the crate they peek over, or the trunk beside them, still marks them, by the
+## bots' sight rules. Framed in the crosshair (frame_cone_deg, ZS1: `drawn_deg` the crosshair's reach as the player's screen
 ## drew it, -1 not given) the night's dark hides nobody; out to spot_cone_deg it does, as the bots' night sight has it.
 func under_view(spotter: Character, eye: Vector3, dir: Vector3, w: BotWorld, pings: Pings,
 		drawn_deg: float = -1.0) -> Character:
@@ -100,21 +100,34 @@ func under_view(spotter: Character, eye: Vector3, dir: Vector3, w: BotWorld, pin
 
 
 ## How far off the view (degrees) the crosshair frames someone at night: `drawn_deg`, its reach as the player's screen
-## drew it (PlayerCommand.spot_frame_deg), or framed_deg when none was given; at least spot_dark_cone_deg (with the
-## sight up no crosshair shows, and a dot or a small cross is a fine mark), at most spot_cone_deg (PingConfig).
+## drew it (PlayerCommand.spot_frame_deg), or framed_deg when none was given; at least dark_floor_deg (with the sight
+## up no crosshair shows, and a dot or a small cross is a fine mark), at most spot_cone_deg (PingConfig).
 func frame_cone_deg(spotter: Character, drawn_deg: float = -1.0) -> float:
 	var frame := drawn_deg if drawn_deg >= 0.0 else framed_deg(spotter)
-	return clampf(frame, _cfg.spot_dark_cone_deg, maxf(_cfg.spot_cone_deg, _cfg.spot_dark_cone_deg))
+	var floor_deg := dark_floor_deg(spotter)
+	return clampf(frame, floor_deg, maxf(_cfg.spot_cone_deg, floor_deg))
+
+
+## The least the crosshair frames at night (degrees): spot_dark_cone_deg as the screen shows it, so through a
+## magnifying optic, the sight up (aim_raise past Accuracy.CROSSHAIR_HIDDEN_RAISE), it narrows with the zoom (the
+## glass magnifies about its middle: at 6x the same 1 degree on screen is a sixth of it in the world).
+func dark_floor_deg(spotter: Character) -> float:
+	var zoom := spotter.armament.zoom_now() if spotter.aim_raise >= Accuracy.CROSSHAIR_HIDDEN_RAISE else 1.0
+	if zoom <= 1.0:
+		return _cfg.spot_dark_cone_deg
+	return rad_to_deg(atan(tan(deg_to_rad(_cfg.spot_dark_cone_deg)) / zoom))
 
 
 ## The crosshair's reach worked out from the simulation alone (degrees), for a Spotted that carries none (a bot, a test,
 ## a probe): the default dynamic cross, its gap (Accuracy.crosshair_spread, as the HUD draws it while the sight is down)
-## and its arms (spot_dark_arm_deg); clamped as frame_cone_deg.
+## and its arms (spot_dark_arm_deg); with the sight up or holstered none shows, only dark_floor_deg; clamped as
+## frame_cone_deg.
 func framed_deg(spotter: Character) -> float:
-	var shown := spotter.aim_raise < Accuracy.CROSSHAIR_HIDDEN_RAISE and not spotter.armament.holstered
-	var gap := rad_to_deg(Accuracy.crosshair_spread(spotter)) if shown else 0.0
-	return clampf(gap + _cfg.spot_dark_arm_deg, _cfg.spot_dark_cone_deg,
-			maxf(_cfg.spot_cone_deg, _cfg.spot_dark_cone_deg))
+	var floor_deg := dark_floor_deg(spotter)
+	if spotter.aim_raise >= Accuracy.CROSSHAIR_HIDDEN_RAISE or spotter.armament.holstered:
+		return floor_deg
+	var gap := rad_to_deg(Accuracy.crosshair_spread(spotter))
+	return clampf(gap + _cfg.spot_dark_arm_deg, floor_deg, maxf(_cfg.spot_cone_deg, floor_deg))
 
 
 ## The enemy whose hit volume is the first body under the crosshair (_first_under), else null: a teammate first, or

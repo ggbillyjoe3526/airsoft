@@ -19,6 +19,8 @@ const SPOTS: Array[Vector3] = [Vector3(-30.0, 0.0, 20.0), Vector3(-32.0, 0.0, 23
 const ENEMY_AT := Vector3(-10.0, 0.0, 20.0)
 const ENEMY_NEAR := Vector3(-26.0, 0.0, 20.0)
 const ENEMY_FAR := Vector3(10.0, 0.0, 20.0)
+## Beside ENEMY_FAR's chest (40 m off): about half a metre, meeting no body.
+const ZOOM_MISS_DEG := 0.75
 ## A board hung a metre in front of the opponent at ENEMY_AT from 0.9 m up: their legs show under it, their chest and
 ## head don't. [centre, size].
 const BOARD: Array[Vector3] = [Vector3(-11.0, 1.95, 20.0), Vector3(0.4, 2.1, 3.0)]
@@ -246,6 +248,23 @@ func test_at_night_the_frame_opens_with_the_crosshair_on_the_move() -> void:
 	you.aim_raise = 1.0
 	you.spread_scale = RUNNING_SPREAD
 	assert_almost_eq(bots.spots.framed_deg(you), tuning.pings.spot_dark_cone_deg, 0.001, "sight up: no crosshair")
+
+
+func test_through_a_magnifying_optic_the_night_frame_narrows_with_the_zoom() -> void:
+	_squad(ENEMY_FAR)
+	bots.world.night = NightField.build(map, config, true)
+	you.aim_raise = 1.0
+	var eye := BotSenses.eye_of(you, tuning)
+	var chest := _at(orange, config.aim_height_fraction)
+	var dir := (chest - eye).normalized().rotated(Vector3.UP, deg_to_rad(ZOOM_MISS_DEG))
+	assert_null(bots.spots.on_crosshair(you, eye, dir, bots.world), "off their hit volume")
+	you.armament.zooms[you.armament.active] = 1.0
+	assert_eq(_marks_at(ZOOM_MISS_DEG), orange, "sight up at 1x: inside the 1 degree frame")
+	you.armament.zooms[you.armament.active] = 6.0
+	var floor_deg := bots.spots.dark_floor_deg(you)
+	assert_almost_eq(tan(deg_to_rad(floor_deg)) * 6.0, tan(deg_to_rad(tuning.pings.spot_dark_cone_deg)), 0.0001)
+	assert_null(_marks_at(ZOOM_MISS_DEG), "at 6x the same look is far beside them on screen: the dark hides them")
+	assert_eq(_marks_at(0.0), orange, "at 6x the reticle on their chest still spots them")
 
 
 func test_a_spotted_frames_the_crosshair_as_drawn_not_the_spread() -> void:

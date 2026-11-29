@@ -12,7 +12,8 @@ The owner's playtest notes (2026-11-29), items 1 and 2 (item 3, Subway's layout,
 | 2026-11-29 | 2 | Opus 5.5 (build thread) | ✓ | 6/8 Retry | checks 6, 8: the dark exempted over the whole 4° cone, so tapping Z across the dark woods marked bots nobody could see; a teammate in front hid the enemy in the docs but not end to end |
 | 2026-11-29 | 3 | Opus 5.5 (build thread) | ✓ | 6/8 Retry | checks 1, 8: the 1° night frame left out the dynamic crosshair, so a bot inside the cross opened on the move (AEG running: a 2.3° gap) was not spotted at night; docs claimed it was |
 | 2026-11-29 | 4 | Opus 5.5 (build thread) | ✓ | 6/8 Retry | checks 1, 8: the night frame was the default dynamic cross at 1080p and 87°, not the one on screen: a static cross on the move framed far wider than drawn, a long-armed cross or FOV 110 narrower |
-| 2026-11-29 | 5 | Opus 5.5 (build thread) | ✓ | pending | – (past the four tries: the owner's ruling, keep fixing until the critic passes) |
+| 2026-11-29 | 5 | Opus 5.5 (build thread) | ✓ | 6/8 Retry | checks 6, 8 (past the four tries: the owner's ruling, keep fixing until the critic passes): with the sight up through a 6× scope the 1° floor sat about 106 px off the reticle, so a tap well beside a bot in the dark marked them; a record line over 120 columns |
+| 2026-11-29 | 6 | Opus 5.5 (build thread) | ✓ | pending | – |
 
 ## Decisions
 
@@ -37,15 +38,16 @@ The owner's playtest notes (2026-11-29), items 1 and 2 (item 3, Subway's layout,
   showed the enemy). A teammate first under the crosshair hides whoever is behind them: the tap spots nobody (attempt
   3). Then the cone: framed in the crosshair with the bots' sight rules but not the dark (`Pings.enemy_under_view` and
   `BotSenses.visible_part` take `dark`; pings and bots unchanged), else the old spot_cone_deg (4°) with the dark too.
-  The frame is the crosshair as the player's screen drew it (attempt 5): `Hud.crosshair_reach_deg` (`CrosshairDraw.reach`:
-  a cross's arm tips, a ring's edge, a dot's half, at the gap drawn, open with the spread when dynamic;
-  `reach_deg` turns it into degrees at the view's FOV and zoom), handed to `PlayerInput.spot_frame_deg` each tick and
-  carried by the Spotted (`PlayerCommand.spot_frame_deg`, `GameEvent.frame_deg`) to `Spots.frame_cone_deg`, which
-  keeps it within `spot_dark_cone_deg` 1° (with the sight up no crosshair shows; a dot is a fine mark) and
-  spot_cone_deg. A Spotted carrying none (a bot, a test, the probe) frames the default dynamic cross from the
-  simulation (`Spots.framed_deg`: `Accuracy.crosshair_spread`, now shared with the HUD, plus `spot_dark_arm_deg`
-  0.4°). A bot inside the cross is spotted at night as by day; a tap past it in the dark is no sweep for bots nobody
-  can see. DECISIONS › Comms.
+  The frame is the crosshair as the player's screen drew it (attempt 5): `Hud.crosshair_reach_deg`
+  (`CrosshairDraw.reach`: a cross's arm tips, a ring's edge, a dot's half, at the gap drawn, open with the spread when
+  dynamic; `reach_deg` turns it into degrees at the view's FOV and zoom), handed to `PlayerInput.spot_frame_deg` each
+  tick before every fill and carried by the Spotted (`PlayerCommand.spot_frame_deg`, `GameEvent.frame_deg`) to
+  `Spots.frame_cone_deg`, which keeps it within spot_cone_deg and at least `dark_floor_deg`: `spot_dark_cone_deg` 1°
+  as the screen shows it (with the sight up no crosshair shows; a dot is a fine mark), so through a magnifying optic
+  it narrows with the zoom (attempt 6: at 6× a sixth of a degree). A Spotted carrying none (a bot, a test, the probe)
+  frames the default dynamic cross from the simulation (`Spots.framed_deg`: `Accuracy.crosshair_spread`, now shared
+  with the HUD, plus `spot_dark_arm_deg` 0.4°; the floor alone with the sight up). A bot inside the cross is spotted
+  at night as by day; a tap past it in the dark is no sweep for bots nobody can see. DECISIONS › Comms.
 - **After** (attempt 2's run): 0 misses in 3,045 looks on a body. Near misses (0.45 m beside the chest either side,
   0.35 m beside the head, meeting no body, at an enemy whose chest the game's sight test sees, the dark apart): 1,715
   looks; 0 to 0.4 % marked nobody or another at night in Woodland, 0 to 9.7 % by day, nearly all "another enemy

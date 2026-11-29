@@ -10,7 +10,8 @@ extends SceneTree
 ## enemy whose chest is in a clear line from the eyes (no wall, no more bush or smoke than a bot sees through, the dark
 ## apart): framed in the crosshair's gap. At night, for an enemy past the bots' night sight (range_between), looks
 ## DARK_OFF_DEG off their chest across the view, meeting no body: the share marked inside the crosshair's frame
-## (Spots.framed_deg, wider while the bot standing in for the player moves) and past it (they should be, and not). "Seen" here is the game's own sight test, not a picture of the screen.
+## (Spots.framed_deg, wider while the bot standing in for the player moves) and past it (they should be, and not).
+## "Seen" here is the game's own sight test, not a picture of the screen.
 ## Measured, never asserted.
 ##   godot --headless --path . -s res://tools/crosshair_spot_probe.gd -- [seconds a match] [maps, comma separated]
 
