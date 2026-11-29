@@ -86,7 +86,7 @@ static func spot(b: Bot, w: BotWorld) -> Vector3:
 ## every lane. Re-picked every tick, so if one is hit the next nearest takes over. A bot under a squad order isn't
 ## picked: it does what it was asked. So a flag started at one pole draws defenders there while those fighting at the
 ## other stay on its rope (AB1). With respawns (RS1) the pole in play then draws more, up to `respawn_retakers`: the
-## attackers keep coming back to it.
+## attackers keep coming back to it (Plant The Bomb: up to `plant_respawn_retakers`, SB1).
 static func pick_retakers(w: BotWorld) -> void:
 	# Those on a worked rope stay on it first, whichever pole is filled first after (critic, attempt 3).
 	for b in w.bots:
@@ -98,7 +98,7 @@ static func pick_retakers(w: BotWorld) -> void:
 		if i != w.flag_index:
 			_pick_for(w, i, w.cfg.retakers)
 	if w.respawns:
-		_pick_for(w, w.flag_index, w.cfg.respawn_retakers)
+		_pick_for(w, w.flag_index, w.cfg.plant_respawn_retakers if w.plant != null else w.cfg.respawn_retakers)
 	for b in w.bots:
 		b.retake = b.retake_pole >= 0
 

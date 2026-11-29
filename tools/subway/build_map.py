@@ -767,9 +767,13 @@ def spot(x: float, z: float, y: float, yaw: float) -> dict:
 
 
 def forward(places: list[tuple], yaw: float) -> list[dict]:
-    """An end's forward spawns (RS1): each named place's four spots, 1 m apart round it, on the floor nearest its level."""
-    return [{"name": name, "spots": [spot(x + dx, z + dz, y, yaw) for dx, dz in FORWARD_SPOTS]}
-            for name, x, z, y in places]
+    """An end's forward spawns (RS1): each named place's four spots round it (1 m apart, or 2 x its half spacing when the
+    place gives one: SB1), on the floor nearest its level."""
+    out: list[dict] = []
+    for name, x, z, y, *step in places:
+        sx, sz = (step[0] / 0.5, step[1] / 0.5) if step else (1.0, 1.0)
+        out.append({"name": name, "spots": [spot(x + dx * sx, z + dz * sz, y, yaw) for dx, dz in FORWARD_SPOTS]})
+    return out
 
 
 def build() -> dict:

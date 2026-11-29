@@ -489,6 +489,14 @@ const DEFAULT_PATH := "res://game/config/bot_tuning.tres"
 ## Where every defender's lane ends nearer one site, this share of the defending bots guard the other site itself
 ## from the round's start (rounded down; BotPlant._post_defenders), so neither site stands open.
 @export var plant_site_guard_share: float = 0.5
+## Plant The Bomb's own spacing for its defenders, in place of defend_search_radius and respawn_retakers (SB1): a
+## defender goes after someone only within this of its post (m), so a fight at one site doesn't pull in the other's
+## guards ...
+@export var plant_defend_search_radius: float = 8.0
+## ... and, with respawns, this many defenders in play go to stop the planter (BotFlag.pick_retakers), not the six that
+## retake a flag: the rest hold their posts, and the team isn't wiped as one bunch. A respawned defender also takes the
+## lane fewest of its team in play hold (RoundPlanner.rejoin).
+@export var plant_respawn_retakers: int = 3
 ## Whoever has both hands on the bomb (arming or disarming it) is made out through smoke by a bot within this of them
 ## (m, level): the keys and the kit give their user away at close range (BotPlant.given_away). The player's too.
 @export var plant_gives_away: float = 5.0

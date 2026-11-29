@@ -376,13 +376,17 @@ func test_a_bot_back_mid_round_walks_on_from_the_lane_point_ahead() -> void:
 
 # --- the maps ---
 
-func test_each_field_has_two_forward_spawns_an_end_on_clear_floor() -> void:
+## Two an end, but Subway's Tunnel end (SB1, 2026-11-29): three spread round both bomb sites, one for each of the
+## respawn panel's keys after the start area's.
+func test_each_field_has_its_forward_spawns_an_end_on_clear_floor() -> void:
 	var body := tuning.body
 	for id: String in ["depot", "woodland", "subway"]:
 		var m := MapData.load_map(id, PlayTuning.load_default().map_style, 6)
 		assert_true(m.ok(), id)
 		for e in m.ends.size():
-			assert_eq(m.ends[e].forward.size(), 2, "%s end %d" % [id, e])
+			var wanted := 3 if id == "subway" and e == 1 else 2
+			assert_eq(m.ends[e].forward.size(), wanted, "%s end %d" % [id, e])
+			assert_true(m.ends[e].forward.size() < HudRespawn.KEYS.size(), "a key for each, after the start area's")
 			for f in m.ends[e].forward:
 				assert_ne(f.name, "", id)
 				assert_eq(f.spots.size(), 4, "%s %s" % [id, f.name])
@@ -440,6 +444,11 @@ func test_the_keys_and_the_wheel_pick_where_you_come_back() -> void:
 	assert_eq(input.spawn_pick(2, 3), 0, "the wheel goes round")
 	input._slot_steps = -1
 	assert_eq(input.spawn_pick(0, 3), 2)
+	input._bomb_latch = Grenade.Kind.SMOKE
+	assert_eq(input.spawn_pick(0, 4), 3, "Smoke's: the fourth place (SB1: Subway's Tunnel end has three forward spawns)")
+	assert_eq(input._bomb_latch, Grenade.Kind.NONE, "the press is taken: nothing readied")
+	input._bomb_latch = Grenade.Kind.SMOKE
+	assert_eq(input.spawn_pick(1, 3), 1, "no fourth place to pick")
 	input._slot_latch = 1
 	assert_eq(input.spawn_pick(0, 1), 0, "only the start area to pick")
 	assert_eq(input._slot_latch, -1, "the press is taken")

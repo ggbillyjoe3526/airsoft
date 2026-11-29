@@ -114,8 +114,8 @@ from the bots).
   **Woodland**, whose defenders see the attackers coming between the trees (12 s there against Hard bots), and against
   **Hard** bots 8 s on **Depot**, whose bomb sites are close to the defenders' start.
 - **Where you come back.** While you wait, a **RESPAWN IN** panel at the bottom of the screen lists your **start
-  area** and your end's two **forward spawns**, nearer the fight. Pick one with **1**, **2** or **3** (the first two
-  replica slots and Holster) or the mouse wheel. Your pick is kept for next time. You come back facing the way that
+  area** and your end's **forward spawns** (two, or three at Subway's tunnel end), nearer the fight. Pick one with
+  **1**, **2**, **3** or **4** (the first two replica slots, Holster and Smoke) or the mouse wheel. Your pick is kept for next time. You come back facing the way that
   spawn faces, with the last life's hit lines and "What got you" card cleared. While you wait, the view stays on the
   teammate you were watching.
 - **An enemy near shuts a forward spawn.** With an enemy within <!-- wiki:config round_config.forward_block_radius -->
@@ -127,13 +127,16 @@ from the bots).
 - **Plant The Bomb stops respawns once the bomb is armed.** Whoever is out then stays out, and the round is played out
   by whoever is left.
 - **Bots** respawn on the same rules and pick their own spawn. With respawns more of the defending bots go to pull a
-  flag down, and they don't call how many of you are left, since those hit come back.
+  flag down, and they don't call how many of you are left, since those hit come back. In Plant The Bomb no more than
+  three defenders go for a bomb being planted while the rest hold their posts, each goes after an attacker only close
+  to its own post, and one coming back takes the post the fewest of its team are holding, so the defenders stay spread
+  over both sites.
 - **A round won while you wait** counts as won with you, for your XP and the round table, which lists anyone back in
   play by the round's end as still in.
 
 Each field's forward spawns: **Depot** Upper mid and Huts (west), A short and B alley (east); **Woodland** Pine slope
 and Road west (west camp), Fort gate and Back track (east camp); **Subway** Concourse and Lift landing (west), East
-passage and North platform east (east).
+passage, South train east and North tunnel (east).
 
 ## Skirmish and Custom
 
