@@ -204,3 +204,54 @@ func test_framed_deg_is_the_floor_when_holstered_or_with_no_replica_and_capped_w
 	you.armament.replicas.clear()
 	assert_eq(Accuracy.crosshair_spread(you), 0.0, "no replica in hand: zero spread")
 	assert_almost_eq(bots.spots.framed_deg(you), pings_cfg.spot_dark_cone_deg, 0.001, "no replica: the floor")
+
+
+# --- the drawn reach: carrying and clearing it ---
+
+func test_a_command_reset_and_copy_carry_the_drawn_reach() -> void:
+	var a := PlayerCommand.new()
+	a.spot_frame_deg = 1.3
+	var b := PlayerCommand.new()
+	b.copy_from(a)
+	assert_eq(b.spot_frame_deg, 1.3, "copied")
+	a.reset()
+	assert_eq(a.spot_frame_deg, -1.0, "reset clears it")
+
+
+func test_a_game_event_reset_clears_the_drawn_reach() -> void:
+	var e := GameEvent.new()
+	e.frame_deg = 2.0
+	e.reset(GameEvent.Kind.PING)
+	assert_eq(e.frame_deg, -1.0)
+
+
+func test_the_input_never_carries_a_stale_reach_to_a_later_command() -> void:
+	input.spot_frame_deg = 1.7
+	input._latch_ping(false, false, true)
+	input.fill(filled)
+	assert_eq(filled.spot_frame_deg, 1.7)
+	filled.reset()
+	input.fill(filled)
+	assert_eq(filled.spot_frame_deg, -1.0, "the next tick, no tap: none carried")
+	input.active = false
+	input.fill(filled)
+	assert_eq(filled.spot_frame_deg, -1.0, "input off: none carried")
+
+
+func test_every_shape_reaches_somewhere_and_a_dot_is_the_smallest() -> void:
+	var prefs := HudPrefs.new()
+	var per_tan := _px_per_tan(ViewConfig.new())
+	var reaches: Array[float] = []
+	for shape: HudPrefs.Shape in [HudPrefs.Shape.DOT, HudPrefs.Shape.CIRCLE]:
+		prefs.shape = shape
+		reaches.append(CrosshairDraw.reach_deg(prefs, 10.0, per_tan))
+		assert_gt(reaches[-1], 0.0)
+	assert_lt(reaches[0], reaches[1], "a dot reaches less than a ring with a gap")
+	assert_eq(CrosshairDraw.reach_deg(prefs, 10.0, -5.0), 0.0, "a negative scale is no screen")
+
+
+func test_a_reach_of_zero_or_nothing_given_keeps_the_dark_floor_and_none_given_uses_the_spread() -> void:
+	_squad(ENEMY_FAR)
+	you.spread_scale = RUNNING_SPREAD
+	assert_almost_eq(bots.spots.frame_cone_deg(you, -1.0), bots.spots.framed_deg(you), 0.0001, "-1: the spread formula")
+	assert_almost_eq(bots.spots.frame_cone_deg(you, 0.0), tuning.pings.spot_dark_cone_deg, 0.0001, "0 is a given reach")
