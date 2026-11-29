@@ -398,7 +398,7 @@ static func _may_fetch(b: Bot, w: BotWorld) -> bool:
 
 
 ## Whether the round is Plant The Bomb on a field whose defending bots spread out (BotConfig.plant_defenders_spread,
-## SB1): a respawned defender takes the emptiest lane, a shorter leash, fewer retakers.
+## BS1): a respawned defender takes the emptiest lane, a shorter leash, fewer retakers.
 static func spreads(w: BotWorld) -> bool:
 	return w.plant != null and w.cfg.plant_defenders_spread
 

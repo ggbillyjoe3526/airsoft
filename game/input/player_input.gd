@@ -651,7 +651,7 @@ func _wheel_to(cmd: PlayerCommand, held_slot: int, hand: Grenades.Hand, holstere
 
 ## Out with a respawn coming (RS1): the spawn picked since the last tick, from `current` among `count` (the start area
 ## first, then the end's forward spawns): the first two replica slots' keys, Holster's and Smoke's pick the first four (1
-## to 4 by default; Subway's Tunnel end has three forward spawns, SB1), Next and Previous replica (the mouse wheel) step
+## to 4 by default; Subway's Tunnel end has three forward spawns, BS1), Next and Previous replica (the mouse wheel) step
 ## through them, round and round. Takes those presses, so the command filled after it switches or readies nothing.
 func spawn_pick(current: int, count: int) -> int:
 	var picked := clampi(current, 0, maxi(0, count - 1))

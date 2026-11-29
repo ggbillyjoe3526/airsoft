@@ -768,7 +768,7 @@ def spot(x: float, z: float, y: float, yaw: float) -> dict:
 
 def forward(places: list[tuple], yaw: float) -> list[dict]:
     """An end's forward spawns (RS1): each named place's four spots round it (1 m apart, or 2 x its half spacing when the
-    place gives one: SB1), on the floor nearest its level."""
+    place gives one: BS1), on the floor nearest its level."""
     out: list[dict] = []
     for name, x, z, y, *step in places:
         sx, sz = (step[0] / 0.5, step[1] / 0.5) if step else (1.0, 1.0)
@@ -856,7 +856,7 @@ def build() -> dict:
         "bombSites": [{"x": x, "y": r(y + LIFT), "z": z, "radius": radius} for x, z, y, radius in L.BOMB_SITES],
         "overtimeFlag": {"x": L.OT_FLAG[0], "y": r(L.OT_FLAG[2] + LIFT), "z": L.OT_FLAG[1]},
         "botSight": 50,
-        # SB1: its Plant The Bomb defenders spread round both sites (MapData.bomb_defenders_spread)
+        # BS1: its Plant The Bomb defenders spread round both sites (MapData.bomb_defenders_spread)
         "bombDefendersSpread": True,
         "poleHeight": L.POLE_HEIGHT,
         "ambience": "tunnel",  # his tunnel recording (2026-11-11)

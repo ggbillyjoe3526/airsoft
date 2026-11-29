@@ -376,7 +376,7 @@ func test_a_bot_back_mid_round_walks_on_from_the_lane_point_ahead() -> void:
 
 # --- the maps ---
 
-## Two an end, but Subway's Tunnel end (SB1, 2026-11-29): three spread round both bomb sites, one for each of the
+## Two an end, but Subway's Tunnel end (BS1, 2026-11-29): three spread round both bomb sites, one for each of the
 ## respawn panel's keys after the start area's.
 func test_each_field_has_its_forward_spawns_an_end_on_clear_floor() -> void:
 	var body := tuning.body
@@ -445,7 +445,7 @@ func test_the_keys_and_the_wheel_pick_where_you_come_back() -> void:
 	input._slot_steps = -1
 	assert_eq(input.spawn_pick(0, 3), 2)
 	input._bomb_latch = Grenade.Kind.SMOKE
-	assert_eq(input.spawn_pick(0, 4), 3, "Smoke's: the fourth place (SB1: Subway's Tunnel end has three forward spawns)")
+	assert_eq(input.spawn_pick(0, 4), 3, "Smoke's: the fourth place (BS1: Subway's Tunnel end has three forward spawns)")
 	assert_eq(input._bomb_latch, Grenade.Kind.NONE, "the press is taken: nothing readied")
 	input._bomb_latch = Grenade.Kind.SMOKE
 	assert_eq(input.spawn_pick(1, 3), 1, "no fourth place to pick")

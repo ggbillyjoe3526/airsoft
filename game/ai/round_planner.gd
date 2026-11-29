@@ -176,7 +176,7 @@ func _pushed_member(drawn: int) -> int:
 
 
 ## The lane (index) fewest of `b`'s team in play hold, `near` (the one passing nearest it) on a tie, -1 with no lanes
-## (SB1): a Plant The Bomb defender coming back takes it where they spread (Subway), or every respawn walked to the
+## (BS1): a Plant The Bomb defender coming back takes it where they spread (Subway), or every respawn walked to the
 ## lanes nearest its spawn and the defenders stood in two or three huddles one sweep cleared.
 static func _emptiest_lane(b: Bot, w: BotWorld, near: int) -> int:
 	var best := near

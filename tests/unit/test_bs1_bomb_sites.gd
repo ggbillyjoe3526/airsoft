@@ -1,5 +1,5 @@
 extends GutTest
-## SB1 (the owner's pick, 2026-11-29): Subway's Plant The Bomb sites in the south train's second car (A) and on the
+## BS1 (the owner's pick, 2026-11-29): Subway's Plant The Bomb sites in the south train's second car (A) and on the
 ## north track bed (B), the defenders' posts and respawns spread round both, and a Plant The Bomb defender coming back
 ## taking the lane fewest of its team hold (RoundPlanner.rejoin), with Plant The Bomb's own leash and retakers, on a
 ## field whose map asks for it (Subway: MapData.bomb_defenders_spread, BotConfig.for_map).
@@ -100,7 +100,7 @@ func test_a_field_that_doesnt_spread_its_bomb_defenders_keeps_the_nearest_lane()
 	_mate(w, 2, 0)
 	var b := _back(w, 1)
 	w.planner.rejoin(b, w)
-	assert_eq(b.lane, 0, "Depot and Woodland: as before SB1")
+	assert_eq(b.lane, 0, "Depot and Woodland: as before BS1")
 	assert_false(BotPlant.spreads(w))
 
 

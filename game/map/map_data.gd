@@ -199,7 +199,7 @@ var has_moon_over: bool = false
 var lighting_overrides: Dictionary[StringName, LightingConfig.Override] = {}
 ## Its pools of light (`lights`), drawn under a night preset, in the file's order.
 var lights: Array[Light] = []
-## Whether its Plant The Bomb defending bots spread out (`bombDefendersSpread` in the file, SB1: BotConfig.for_map,
+## Whether its Plant The Bomb defending bots spread out (`bombDefendersSpread` in the file, BS1: BotConfig.for_map,
 ## BotPlant.spreads), on a field whose sites the defenders could otherwise hold from one huddle; false on a map naming
 ## none.
 var bomb_defenders_spread: bool = false

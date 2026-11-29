@@ -3,7 +3,7 @@ extends SceneTree
 ## attacker (the start area and your end's two forward spawns, the second picked), then with an enemy near the first
 ## (greyed out, nothing else moves). Grabbed whole to
 ## `<folder>/<tag>_<name>_<W>x<H>.png`. A map id after the size plays that field instead, and `defend` after it shows
-## you as a defender, at end 1 (SB1: Subway's Tunnel end, three forward spawns and so four chips). Needs a display and
+## you as a defender, at end 1 (BS1: Subway's Tunnel end, three forward spawns and so four chips). Needs a display and
 ## OpenGL, so under xvfb:
 ##   xvfb-run -a -s "-screen 0 2560x1440x24" godot --path . --rendering-driver opengl3 \
 ##       -s res://tools/respawn_pictures.gd -- <folder> <tag> <width> <height> [map id] [defend]

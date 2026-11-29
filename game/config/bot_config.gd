@@ -489,7 +489,7 @@ const DEFAULT_PATH := "res://game/config/bot_tuning.tres"
 ## Where every defender's lane ends nearer one site, this share of the defending bots guard the other site itself
 ## from the round's start (rounded down; BotPlant._post_defenders), so neither site stands open.
 @export var plant_site_guard_share: float = 0.5
-## Plant The Bomb's defenders spread out (SB1), on a field that asks for it (MapData.bomb_defenders_spread, set by
+## Plant The Bomb's defenders spread out (BS1), on a field that asks for it (MapData.bomb_defenders_spread, set by
 ## for_map; Subway: its defenders held both sites from one huddle and a sweep wiped them). Then, in place of
 ## defend_search_radius and respawn_retakers, a defender goes after someone only within plant_defend_search_radius of
 ## its post (m), so a fight at one site doesn't pull in the other's guards ...
@@ -649,7 +649,7 @@ func skill_for(level: StringName) -> BotSkill:
 
 
 ## This tuning as bots play `map`: a map naming its own bot sight (MapData.bot_sight, a hall with longer views, DR1)
-## sees that far, and one whose bomb defenders spread out (MapData.bomb_defenders_spread, SB1) has them do so, on a
+## sees that far, and one whose bomb defenders spread out (MapData.bomb_defenders_spread, BS1) has them do so, on a
 ## copy; otherwise this config itself.
 func for_map(map: MapData) -> BotConfig:
 	if map == null:

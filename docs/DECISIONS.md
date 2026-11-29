@@ -1177,7 +1177,7 @@ The pipeline's protocol is `pipeline/README.md`; its policy `docs/PROCESS.md`.
   mouth keeps the hall's spawn from seeing down the passages. Its lanes are five: concept A's (MR1) north passage lane
   and a spiral stair lane join the three. Bot matches (6v6 Normal): see `docs/records/SW1.md`.
 - **Subway's Plant The Bomb sites in the south train and on the north track bed, the defenders spread (owner,
-  2026-11-29, SB1: his pick, "Option 2, full package", of the concept report on his note "the Subway map feels
+  2026-11-29, BS1: his pick, "Option 2, full package", of the concept report on his note "the Subway map feels
   unbalanced/too easy ... enemy bots tend to group up").** Site A stands inside the south train's second car (a 1.6 m
   ring, the car's width) and B on the north track bed west of the works wagon (1.75 m); they stood on the platforms
   east of the lower hall's doors, rings out over the edge, one huddle apart. The Tunnel end's lanes end on posts spread
@@ -1187,7 +1187,7 @@ The pipeline's protocol is `pipeline/README.md`; its policy `docs/PROCESS.md`.
   one nearest its spawn, so the respawns piled onto two posts), goes after someone only within
   `plant_defend_search_radius` (8 m) of its post and, with respawns, `plant_respawn_retakers` (3) go for a planter. On
   every field the three put Depot's and Woodland's attackers at 37 % and Woodland's rounds running out the clock at
-  44 %, so they stay Subway's. Attack / Defend keeps its poles. Bot figures: `docs/records/SB1.md`.
+  44 %, so they stay Subway's. Attack / Defend keeps its poles. Bot figures: `docs/records/BS1.md`.
 - **Stockade is out of the game (owner, 2026-11-15: "Completely remove stockades map from game").** The dev-only
   Plant The Bomb field (SK1, #344) is gone with its data, tools, pictures and tests; its build is in git before this
   change and its record stays in `docs/records/SK1.md`. Plant The Bomb plays on Depot, Woodland and Subway.
