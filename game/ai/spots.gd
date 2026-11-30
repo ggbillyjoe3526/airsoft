@@ -207,22 +207,31 @@ func _lens_t(c: Character, eye: Vector3, dir: Vector3, reach: float, tuning: Sim
 
 
 ## Where `c`'s torch lens is drawn, worked out in the simulation (PingConfig.spot_lens_*): from their leaned eye, the
-## arm's pivot for the replica in hand (a pistol's or a rifle's), the lens swung up by their pitch, moved by their
-## crouch and lean, all turned by their yaw. No allocation.
+## arm's pivot for the replica in hand's class (a rifle's, a sniper's or a pistol's), moved by their crouch, the lens
+## swung up on the arm by their pitch, rolled with the upper body by their lean, all turned by their yaw. No allocation.
 static func lens_point(c: Character, tuning: SimTuning) -> Vector3:
 	var cfg := tuning.pings
 	var r := c.armament.replica()
-	var pivot := cfg.spot_lens_pistol_pivot if r != null and r.site_class == &"pistol" else cfg.spot_lens_rifle_pivot
-	var swing := c.pitch + cfg.spot_lens_arm.y
-	var forward := pivot.x + cfg.spot_lens_arm.x * cos(swing) + cfg.spot_lens_crouch.x * c.crouch_amount
-	var right := pivot.y + cfg.spot_lens_crouch.y * c.crouch_amount
-	var up := pivot.z + cfg.spot_lens_arm.x * sin(swing) + cfg.spot_lens_crouch.z * c.crouch_amount
-	var lean := cfg.spot_lens_lean_right * c.lean if c.lean >= 0.0 else cfg.spot_lens_lean_left * -c.lean
-	right += lean.x
-	up += lean.y
+	var kind := r.site_class if r != null else &"rifle"
+	var pivot := cfg.spot_lens_rifle_pivot
+	var arm := cfg.spot_lens_rifle_arm
+	if kind == &"pistol":
+		pivot = cfg.spot_lens_pistol_pivot
+		arm = cfg.spot_lens_pistol_arm
+	elif kind == &"sniper":
+		pivot = cfg.spot_lens_sniper_pivot
+		arm = cfg.spot_lens_sniper_arm
+	var low := cfg.spot_lens_crouch * c.crouch_amount
+	var swing := c.pitch * arm.z + arm.y + low.w
+	var forward := pivot.x + low.x + arm.x * cos(swing)
+	var right := pivot.y + low.y
+	var up := pivot.z + low.z + arm.x * sin(swing)
+	var roll := -c.lean * (cfg.spot_lens_lean.x if c.lean >= 0.0 else cfg.spot_lens_lean.y)
+	var rolled_right := right * cos(roll) - up * sin(roll)
+	var rolled_up := right * sin(roll) + up * cos(roll)
 	var ahead := Vector3(-sin(c.yaw), 0.0, -cos(c.yaw))
 	var side := Vector3(cos(c.yaw), 0.0, -sin(c.yaw))
-	return Lean.eye(c, tuning.body, tuning.hits) + ahead * forward + side * right + Vector3.UP * up
+	return Lean.eye(c, tuning.body, tuning.hits) + ahead * forward + side * rolled_right + Vector3.UP * rolled_up
 
 
 ## Before the bots think: a marked enemy who is out is marked no longer, and every spot_share_gap each one still marked

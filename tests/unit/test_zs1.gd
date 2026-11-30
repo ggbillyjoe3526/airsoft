@@ -25,17 +25,36 @@ const ZOOM_MISS_DEG := 0.75
 const FAR_SIGHT := 180.0
 ## The shipped presentation tuning: the view's far plane and the night's haze.
 const PLAY_TUNING := preload("res://game/config/play_tuning.tres")
-## Where the figure draws a rifle's torch lens (FigureView.lens_position, tools/torch_lens_probe.gd, 2026-11-30): pitch,
-## crouch, lean, then (forward, right, up) from the leaned eye in the holder's frame (m); and how far off it the
-## simulation's lens may sit.
+## Where the figure draws a torch lens (FigureView.lens_position, tools/torch_lens_probe.gd, 2026-11-30, Woodland at
+## night: the AEG Rifle, the GBB Pistol and the Sniper Rifle): the replica's class, pitch, crouch, lean, then (forward,
+## right, up) from the leaned eye in the holder's frame (m); and how far off it the simulation's lens may sit.
 const DRAWN_LENSES: Array = [
-	[0.0, 0.0, 0.0, Vector3(0.468, 0.215, -0.197)], [0.0, 1.0, 0.0, Vector3(0.558, 0.249, -0.381)],
-	[0.0, 0.0, 1.0, Vector3(0.468, 0.066, -0.284)], [0.0, 0.0, -1.0, Vector3(0.468, 0.288, -0.041)],
-	[0.4, 0.0, 0.0, Vector3(0.282, 0.214, -0.033)], [-0.4, 0.0, 0.0, Vector3(0.544, 0.225, -0.405)],
-	[0.4, 1.0, 0.0, Vector3(0.418, 0.249, -0.170)], [-0.4, 1.0, 0.0, Vector3(0.579, 0.255, -0.600)],
-	[0.4, 0.0, 1.0, Vector3(0.319, 0.124, -0.134)],
+	[&"rifle", 0.0, 0.0, 0.0, Vector3(0.468, 0.215, -0.197)],
+	[&"rifle", 0.0, 1.0, 0.0, Vector3(0.558, 0.249, -0.378)],
+	[&"rifle", 0.8, 0.0, 0.0, Vector3(0.044, 0.169, 0.061)],
+	[&"rifle", -0.8, 0.0, 0.0, Vector3(0.527, 0.244, -0.628)],
+	[&"rifle", 0.4, 0.0, 1.0, Vector3(0.319, 0.125, -0.132)],
+	[&"rifle", -0.4, 0.0, -1.0, Vector3(0.558, 0.361, -0.227)],
+	[&"rifle", 0.8, 1.0, 0.0, Vector3(0.212, 0.205, -0.026)],
+	[&"rifle", 0.0, 1.0, 1.0, Vector3(0.558, -0.009, -0.454)],
+	[&"pistol", 0.0, 0.0, 0.0, Vector3(0.594, 0.094, -0.155)],
+	[&"pistol", 0.0, 1.0, 0.0, Vector3(0.695, 0.134, -0.367)],
+	[&"pistol", 0.8, 0.0, 0.0, Vector3(0.222, 0.077, 0.209)],
+	[&"pistol", -0.8, 0.0, 0.0, Vector3(0.586, 0.089, -0.641)],
+	[&"pistol", 0.4, 0.0, 1.0, Vector3(0.474, 0.049, 0.013)],
+	[&"pistol", -0.4, 0.0, -1.0, Vector3(0.640, 0.245, -0.306)],
+	[&"pistol", -0.8, 1.0, 0.0, Vector3(0.572, 0.117, -0.832)],
+	[&"pistol", 0.0, 1.0, 1.0, Vector3(0.695, -0.094, -0.374)],
+	[&"sniper", 0.0, 0.0, 0.0, Vector3(0.645, 0.229, -0.168)],
+	[&"sniper", 0.0, 1.0, 0.0, Vector3(0.735, 0.270, -0.392)],
+	[&"sniper", 0.8, 0.0, 0.0, Vector3(0.144, 0.189, 0.209)],
+	[&"sniper", -0.8, 0.0, 0.0, Vector3(0.671, 0.259, -0.734)],
+	[&"sniper", 0.4, 0.0, 1.0, Vector3(0.473, 0.183, -0.062)],
+	[&"sniper", -0.4, 0.0, -1.0, Vector3(0.734, 0.377, -0.258)],
+	[&"sniper", 0.8, 1.0, 0.0, Vector3(0.344, 0.234, 0.092)],
+	[&"sniper", 0.0, 1.0, -1.0, Vector3(0.735, 0.444, -0.172)],
 ]
-const LENS_MOST_OFF := 0.08
+const LENS_MOST_OFF := 0.07
 ## The night's haze (Godot's depth fog, a smoothstep): the most a tap beside a body may sit behind, and the least that
 ## hides a body from the crosshair.
 const NIGHT_FOG_BESIDE := 0.8
@@ -482,13 +501,18 @@ func test_a_tap_on_the_lens_where_the_figure_draws_it_spots_its_holder_in_every_
 	orange.position = you.position + Vector3(FAR_SIGHT - 20.0, 0.0, 0.0)
 	orange.torch_on = true
 	var eye := BotSenses.eye_of(you, tuning)
+	var slot := orange.armament.active
+	var shipped := orange.armament.replicas[slot]
+	var held: ReplicaConfig = shipped.duplicate()
+	orange.armament.replicas[slot] = held
 	for drawn: Array in DRAWN_LENSES:
-		orange.pitch = drawn[0]
-		orange.crouch_amount = drawn[1]
-		orange.lean = drawn[2]
+		held.site_class = drawn[0]
+		orange.pitch = drawn[1]
+		orange.crouch_amount = drawn[2]
+		orange.lean = drawn[3]
 		for turn: float in [0.0, 0.75, 1.6, 2.4]:
 			orange.yaw = turn
-			var at: Vector3 = drawn[3]
+			var at: Vector3 = drawn[4]
 			var ahead := Vector3(-sin(turn), 0.0, -cos(turn))
 			var side := Vector3(cos(turn), 0.0, -sin(turn))
 			var lens := Lean.eye(orange, tuning.body, tuning.hits) + ahead * at.x + side * at.y + Vector3.UP * at.z
@@ -496,6 +520,7 @@ func test_a_tap_on_the_lens_where_the_figure_draws_it_spots_its_holder_in_every_
 			assert_lt(miss, LENS_MOST_OFF, "%s: the simulated lens %.3f m off the drawn one" % [drawn, miss])
 			assert_eq(_look_marks(eye, (lens - eye).normalized()), orange, "%s turned %.2f: a tap on it spots" % [
 					drawn, turn])
+	orange.armament.replicas[slot] = shipped
 
 
 ## Whose hit volume `dir` meets from `eye`, by day, the glare apart.
