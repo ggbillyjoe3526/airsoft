@@ -626,3 +626,71 @@ func test_a_wall_between_the_eye_and_the_lens_but_off_the_ticks_ray_still_hides_
 	var drawn := _glare(orange.id, lens, eye, dir)
 	assert_null(bots.spots.under_view(you, eye, off, bots.world, bots.pings, -1.0, drawn),
 			"the sight ray runs to the lens, so the wall hides it")
+
+
+# --- the glare carried with the drawn camera's eye and aim, ZS1 attempt 18 ---
+
+func test_a_command_and_event_carry_and_forget_the_drawn_cameras_eye_and_aim() -> void:
+	var a := PlayerCommand.new()
+	a.spot_glare_from = Vector3(1, 2, 3)
+	a.spot_glare_dir = Vector3.FORWARD
+	var b := PlayerCommand.new()
+	b.copy_from(a)
+	assert_eq(b.spot_glare_from, Vector3(1, 2, 3), "copied")
+	assert_eq(b.spot_glare_dir, Vector3.FORWARD, "copied")
+	a.reset()
+	assert_eq(a.spot_glare_from, Vector3.ZERO, "reset forgets the eye")
+	assert_eq(a.spot_glare_dir, Vector3.ZERO, "reset forgets the aim")
+	var e := GameEvent.new()
+	e.glare_from = Vector3.ONE
+	e.glare_dir = Vector3.UP
+	e.reset(GameEvent.Kind.PING)
+	assert_eq(e.glare_from, Vector3.ZERO, "a pooled event forgets the eye")
+	assert_eq(e.glare_dir, Vector3.ZERO, "and the aim")
+
+
+func test_a_glare_with_an_id_but_no_aim_is_not_taken() -> void:
+	var v := _lit_at_sixty()
+	var eye: Vector3 = v[0]
+	var dir: Vector3 = v[1]
+	assert_eq(bots.spots.on_crosshair(you, eye, dir, bots.world, _glare(orange.id, v[2], eye, dir)), orange, "premise")
+	var none := _glare(orange.id, v[2], Vector3.ZERO, Vector3.ZERO)
+	assert_null(bots.spots.on_crosshair(you, eye, dir, bots.world, none), "a zero aim meets no ball: not first")
+
+
+func test_a_glare_whose_drawn_ray_misses_the_ball_is_not_taken_though_the_tick_aims_at_it() -> void:
+	var v := _lit_at_sixty()
+	var eye: Vector3 = v[0]
+	var dir: Vector3 = v[1]
+	var off := dir.rotated(Vector3.UP, deg_to_rad(5.0))
+	assert_null(bots.spots.on_crosshair(you, eye, dir, bots.world, _glare(orange.id, v[2], eye, off)),
+			"the drawn camera looked 5 deg wide of the lens: no glare was under it")
+
+
+func test_place_forgets_the_last_taps_glare() -> void:
+	var v := _lit_at_sixty()
+	var e := GameEvent.new()
+	e.reset(GameEvent.Kind.PING)
+	e.actor = you.id
+	e.position = v[0]
+	e.direction = v[1]
+	e.glare_id = orange.id
+	e.glare_at = v[2]
+	e.glare_from = v[0]
+	e.glare_dir = v[1]
+	assert_eq(bots.spots.place(e, state.time, bots.world, bots.pings), orange, "premise: the glare tap marks")
+	e.reset(GameEvent.Kind.PING)
+	e.actor = you.id
+	e.position = v[0]
+	e.direction = Vector3.UP
+	bots.spots.place(e, state.time, bots.world, bots.pings)
+	assert_eq(bots.spots._glare.id, -1, "the next tap with none given leaves no id behind")
+	assert_eq(bots.spots._glare.dir, Vector3.ZERO, "nor the aim")
+	assert_eq(bots.spots._glare.from, Vector3.ZERO, "nor the eye")
+
+
+func test_a_glare_for_someone_out_of_play_is_not_taken() -> void:
+	var v := _lit_at_sixty()
+	var g := _glare(orange.id, v[2], v[0], v[1])
+	orange.status = Character.Status.OUT
+	assert_null(bots.spots.under_view(you, v[0], v[1], bots.world, bots.pings, -1.0, g), "out: nobody to mark")
