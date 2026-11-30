@@ -512,6 +512,26 @@ func test_a_glare_met_on_the_drawn_frame_spots_though_the_ticks_eye_and_aim_trai
 	assert_true(_spot_toward(eye + to * 100.0), "the glare met on the drawn frame spots")
 
 
+func test_close_up_a_glare_a_strafes_shift_off_the_ticks_aim_still_spots() -> void:
+	_lit_far()
+	orange.position = you.position + Vector3(3.0, 0.0, 0.0)
+	orange.yaw = 0.0
+	var lens := _drawn_at(DRAWN_LENS)
+	var eye := BotSenses.eye_of(you, tuning)
+	var near := tuning.pings.spot_glare_lag_near
+	var far_out := (lens - eye).length()
+	# Turned away from the body by the angle that leaves the lens `off` m from the tick's ray.
+	for off: float in [near - 0.05, near + 0.1]:
+		var to := (lens - eye).normalized().rotated(Vector3.UP, asin(off / far_out))
+		assert_gt(rad_to_deg(asin(off / far_out)), tuning.pings.spot_glare_lag_deg, "premise: past the angle")
+		assert_null(_on_body(eye, to), "premise: the tick's ray meets no body")
+		var got := _look_marks(eye, to, orange.id, lens)
+		if off < near:
+			assert_eq(got, orange, "%.2f m off the tick's aim close up: the glare is taken" % off)
+		else:
+			assert_null(got, "%.2f m off: not" % off)
+
+
 ## Orange with a torch lit at night, out past the haze (FAR_SIGHT - 20 m off), standing level.
 func _lit_far() -> void:
 	_squad(ENEMY_AT)

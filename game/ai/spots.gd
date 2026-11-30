@@ -215,15 +215,19 @@ static func ball_t(eye: Vector3, dir: Vector3, centre: Vector3, radius: float, r
 
 
 ## How far along `dir` (unit) from `eye` a glare the screen drew at `at` lies, within `reach` and no more than
-## PingConfig.spot_glare_lag_deg off `dir`, else INF. SpotGlare.pick met its ball on the drawn camera's ray; the tick's
+## PingConfig.spot_glare_lag_deg off `dir` or spot_glare_lag_near (m) from it (close up, where a strafe's shift is a
+## wide angle), else INF. SpotGlare.pick met its ball on the drawn camera's ray; the tick's
 ## eye and aim trail that frame (a strafe, a turn the mouse made since, a shot's full recoil where the camera eases it),
 ## so the ball is not met again on this ray: the glare is ordered against the bodies by how far along it is.
 func _glare_t(eye: Vector3, dir: Vector3, at: Vector3, reach: float) -> float:
 	var to := at - eye
 	var along := to.dot(dir)
-	if along <= 0.0 or along > reach or along < to.length() * cos(deg_to_rad(_cfg.spot_glare_lag_deg)):
+	if along <= 0.0 or along > reach:
 		return INF
-	return along
+	if along >= to.length() * cos(deg_to_rad(_cfg.spot_glare_lag_deg)):
+		return along
+	var near := _cfg.spot_glare_lag_near
+	return along if to.length_squared() - along * along <= near * near else INF
 
 
 ## Whether a lens drawn at `at` can be `c`'s: within PingConfig.spot_glare_hold of their leaned eye, so a glare read
