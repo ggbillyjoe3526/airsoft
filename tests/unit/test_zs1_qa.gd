@@ -566,3 +566,76 @@ func test_a_game_event_reset_and_command_copy_carry_the_glare() -> void:
 	e.reset(GameEvent.Kind.PING)
 	assert_eq(e.glare_id, -1, "a pooled event forgets it")
 	assert_eq(e.glare_at, Vector3.ZERO)
+
+
+# --- the glare ordered along the tick's aim, ZS1 attempt 17 ---
+
+## Orange lit 60 m off, level; the eye, the unit line to the glare and the glare.
+func _lit_at_sixty() -> Array:
+	_squad(ENEMY_AT)
+	bots.world.night = NightField.build(map, config, true)
+	orange.position = you.position + Vector3(60.0, 0.0, 0.0)
+	orange.yaw = 0.0
+	orange.pitch = 0.0
+	var lens := _light_torch(orange)
+	var eye := BotSenses.eye_of(you, tuning)
+	return [eye, (lens - eye).normalized(), lens]
+
+
+func test_a_teammate_nearer_along_the_aim_hides_a_glare_and_one_behind_it_does_not() -> void:
+	var v := _lit_at_sixty()
+	var eye: Vector3 = v[0]
+	var mate := state.characters[MATE]
+	_unbot(mate)
+	mate.position = you.position + Vector3(20.0, 0.0, 0.0)
+	var chest := (mate.position + Vector3(0.0, 1.3, 0.0) - eye).normalized()
+	assert_eq(bots.spots.on_crosshair(you, eye, chest, bots.world, orange.id, v[2]), null,
+			"a teammate's body nearer along the aim than the glare, 1 deg off it: the glare is not first")
+	mate.position = you.position + Vector3(90.0, 0.0, 0.0)
+	assert_eq(bots.spots.on_crosshair(you, eye, v[1], bots.world, orange.id, v[2]), orange,
+			"the teammate behind the glare: the holder is first")
+
+
+func test_a_glare_behind_the_eye_or_past_the_spot_reach_is_not_taken() -> void:
+	var v := _lit_at_sixty()
+	var eye: Vector3 = v[0]
+	var dir: Vector3 = v[1]
+	assert_eq(bots.spots.on_crosshair(you, eye, dir, bots.world, orange.id, v[2]), orange, "premise: taken ahead")
+	assert_null(bots.spots.on_crosshair(you, eye, -dir, bots.world, orange.id, v[2]), "the glare behind the eye")
+	var cfg: PingConfig = bots.spots._cfg
+	var reach := cfg.spot_reach
+	cfg.spot_reach = 50.0
+	var past := bots.spots.on_crosshair(you, eye, dir, bots.world, orange.id, v[2])
+	cfg.spot_reach = reach
+	assert_null(past, "a glare 60 m off with a 50 m reach: not first")
+
+
+func test_a_wall_between_the_eye_and_the_lens_but_off_the_ticks_ray_still_hides_the_glare() -> void:
+	# The tick aims 2 deg off the glare; the wall stands on the eye-to-lens line, which the tick's own ray misses.
+	var wall: Array = [[Vector3(-30.0 + 30.0, 2.0, 20.0), Vector3(1.0, 4.0, 1.0)]]
+	_squad(ENEMY_AT, wall)
+	bots.world.night = NightField.build(map, config, true)
+	orange.position = you.position + Vector3(60.0, 0.0, 0.0)
+	orange.yaw = 0.0
+	var lens := _light_torch(orange)
+	var eye := BotSenses.eye_of(you, tuning)
+	var dir := (lens - eye).normalized()
+	var off := dir.rotated(Vector3.UP, deg_to_rad(2.0))
+	assert_null(_look_marks(eye, off, orange.id, lens), "the sight ray runs to the lens, so the wall hides it")
+
+
+func test_the_lag_bound_holds_at_close_range_as_an_angle_not_a_distance() -> void:
+	_squad(ENEMY_AT)
+	bots.world.night = NightField.build(map, config, true)
+	orange.position = you.position + Vector3(8.0, 0.0, 0.0)
+	orange.yaw = 0.0
+	var lens := _light_torch(orange)
+	var eye := BotSenses.eye_of(you, tuning)
+	var dir := (lens - eye).normalized()
+	var lag := tuning.pings.spot_glare_lag_deg
+	var inside := _look_marks(eye, dir.rotated(Vector3.UP, deg_to_rad(lag - 0.3)), orange.id, lens)
+	var outside := _look_marks(eye, dir.rotated(Vector3.UP, deg_to_rad(lag + 0.3)), orange.id, lens)
+	assert_eq(inside, orange, "just inside the bound at 8 m: the holder (a body, or the glare)")
+	# Outside the bound the glare is not taken; only the body can still be met, and 8 m * tan(4.3 deg) is 0.6 m off.
+	var body_only := _look_marks(eye, dir.rotated(Vector3.UP, deg_to_rad(lag + 0.3)))
+	assert_eq(outside, body_only, "past the bound the glare adds nothing the body did not")
