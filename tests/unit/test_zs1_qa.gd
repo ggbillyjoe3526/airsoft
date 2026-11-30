@@ -324,3 +324,17 @@ func test_a_wall_at_long_range_still_hides_a_bot_past_a_pings_reach() -> void:
 	orange.position = you.position + Vector3(FAR_SIGHT - 10.0, 0.0, 0.0)
 	assert_null(_marks_at(0.0), "a wall between: nobody, on the crosshair or in the cone")
 	assert_null(_marks_at(FAR_FRAMED_DEG))
+
+
+# --- the night's reach, ZS1 attempt 9 ---
+
+func test_a_bot_between_the_night_reach_and_the_fog_end_is_spotted_by_day_not_at_night() -> void:
+	_squad(ENEMY_AT)
+	var night_reach: float = tuning.pings.spot_night_reach
+	orange.position = you.position + Vector3(night_reach + 20.0, 0.0, 0.0)
+	assert_eq(_marks_at(0.0), orange, "by day, 120 m off: marked")
+	bots.world.night = NightField.build(map, config, true)
+	assert_null(_marks_at(0.0), "at night, past the reach: nobody on the crosshair")
+	assert_null(_marks_at(FAR_FRAMED_DEG), "nor in the cone")
+	bots.world.night = null
+	assert_eq(bots.spots.reach_in(bots.world), tuning.pings.spot_reach, "no night field: the day's reach")
