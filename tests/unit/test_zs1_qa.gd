@@ -292,3 +292,35 @@ func test_holstered_with_the_sight_up_frames_the_narrowed_floor_not_a_cross() ->
 	you.armament.holstered = true
 	assert_almost_eq(bots.spots.framed_deg(you), bots.spots.dark_floor_deg(you), 0.0001)
 	assert_true(bots.spots.frame_cone_deg(you) <= tuning.pings.spot_dark_cone_deg)
+
+
+# --- the 250 m reach ---
+
+func test_a_ping_still_stops_at_its_own_reach_while_a_spotted_goes_on() -> void:
+	_squad(ENEMY_AT)
+	orange.position = you.position + Vector3(FAR_SIGHT, 0.0, 0.0)
+	var v := _view_of(_at(orange, config.aim_height_fraction))
+	var eye: Vector3 = v[0]
+	var dir: Vector3 = v[1]
+	var reach: float = tuning.pings.reach
+	assert_null(bots.pings.enemy_under_view(you, eye, dir, reach, tuning.pings.enemy_cone_deg, bots.world),
+		"a ping's reach: nobody 180 m off")
+	assert_eq(bots.pings.enemy_under_view(you, eye, dir, tuning.pings.spot_reach, tuning.pings.spot_cone_deg,
+		bots.world), orange, "a Spotted's reach: marked")
+
+
+func test_the_far_cone_marks_the_one_nearest_the_line_not_the_nearer_one() -> void:
+	_squad(ENEMY_AT)
+	var other := Character.new(4, 1, you.position, EAST, ReplicaStats.default_loadout())
+	state.characters.append(other)
+	orange.position = you.position + Vector3(200.0, 0.0, 0.0)
+	other.position = you.position + Vector3(150.0, 0.0, 150.0 * tan(deg_to_rad(3.0)))
+	assert_eq(_marks_at(0.5), orange, "200 m off 0.5 degrees beats 150 m off 3 degrees")
+
+
+func test_a_wall_at_long_range_still_hides_a_bot_past_a_pings_reach() -> void:
+	var wall: Array = [[Vector3(-30.0 + 100.0, 2.0, 20.0), Vector3(1.0, 4.0, 20.0)], ]
+	_squad(ENEMY_AT, wall)
+	orange.position = you.position + Vector3(FAR_SIGHT - 10.0, 0.0, 0.0)
+	assert_null(_marks_at(0.0), "a wall between: nobody, on the crosshair or in the cone")
+	assert_null(_marks_at(FAR_FRAMED_DEG))
