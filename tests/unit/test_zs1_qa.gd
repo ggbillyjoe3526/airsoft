@@ -367,3 +367,88 @@ func test_a_teammate_between_the_night_reaches_hides_the_enemy_behind_and_is_not
 	assert_null(_marks_at(0.0), "a teammate 110 m off on the line, the enemy 120 m: nobody")
 	mate.position = you.position + Vector3(0.0, 0.0, 30.0)
 	assert_eq(_marks_at(0.0), orange, "the teammate off the line: the enemy is marked again")
+
+
+# --- a lit torch's glare, ZS1 attempt 13 ---
+
+## Lights `c`'s torch (a lit one, both slots) and returns where its glare hangs, as the Spotted works it.
+func _light_torch(c: Character) -> Vector3:
+	var light := Torch.Light.new()
+	light.key = &"weaponTorch"
+	var lights: Array[Torch.Light] = [light, light]
+	c.armament.lights = lights
+	c.torch_on = true
+	var aim := Vector3(-sin(c.yaw) * cos(c.pitch), sin(c.pitch), -cos(c.yaw) * cos(c.pitch))
+	return Lean.eye(c, tuning.body, tuning.hits) + aim * tuning.pings.spot_lens_ahead \
+			+ Vector3.DOWN * tuning.pings.spot_lens_drop
+
+
+func _night_with_mate_glare() -> Array:
+	_squad(ENEMY_AT)
+	bots.world.night = NightField.build(map, config, true)
+	var mate := state.characters[MATE]
+	_unbot(mate)
+	mate.position = you.position + Vector3(60.0, 0.0, 0.0)
+	mate.yaw = 0.0
+	mate.pitch = 0.0
+	var lens := _light_torch(mate)
+	var eye := BotSenses.eye_of(you, tuning)
+	var dir := (lens - eye).normalized()
+	orange.position = you.position + Vector3(120.0, 0.0, 120.0 * dir.z / dir.x)
+	return [eye, dir, mate]
+
+
+func test_a_teammates_lit_lens_in_front_of_an_enemy_hides_them_and_marks_nobody() -> void:
+	var v := _night_with_mate_glare()
+	assert_eq(_look_marks(v[0], v[1]), null, "the glare of a teammate's torch is first on the line: nobody")
+	(v[2] as Character).torch_on = false
+	assert_eq(_look_marks(v[0], v[1]), orange, "premise: with their torch off the line reaches the enemy behind")
+
+
+func test_a_lit_lens_behind_a_wall_is_not_spotted() -> void:
+	var wall: Array = [[Vector3(-30.0 + 30.0, 2.0, 20.0), Vector3(1.0, 4.0, 20.0)], ]
+	_squad(ENEMY_AT, wall)
+	bots.world.night = NightField.build(map, config, true)
+	orange.position = you.position + Vector3(60.0, 0.0, 0.0)
+	orange.yaw = 0.0
+	var lens := _light_torch(orange)
+	var eye := BotSenses.eye_of(you, tuning)
+	assert_null(_look_marks(eye, (lens - eye).normalized()), "a wall between you and the lens: nobody")
+
+
+func test_a_lit_lens_in_dense_smoke_is_not_spotted() -> void:
+	_squad(ENEMY_AT)
+	bots.world.night = NightField.build(map, config, true)
+	orange.position = you.position + Vector3(40.0, 0.0, 0.0)
+	orange.yaw = 0.0
+	var lens := _light_torch(orange)
+	var eye := BotSenses.eye_of(you, tuning)
+	var dir := (lens - eye).normalized()
+	assert_eq(_look_marks(eye, dir), orange, "premise: clear air, the glare is met")
+	var g := state.grenades[0]
+	g.launch(Grenade.Kind.SMOKE, 0, you.position + Vector3(20.0, 1.0, 0.0), Vector3.ZERO)
+	g.resting = true
+	g.popped = true
+	g.smoking = 10.0
+	assert_false(BotSenses.smoke_clear(bots.world, eye, lens), "premise: dense smoke on the line")
+	assert_null(_look_marks(eye, dir), "smoke between: nobody")
+
+
+func test_your_own_lit_lens_is_never_met() -> void:
+	_squad(ENEMY_AT)
+	bots.world.night = NightField.build(map, config, true)
+	var lens := _light_torch(you)
+	var eye := BotSenses.eye_of(you, tuning)
+	assert_null(_look_marks(eye, (lens - eye).normalized()), "your own torch is no one's glare")
+
+
+func test_a_lens_pitched_down_or_up_is_met_where_it_hangs() -> void:
+	_squad(ENEMY_AT)
+	bots.world.night = NightField.build(map, config, true)
+	orange.position = you.position + Vector3(40.0, 0.0, 0.0)
+	orange.yaw = 0.0
+	for p: float in [-0.6, 0.6]:
+		orange.pitch = p
+		var lens := _light_torch(orange)
+		var eye := BotSenses.eye_of(you, tuning)
+		assert_eq(_look_marks(eye, (lens - eye).normalized()), orange, "pitch %s: a tap on the lens" % p)
