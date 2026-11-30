@@ -450,3 +450,24 @@ func test_a_lens_pitched_down_or_up_is_met_where_it_hangs() -> void:
 		var lens := _light_torch(orange)
 		var eye := BotSenses.eye_of(you, tuning)
 		assert_eq(_look_marks(eye, (lens - eye).normalized()), orange, "pitch %s: a tap on the lens" % p)
+
+
+func test_the_lens_point_stays_near_the_holder_with_no_replica_at_steep_pitch_and_half_lean() -> void:
+	_squad(ENEMY_AT)
+	orange.armament.replicas.clear()
+	assert_null(orange.armament.replica(), "premise: an empty loadout has no replica")
+	for pitch: float in [-1.2, 0.0, 1.2]:
+		for lean: float in [-0.5, 0.25, 0.5]:
+			orange.pitch = pitch
+			orange.lean = lean
+			var lens := Spots.lens_point(orange, tuning)
+			assert_true(lens.is_finite(), "a finite lens at pitch %s lean %s" % [pitch, lean])
+			assert_lt(lens.distance_to(orange.position), 3.0, "the lens is within arm's reach of its holder")
+
+
+func test_a_holstered_torch_is_not_lit_so_its_lens_is_never_looked_for() -> void:
+	_squad(ENEMY_AT)
+	_light_torch(orange)
+	assert_true(Torch.lit(orange), "premise: lit while drawn")
+	orange.armament.active = 99
+	assert_false(Torch.lit(orange), "no replica in hand: no light")
