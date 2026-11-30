@@ -1,6 +1,6 @@
 # ZS1 · Aim while running with ALT, and Z spots any enemy under the crosshair
 
-**Review:** pending (attempt 8: the owner's reach ruling)
+**Review:** 18 attempts · critic Accept 8/8 · qa Pass · performance Pass
 
 The owner's playtest notes (2026-11-29), items 1 and 2 (item 3, Subway's layout, went to another thread).
 
@@ -25,7 +25,7 @@ The owner's playtest notes (2026-11-29), items 1 and 2 (item 3, Subway's layout,
 | 2026-11-30 | 15 | Opus 5.5 (build thread) | ✓ | 6/8 Retry | checks 1, 7: the fit was of still figures only: walking 0.09 to 0.14 m off, sprinting 0.20 to 0.28, reloading 0.15 to 0.21; a laser-fitted GBB Pistol not sampled; the record said sprinting draws as standing |
 | 2026-11-30 | 16 | Opus 5.5 (build thread) | ✓ | 7/8 Retry | check 1: the glare met on the drawn camera's ray was met again on the tick's, which trails it (a strafe, a turn since, a shot's recoil), so a tap dead on it could mark nobody; the probe gave both the same ray |
 | 2026-11-30 | 17 | Opus 5.5 (build thread) | ✓ | 7/8 Retry | check 1: the lag allowance (4°, 0.4 m) left out the pick's own ball, so a tap on a close glare's edge while strafing could mark nobody; the probe re-aimed the trailing tick at the glare, so its shift added no angle |
-| 2026-11-30 | 18 | Opus 5.5 (build thread) | ✓ | pending | – |
+| 2026-11-30 | 18 | Opus 5.5 (build thread) | ✓ | 8/8 Accept | – |
 
 ## Decisions
 
@@ -108,11 +108,11 @@ The owner's playtest notes (2026-11-29), items 1 and 2 (item 3, Subway's layout,
   Hard: AEG Rifle, Compact SMG, Sniper Rifle, the GBB Pistol with and without a laser under its torch, Cyber Pistol; the
   Pump Shotgun's kit is indoor-only) in 14 states (still, pitched ±0.8, crouched, leaned either way, raised at the
   ground, walking at three points of the stride, sprinting, reloading at 0.2, 0.5 and 0.8). Aimed at the glare's middle
-  and at its edge (0.24 m off), each from the camera and from a tick 0.21 m aside, away from the edge, its aim turned
-  0.4°: spotted in all four in 84 of 84; with no glare given, in none. The glare sat at most 1.10 m from the eye (the
-  Sniper Rifle raised). Long lines in the woods run into trees, so the probe looks from close; `test_zs1.gd` taps a
-  glare at 160 m from a tick 0.25 m aside and 0.1° past it, and a glare's edge at 3 and 6 m from a camera 0.21 m aside,
-  through `Simulation.step`. The glare hangs off the body when they are turned away; the frame and the cone are
+  and at its edge (0.24 m off), each from the camera and from a tick 0.21 m aside, on the side away from the lens, its
+  aim turned 0.4°: spotted in all four in 84 of 84; with no glare given, in none. The glare sat at most 1.10 m from the
+  eye (the Sniper Rifle raised). Long lines in the woods run into trees, so the probe looks from close; `test_zs1.gd`
+  taps a glare at 160 m from a tick 0.25 m aside and 0.1° past it, and a glare's edge at 3 and 6 m from a camera 0.21 m
+  aside, through `Simulation.step`. The glare hangs off the body when they are turned away; the frame and the cone are
   unchanged. Side-on past 110 m that ball is more generous than the picture, but a tap must still meet a quarter-metre
   ball, so it sweeps nothing. Check N71 asks the owner to judge a bot just visible 90 to 130 m off. Attempt 8 had 250 m
   at night, which marked bots the screen showed as fog. `Pings.enemy_under_view` hands its own reach to the sight test

@@ -6,9 +6,9 @@ extends SceneTree
 ## a phase of its stride, sprinting, reloading, raised at the ground) and its figure animated to rest. For each, a
 ## camera LOOK_FROM m off, side-on, looks at the drawn glare's middle, then at its edge (EDGE m off), and SpotGlare.pick
 ## reads it; it prints whether the Spotted marks the holder from that camera's eye and aim and from a tick's trailing it
-## (LAG_SHIFT m aside, away from the edge, and its aim turned LAG_DEG: a strafe at run speed, a turn the mouse made
-## since and a shot's recoil, at 30 fps), and with no glare given (the body alone), then the misses per replica. A long
-## line in the woods runs into the trees, so it looks from close. Headless:
+## (LAG_SHIFT m aside, on the side away from the lens, and its aim turned LAG_DEG: a strafe at run speed, a turn the
+## mouse made since and a shot's recoil, at 30 fps), and with no glare given (the body alone), then the misses per
+## replica. A long line in the woods runs into the trees, so it looks from close. Headless:
 ##   godot --headless --path . -s res://tools/torch_lens_probe.gd
 ## Dev only: tools/ never ships.
 
