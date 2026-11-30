@@ -1,12 +1,13 @@
 # Handoff
 
-What is happening now (as of 2026-11-24), for a session picking up the work. The plan is `docs/ROADMAP.md`, the
+What is happening now (as of 2026-11-30), for a session picking up the work. The plan is `docs/ROADMAP.md`, the
 rulings `docs/DECISIONS.md`, how work runs `docs/PROCESS.md`.
 
 ## Now
 
-- **0.1 Beta 2 is out (2026-11-24)** (tag `0.1-beta.2`), the second Beta build; its notes are `CHANGELOG.md` › 0.1 Beta
-  2 (RD5). 0.1 Beta 3 is being built (owner, 2026-11-24): `config/version` reads "0.1 Beta 3". Beta is fixing, balance,
+- **0.1 Beta 3 is out (2026-11-30)** (tag `0.1-beta.3`), the third Beta build; its notes are `CHANGELOG.md` › 0.1 Beta
+  3 (RD6). The next build is 1.0, perhaps as a release candidate first, and there is no Beta 4 (owner, 2026-11-30);
+  until the post-tag pull request sets it, `config/version` reads "0.1 Beta 3". Beta is fixing, balance,
   performance and polish (`docs/PROCESS.md` › Placing work), from the owner's playtests and `docs/KNOWN_ISSUES.md`. The
   browser game is frozen at `0.1-beta.1`, removed from the repository on 2026-11-05 (owner) and read from git at the tag
   `0.1-dev.1`.
@@ -22,12 +23,12 @@ rulings `docs/DECISIONS.md`, how work runs `docs/PROCESS.md`.
   and sleeves are painted at 2K, and the replica has a life of its own in the hands (HandsMotion).
 - **Sound.** The owner's recordings are in (AU2 to AU8).
 - **UI.** The menus and HUD are redesigned (UR1 to UR7), with fixes after (UF1, UF2).
-- **Bug passes.** BP2 to BP13 are merged; BP8 fixed the owner's thorough Dev 2 playtest, BP9 was the full pass before
-  0.1 Beta 1, BP10 to BP13 the four passes before 0.1 Beta 2.
-- **Next.** 0.1 Beta 3, from the owner's Beta 2 playtest. His open checks are carried over to his Beta 3 list
-  (`/mnt/project-files/playtest/0.1-beta3-checklist.md`, new checks from N70). At the Beta 2 tag the archive check moved
-  `docs/PLAYTEST.md`'s pre-Beta 1 task lists to `docs/archive/0.1-dev/PLAYTEST-dev3-beta1.md` (170 KB to 119 KB);
-  `docs/DECISIONS.md` (183 KB) holds rulings in force, and sorting out the ones later rulings replaced is a task of its
+- **Bug passes.** BP2 to BP14 are merged; BP8 fixed the owner's thorough Dev 2 playtest, BP9 was the full pass before
+  0.1 Beta 1, BP10 to BP13 the four passes before 0.1 Beta 2, BP14 the pass before 0.1 Beta 3.
+- **Next.** 1.0, from the owner's Beta 3 playtest. His open checks are on his Beta 3 list
+  (`/mnt/project-files/playtest/0.1-beta3-checklist.md`) until the post-tag pull request carries them on. At the Beta 2
+  tag the archive check moved `docs/PLAYTEST.md`'s pre-Beta 1 task lists to
+  `docs/archive/0.1-dev/PLAYTEST-dev3-beta1.md` (170 KB to 119 KB); `docs/DECISIONS.md` (183 KB) holds rulings in force, and sorting out the ones later rulings replaced is a task of its
   own: task DA1 in `docs/TASKS.md` (`docs/PROCESS.md` › Releases, step 6).
 
 ## Where to look
