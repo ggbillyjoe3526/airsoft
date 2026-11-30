@@ -23,6 +23,8 @@ const ENEMY_FAR := Vector3(10.0, 0.0, 20.0)
 const ZOOM_MISS_DEG := 0.75
 ## Woodland's longest sight lines run about 176 m (owner, 2026-11-30: spot any bot you can see).
 const FAR_SIGHT := 180.0
+## The shipped presentation tuning: the view's far plane and the night's haze.
+const PLAY_TUNING := preload("res://game/config/play_tuning.tres")
 ## Beside FAR_SIGHT's chest: about 2 m, inside the 4° cone, meeting no body.
 const FAR_FRAMED_DEG := 0.6
 ## A board hung a metre in front of the opponent at ENEMY_AT from 0.9 m up: their legs show under it, their chest and
@@ -381,7 +383,7 @@ func test_reach_still_bounds_it() -> void:
 
 
 func test_a_bot_as_far_as_the_view_draws_is_spotted_past_a_pings_reach() -> void:
-	assert_eq(tuning.pings.spot_reach, ViewConfig.new().far, "the Spotted reaches as far as the view draws")
+	assert_eq(tuning.pings.spot_reach, (PLAY_TUNING as PlayTuning).view.far, "the Spotted reaches as far as the view draws")
 	_squad(ENEMY_AT)
 	orange.position = you.position + Vector3(FAR_SIGHT, 0.0, 0.0)
 	assert_gt(FAR_SIGHT, tuning.pings.reach, "premise: past a ping's reach")
@@ -389,6 +391,22 @@ func test_a_bot_as_far_as_the_view_draws_is_spotted_past_a_pings_reach() -> void
 	assert_eq(_marks_at(FAR_FRAMED_DEG), orange, "just off them by day, the forgiving cone still takes them")
 	orange.position = you.position + Vector3(tuning.pings.spot_reach + 5.0, 0.0, 0.0)
 	assert_null(_marks_at(0.0), "past what the view draws: nobody")
+
+
+func test_at_night_the_haze_ends_the_reach() -> void:
+	var night := (PLAY_TUNING as PlayTuning).night_lighting
+	assert_true(night.fog, "premise: the night is hazed")
+	assert_between(tuning.pings.spot_night_reach, night.fog_from, night.fog_to, "inside the haze, short of solid fog")
+	_squad(ENEMY_AT)
+	bots.world.night = NightField.build(map, config, true)
+	assert_eq(bots.spots.reach_in(bots.world), tuning.pings.spot_night_reach)
+	orange.position = you.position + Vector3(tuning.pings.spot_night_reach - 10.0, 0.0, 0.0)
+	assert_eq(_marks_at(0.0), orange, "in the haze, the crosshair on them: spotted")
+	orange.position = you.position + Vector3(FAR_SIGHT - 20.0, 0.0, 0.0)
+	assert_null(_marks_at(0.0), "160 m off at night the screen shows fog: nobody")
+	assert_null(_marks_at(1.0), "nor framed beside them")
+	bots.world.night = null
+	assert_eq(_marks_at(0.0), orange, "the same look by day spots them")
 
 
 # --- right click while running with ALT ---
