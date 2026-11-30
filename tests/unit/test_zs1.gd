@@ -456,9 +456,15 @@ func test_at_night_a_tap_on_a_turned_away_torchs_glare_spots_its_holder() -> voi
 	orange.torch_on = true
 	assert_null(_look_marks(eye, dir.rotated(Vector3.UP, deg_to_rad(1.0))),
 			"a degree beside the glare (SpotGlare.pick gives none): nobody")
-	var lag := tuning.pings.spot_glare_lag_deg
-	assert_null(_look_marks(eye, dir.rotated(Vector3.UP, deg_to_rad(lag + 0.5)), orange.id, lens),
-			"a glare further off the tick's aim than spot_glare_lag_deg: nobody")
+	var radius := tuning.pings.spot_lens_radius
+	var across := Vector3(0.0, 0.0, -1.0)
+	for off: float in [radius - 0.01, radius + 0.05]:
+		var look := (lens + across * off - eye).normalized()
+		var got := _look_marks(eye, look, orange.id, lens)
+		if off < radius:
+			assert_eq(got, orange, "the look %.2f m off the lens, inside its ball: spotted" % off)
+		else:
+			assert_null(got, "the look %.2f m off the lens, past its ball: nobody" % off)
 
 
 func test_a_tap_on_the_glare_wherever_the_figure_draws_it_spots_its_holder() -> void:
@@ -490,6 +496,8 @@ func test_the_glare_the_screen_drew_reaches_the_spotted_through_the_simulation()
 	assert_false(_spot_toward(lens), "premise: with no glare given, a tap off the body marks nobody")
 	cmd.spot_glare_id = ORANGE
 	cmd.spot_glare_at = lens
+	cmd.spot_glare_from = BotSenses.eye_of(you, tuning)
+	cmd.spot_glare_dir = (lens - cmd.spot_glare_from).normalized()
 	assert_true(_spot_toward(lens), "the command's glare (SpotGlare.pick) is the one the tap meets")
 
 
@@ -509,27 +517,33 @@ func test_a_glare_met_on_the_drawn_frame_spots_though_the_ticks_eye_and_aim_trai
 	assert_null(_on_body(eye, to), "premise: and the body")
 	cmd.spot_glare_id = ORANGE
 	cmd.spot_glare_at = lens
+	cmd.spot_glare_from = camera
+	cmd.spot_glare_dir = (lens - camera).normalized()
 	assert_true(_spot_toward(eye + to * 100.0), "the glare met on the drawn frame spots")
 
 
-func test_close_up_a_glare_a_strafes_shift_off_the_ticks_aim_still_spots() -> void:
-	_lit_far()
-	orange.position = you.position + Vector3(3.0, 0.0, 0.0)
-	orange.yaw = 0.0
-	var lens := _drawn_at(DRAWN_LENS)
-	var eye := BotSenses.eye_of(you, tuning)
-	var near := tuning.pings.spot_glare_lag_near
-	var far_out := (lens - eye).length()
-	# Turned away from the body by the angle that leaves the lens `off` m from the tick's ray.
-	for off: float in [near - 0.05, near + 0.1]:
-		var to := (lens - eye).normalized().rotated(Vector3.UP, asin(off / far_out))
-		assert_gt(rad_to_deg(asin(off / far_out)), tuning.pings.spot_glare_lag_deg, "premise: past the angle")
-		assert_null(_on_body(eye, to), "premise: the tick's ray meets no body")
-		var got := _look_marks(eye, to, orange.id, lens)
-		if off < near:
-			assert_eq(got, orange, "%.2f m off the tick's aim close up: the glare is taken" % off)
-		else:
-			assert_null(got, "%.2f m off: not" % off)
+func test_a_tap_on_the_glares_edge_from_a_camera_a_strafe_aside_spots_close_up() -> void:
+	# The camera the glare was picked on sat 0.21 m beside the tick's eye (a strafe at run speed, three ticks),
+	# aimed the same way, with the lens 0.24 m off its ray (the ball's edge): 0.45 m off the tick's own ray.
+	for metres: float in [3.0, 6.0]:
+		_lit_far()
+		orange.position = you.position + Vector3(metres, 0.0, 0.0)
+		orange.yaw = 0.0
+		var lens := _drawn_at(DRAWN_LENS)
+		var eye := BotSenses.eye_of(you, tuning)
+		var aside := Vector3(0.0, 0.0, 1.0)
+		var aim := (lens - aside * 0.45 - eye).normalized()
+		var camera := eye + aside * 0.21
+		var radius := tuning.pings.spot_lens_radius
+		assert_lt(Spots.ball_t(camera, aim, lens, radius, INF), INF, "premise at %.0f m: picked on the edge" % metres)
+		assert_eq(Spots.ball_t(eye, aim, lens, radius, INF), INF, "premise: the tick's ray misses the ball")
+		assert_false(_spot_toward(eye + aim * 10.0), "premise: with no glare given the tap marks nobody")
+		cmd.spot_glare_id = ORANGE
+		cmd.spot_glare_at = lens
+		cmd.spot_glare_from = camera
+		cmd.spot_glare_dir = aim
+		assert_true(_spot_toward(eye + aim * 10.0), "%.0f m off, the glare's edge from a strafing camera" % metres)
+		cmd.spot_glare_id = -1
 
 
 ## Orange with a torch lit at night, out past the haze (FAR_SIGHT - 20 m off), standing level.
@@ -564,9 +578,20 @@ func _on_body(eye: Vector3, dir: Vector3) -> Character:
 	return got
 
 
-## Who a Spotted looking along `dir` from `eye` marks now (no tick), with `glare_id`'s glare drawn at `glare_at`.
+## Who a Spotted looking along `dir` from `eye` marks now (no tick), with `glare_id`'s glare drawn at `glare_at` and met
+## on that same look.
 func _look_marks(eye: Vector3, dir: Vector3, glare_id: int = -1, glare_at: Vector3 = Vector3.ZERO) -> Character:
-	return bots.spots.under_view(you, eye, dir, bots.world, bots.pings, -1.0, glare_id, glare_at)
+	return bots.spots.under_view(you, eye, dir, bots.world, bots.pings, -1.0, _glare(glare_id, glare_at, eye, dir))
+
+
+## A glare drawn at `at` for `id`, met on the drawn camera's ray from `from` along `dir`.
+func _glare(id: int, at: Vector3, from: Vector3, dir: Vector3) -> Spots.Glare:
+	var g := Spots.Glare.new()
+	g.id = id
+	g.at = at
+	g.from = from
+	g.dir = dir
+	return g
 
 
 # --- right click while running with ALT ---

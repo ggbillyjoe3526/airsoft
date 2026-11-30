@@ -48,13 +48,10 @@ extends Resource
 ## A lit torch's glare, for the Spotted (Spots._first_under): a ball this wide (m, radius; about half the glare's
 ## side-on size, TorchBeams.GLARE_SIDE) about the lens where the player's screen drew it (SpotGlare.pick, from
 ## FigureView.lens_position: walking, sprinting, reloading, raised at a wall, every replica and part, as drawn), taken
-## only while its holder is lit, the lens within spot_glare_hold (m) of their leaned eye and no more than
-## spot_glare_lag_deg (degrees) off the tick's aim, or spot_glare_lag_near (m) from it close up (the tick's eye and aim
-## trail the drawn frame the glare was met in: a strafe's shift up to about 0.21 m, a turn's and a shot's recoil).
+## only while its holder is lit and the lens within spot_glare_hold (m) of their leaned eye; the ball is met on the
+## drawn camera's ray it was picked on, not again on the tick's, which trails it (a strafe, a turn, a shot's recoil).
 @export var spot_lens_radius: float = 0.25
 @export var spot_glare_hold: float = 1.5
-@export var spot_glare_lag_deg: float = 4.0
-@export var spot_glare_lag_near: float = 0.4
 ## At night the dark hides nobody framed in the crosshair (ZS1): whose chest or head the view passes within the
 ## crosshair's reach as the player's screen draws it (Hud.crosshair_reach_deg: its shape, size and gap, opening with
 ## the spread when dynamic, at the FOV and zoom), never less than spot_dark_cone_deg (with the sight up no crosshair

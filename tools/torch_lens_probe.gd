@@ -4,11 +4,11 @@ extends SceneTree
 ## at DIFFICULTY, the play frozen; each replica the bots carry (both slots; a replica fitted two ways, such as a pistol
 ## with a laser under its torch, once each way) is posed in turn in each state of STATES (still in a stance, walking at
 ## a phase of its stride, sprinting, reloading, raised at the ground) and its figure animated to rest. For each, a
-## camera LOOK_FROM m off, side-on, looks straight at the drawn glare and SpotGlare.pick reads it; it prints whether the
-## Spotted marks the holder from that camera's eye and aim, from a tick's that trail it (LAG_SHIFT m aside, LAG_DEG off:
-## a strafe at run speed, a turn the mouse made since and a shot's recoil, each at 30 fps), and with no glare given
-## (the body alone), then the misses per replica. Close up the trailing tick is furthest off the glare (the shift is
-## LAG_SHIFT over LOOK_FROM); a long line in the woods runs into the trees. Headless:
+## camera LOOK_FROM m off, side-on, looks at the drawn glare's middle, then at its edge (EDGE m off), and SpotGlare.pick
+## reads it; it prints whether the Spotted marks the holder from that camera's eye and aim and from a tick's trailing it
+## (LAG_SHIFT m aside, away from the edge, and its aim turned LAG_DEG: a strafe at run speed, a turn the mouse made
+## since and a shot's recoil, at 30 fps), and with no glare given (the body alone), then the misses per replica. A long
+## line in the woods runs into the trees, so it looks from close. Headless:
 ##   godot --headless --path . -s res://tools/torch_lens_probe.gd
 ## Dev only: tools/ never ships.
 
@@ -34,6 +34,9 @@ const LOOK_FROM := 6.0
 ## run speed two ticks on at 30 fps, and a turn of a frame's mouse plus a shot's full recoil.
 const LAG_SHIFT := 0.21
 const LAG_DEG := 0.4
+## The edge tap: the camera aimed this far (m) off the drawn glare's middle, inside its ball (PingConfig.spot_lens_radius),
+## and the trailing tick put aside the other way.
+const EDGE := 0.24
 
 
 func _initialize() -> void:
@@ -43,7 +46,8 @@ func _initialize() -> void:
 func _run() -> void:
 	root.size = Vector2i(640, 360)
 	var misses := {}
-	print("torch_lens_probe: replica state | glare off the eye (m) | spotted with the glare, trailing, without")
+	print("torch_lens_probe: replica state | glare off the eye (m) | spotted on the glare's middle from the camera, the"
+			+ " trailing tick, on its edge from the camera, the tick | with no glare given")
 	for match_seed: int in SEEDS:
 		var session := _session(match_seed)
 		if session == null:
@@ -68,9 +72,10 @@ func _run() -> void:
 				misses[key] = 0
 				for s: Array in STATES:
 					var got := await _tap(session, bot, figure, s)
-					if not (got[0] and got[1]):
+					if not (got[0] and got[1] and got[2] and got[3]):
 						misses[key] += 1
-					print("%-30s %-8s | %.3f | %s %s %s" % [key, s[0], got[3], got[0], got[1], got[2]])
+					print("%-30s %-8s | %.3f | %s %s %s %s | %s" % [key, s[0], got[5], got[0], got[1], got[2], got[3],
+							got[4]])
 		root.remove_child(session)
 		session.free()
 		await process_frame
@@ -128,20 +133,26 @@ func _tap(session: PlaySession, bot: Character, figure: FigureView, s: Array) ->
 			spotter = c
 			break
 	var eye := glare + side * LOOK_FROM
-	var dir := (glare - eye).normalized()
-	var cmd := PlayerCommand.new()
-	SpotGlare.pick(cmd, spotter, session.state.characters, session._figure_of, eye, dir, tuning)
+	var across := Vector3.UP.cross(side)
 	var bots := session._bots
-	var with := bots.spots.under_view(spotter, eye, dir, bots.world, bots.pings, -1.0, cmd.spot_glare_id,
-			cmd.spot_glare_at)
-	var late_eye := eye + Vector3.UP.cross(side) * LAG_SHIFT
-	var late_dir := (glare - late_eye).normalized().rotated(Vector3.UP, deg_to_rad(LAG_DEG))
-	var late := bots.spots.under_view(spotter, late_eye, late_dir, bots.world, bots.pings, -1.0, cmd.spot_glare_id,
-			cmd.spot_glare_at)
-	var without := bots.spots.under_view(spotter, eye, dir, bots.world, bots.pings)
+	var cmd := PlayerCommand.new()
+	var seen := Spots.Glare.new()
+	var got: Array[bool] = []
+	for edge: float in [0.0, EDGE]:
+		var dir := (glare + across * edge - eye).normalized()
+		SpotGlare.pick(cmd, spotter, session.state.characters, session._figure_of, eye, dir, tuning)
+		seen.id = cmd.spot_glare_id
+		seen.at = cmd.spot_glare_at
+		seen.from = cmd.spot_glare_from
+		seen.dir = cmd.spot_glare_dir
+		got.append(bots.spots.under_view(spotter, eye, dir, bots.world, bots.pings, -1.0, seen) == bot)
+		var late_eye := eye + across * LAG_SHIFT
+		var late_dir := dir.rotated(Vector3.UP, deg_to_rad(LAG_DEG))
+		got.append(bots.spots.under_view(spotter, late_eye, late_dir, bots.world, bots.pings, -1.0, seen) == bot)
+	var without := bots.spots.under_view(spotter, eye, (glare - eye).normalized(), bots.world, bots.pings)
 	bot.velocity = Vector3.ZERO
 	bot.walking = false
 	bot.sprinting = false
 	bot.sprint_weight = 0.0
 	bot.armament.reload_left = 0.0
-	return [with == bot, late == bot, without == bot, glare.distance_to(Lean.eye(bot, tuning.body, tuning.hits))]
+	return [got[0], got[1], got[2], got[3], without == bot, glare.distance_to(Lean.eye(bot, tuning.body, tuning.hits))]
