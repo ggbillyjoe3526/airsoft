@@ -334,7 +334,9 @@ func test_a_bot_between_the_night_reach_and_the_fog_end_is_spotted_by_day_not_at
 	orange.position = you.position + Vector3(night_reach + 20.0, 0.0, 0.0)
 	assert_eq(_marks_at(0.0), orange, "by day, 120 m off: marked")
 	bots.world.night = NightField.build(map, config, true)
-	assert_null(_marks_at(0.0), "at night, past the reach: nobody on the crosshair")
-	assert_null(_marks_at(FAR_FRAMED_DEG), "nor in the cone")
+	assert_eq(_marks_at(0.0), orange, "at night, inside the crosshair's night reach: marked")
+	assert_null(_marks_at(FAR_FRAMED_DEG), "past the night reach beside a body: nobody in the cone")
+	orange.position = you.position + Vector3(tuning.pings.spot_night_crosshair_reach + 5.0, 0.0, 0.0)
+	assert_null(_marks_at(0.0), "at night, past the crosshair's night reach: nobody")
 	bots.world.night = null
 	assert_eq(bots.spots.reach_in(bots.world), tuning.pings.spot_reach, "no night field: the day's reach")

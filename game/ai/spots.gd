@@ -4,17 +4,17 @@ extends RefCounted
 ## the wheel's middle) marks the enemy under your view for your team. The simulation raises a PING event with value2
 ## PING_SPOT; BotController.observe hands it here. The enemy is the one your crosshair is on (ZS1, owner 2026-11-29: "a
 ## single tap of Z when the crosshair is over a bot enemy" must spot "at all times"): the first hit volume your view
-## meets within `reach_in` (as far as the view draws, the haze at night), any part of them, with nothing drawn in front,
-## by day or night, through a bush too; only smoke thicker than the bots see through, a teammate in front or a flash's
-## dazzle hides them. Off every body, the one a ping would mark, a little more forgivingly (PingConfig.spot_cone_deg,
-## and past the cover the view meets in front of them), and only one the bots' sight rules let you see; framed in the
-## crosshair (spot_dark_cone_deg) the dark hides nobody. Nobody, nothing happens. They stay marked PingConfig.spot_time
-## (seconds of match time; spotted again, the time starts over), until they are out, or until the round ends; the HUD
-## draws an arrow over their head meanwhile, through walls (HudSpotArrows). While they are marked, the spotter's bot
-## teammates within spot_share_radius of them hear where they are now, at once and every spot_share_gap after (share):
-## as a teammate's call heard there, so each goes after them or watches them from its post as its own play decides
-## (BotBrain); one further off, out, fighting or already seeing someone carries on. The book is made once a match and
-## refilled; it allocates nothing.
+## meets within `crosshair_reach_in` (as far as the view draws, the haze at night), any part of them, with nothing drawn
+## in front, by day or night, through a bush too; only smoke thicker than the bots see through, a teammate in front or a
+## flash's dazzle hides them. Off every body, the one a ping would mark, a little more forgivingly
+## (PingConfig.spot_cone_deg, and past the cover the view meets in front of them), and only one the bots' sight rules
+## let you see; framed in the crosshair (spot_dark_cone_deg) the dark hides nobody. Nobody, nothing happens. They stay
+## marked PingConfig.spot_time (seconds of match time; spotted again, the time starts over), until they are out, or
+## until the round ends; the HUD draws an arrow over their head meanwhile, through walls (HudSpotArrows). While they are
+## marked, the spotter's bot teammates within spot_share_radius of them hear where they are now, at once and every
+## spot_share_gap after (share): as a teammate's call heard there, so each goes after them or watches them from its post
+## as its own play decides (BotBrain); one further off, out, fighting or already seeing someone carries on. The book is
+## made once a match and refilled; it allocates nothing.
 
 ## Spots placed this match (the serial the next one gets) and the id of the character who placed the last one: the
 ## sound hears a new one of yours by them (SimAudio.on_spot).
@@ -133,10 +133,16 @@ func framed_deg(spotter: Character) -> float:
 	return clampf(gap + _cfg.spot_dark_arm_deg, floor_deg, maxf(_cfg.spot_cone_deg, floor_deg))
 
 
-## How far a Spotted reaches in `w` (m): spot_reach, as far as the view draws, or spot_night_reach at night, where the
-## haze ends the view first.
+## How far a Spotted reaches in `w` (m) beside a body, the frame and the cone: spot_reach, as far as the view draws, or
+## spot_night_reach at night, where a quarter of a body still shows through the haze.
 func reach_in(w: BotWorld) -> float:
 	return _cfg.spot_night_reach if w.night != null else _cfg.spot_reach
+
+
+## How far the crosshair on a body reaches in `w` (m): spot_reach, or spot_night_crosshair_reach at night, where the
+## haze has hidden it.
+func crosshair_reach_in(w: BotWorld) -> float:
+	return _cfg.spot_night_crosshair_reach if w.night != null else _cfg.spot_reach
 
 
 ## The enemy whose hit volume is the first body under the crosshair (_first_under), else null: a teammate first, or
@@ -147,7 +153,7 @@ func on_crosshair(spotter: Character, eye: Vector3, dir: Vector3, w: BotWorld) -
 
 
 ## The character in play, either team, whose hit volume (Hitbox, as their figure is drawn: legs, arms and all) is the
-## first body `dir` (unit) meets from `eye` within `reach_in`, with no level surface in front as sight meets
+## first body `dir` (unit) meets from `eye` within `crosshair_reach_in`, with no level surface in front as sight meets
 ## it (sight_ray: the props and leaf cards as drawn, through glass) and no more smoke than smoke_see_through; null when
 ## nobody, or `spotter` is dazzled. The bots' view cone, night sight and counted bush leaves play no part: the ray
 ## reaching a body is a gap the player sees it through (LF1's misses behind counted leaves the drawn bush shows
@@ -157,7 +163,7 @@ func _first_under(spotter: Character, eye: Vector3, dir: Vector3, w: BotWorld) -
 		return null
 	var first: Character = null
 	var first_t := INF
-	var far := reach_in(w)
+	var far := crosshair_reach_in(w)
 	for c in w.characters:
 		var reach := minf(far, first_t)
 		if c == spotter or not Elimination.is_in_play(c) or not Hitbox.may_touch(c, eye, dir, reach, w.tuning.hits):

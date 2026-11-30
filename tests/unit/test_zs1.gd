@@ -25,8 +25,12 @@ const ZOOM_MISS_DEG := 0.75
 const FAR_SIGHT := 180.0
 ## The shipped presentation tuning: the view's far plane and the night's haze.
 const PLAY_TUNING := preload("res://game/config/play_tuning.tres")
-## The most of the night's haze (Godot's depth fog, a smoothstep) a Spotted's night reach may sit behind.
-const NIGHT_FOG_MOST := 0.8
+## The night's haze (Godot's depth fog, a smoothstep): the most a tap beside a body may sit behind, and the least that
+## hides a body from the crosshair.
+const NIGHT_FOG_BESIDE := 0.8
+const NIGHT_FOG_HIDES := 0.95
+## A bot faint in the night's haze, past spot_night_reach: about 7 % of them shows.
+const NIGHT_FAINT := 120.0
 ## Beside FAR_SIGHT's chest: about 2 m, inside the 4° cone, meeting no body.
 const FAR_FRAMED_DEG := 0.6
 ## A board hung a metre in front of the opponent at ENEMY_AT from 0.9 m up: their legs show under it, their chest and
@@ -398,15 +402,21 @@ func test_a_bot_as_far_as_the_view_draws_is_spotted_past_a_pings_reach() -> void
 
 func test_at_night_the_haze_ends_the_reach() -> void:
 	var night := (PLAY_TUNING as PlayTuning).night_lighting
+	var pings := tuning.pings
 	assert_true(night.fog, "premise: the night is hazed")
-	assert_between(tuning.pings.spot_night_reach, night.fog_from, night.fog_to, "inside the haze, short of solid fog")
-	var fog := smoothstep(night.fog_from, night.fog_to, tuning.pings.spot_night_reach)
-	assert_lt(fog, NIGHT_FOG_MOST, "Godot's depth fog there still lets a body show through: %.2f" % fog)
+	var beside := smoothstep(night.fog_from, night.fog_to, pings.spot_night_reach)
+	assert_lt(beside, NIGHT_FOG_BESIDE, "a tap beside a body reaches where it still shows: fog %.2f" % beside)
+	var on := smoothstep(night.fog_from, night.fog_to, pings.spot_night_crosshair_reach)
+	assert_between(on, NIGHT_FOG_HIDES, 1.0 - 0.001, "the crosshair reaches until the haze hides them: fog %.2f" % on)
 	_squad(ENEMY_AT)
 	bots.world.night = NightField.build(map, config, true)
-	assert_eq(bots.spots.reach_in(bots.world), tuning.pings.spot_night_reach)
-	orange.position = you.position + Vector3(tuning.pings.spot_night_reach - 10.0, 0.0, 0.0)
+	assert_eq(bots.spots.reach_in(bots.world), pings.spot_night_reach)
+	assert_eq(bots.spots.crosshair_reach_in(bots.world), pings.spot_night_crosshair_reach)
+	orange.position = you.position + Vector3(pings.spot_night_reach - 10.0, 0.0, 0.0)
 	assert_eq(_marks_at(0.0), orange, "in the haze, the crosshair on them: spotted")
+	orange.position = you.position + Vector3(NIGHT_FAINT, 0.0, 0.0)
+	assert_eq(_marks_at(0.0), orange, "%d m off, faint in the haze, the crosshair on them: spotted" % int(NIGHT_FAINT))
+	assert_null(_marks_at(1.0), "framed a degree beside them there: the haze hides them")
 	orange.position = you.position + Vector3(FAR_SIGHT - 20.0, 0.0, 0.0)
 	assert_null(_marks_at(0.0), "160 m off at night the screen shows fog: nobody")
 	assert_null(_marks_at(1.0), "nor framed beside them")

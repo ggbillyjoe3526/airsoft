@@ -38,9 +38,12 @@ extends Resource
 ## past a ping's `reach`, so Woodland's longest sight lines (about 176 m) are in it.
 @export var spot_reach: float = 250.0
 ## At night the haze is the view's end instead (night_lighting.tres: Godot's depth fog, a smoothstep from 20 m to solid
-## at 140 m): a Spotted reaches this far (m), where the fog is 74 % and about a quarter of a body still shows, so Z is
-## no scanner for bots the fog hides (Claude's default, ZS1; the owner's play confirms or moves it, check N71).
+## at 140 m; a body shows through by 1 - fog: 26 % at 100 m, 7 % at 120, 4 % at 125, 2 % at 130). The crosshair on a
+## body reaches spot_night_crosshair_reach (m), where the fog passes 95 % and nothing is left to see; a tap beside a
+## body, the frame and the cone, only spot_night_reach (m), where a quarter still shows, so Z sweeps no haze for bots
+## it hides. Claude's defaults (ZS1); the owner's play confirms or moves them (check N71).
 @export var spot_night_reach: float = 100.0
+@export var spot_night_crosshair_reach: float = 125.0
 ## At night the dark hides nobody framed in the crosshair (ZS1): whose chest or head the view passes within the
 ## crosshair's reach as the player's screen draws it (Hud.crosshair_reach_deg: its shape, size and gap, opening with
 ## the spread when dynamic, at the FOV and zoom), never less than spot_dark_cone_deg (with the sight up no crosshair
