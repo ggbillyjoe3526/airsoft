@@ -9,6 +9,38 @@ Don't edit this file for a change: add a note to `changelog.d/` instead (its `RE
 
 The browser game's changelog is `legacy/browser/docs/CHANGELOG.md`.
 
+## 0.1 Beta 3 (2026-11-30)
+
+### Highlights
+- 0.1 Beta 3 is a fixing and balance build, made from playtesting Beta 2 and one more full pass of the whole game.
+- Subway's bomb sites move: A into the south train's first car, B down onto the north track bed, and defenders spread out to posts round both.
+- Hold Alt and right click to aim while you run.
+- One tap of Z spots any enemy bot under your crosshair, out to 250 m by day and about 125 m at night.
+- Against Hard bots, defenders on Woodland and Subway come back after waits retuned so both sides win about half the rounds.
+
+### Subway's bomb sites move
+- Site A is now inside the south train's first car, just past flag A. Site B is down on the north track bed by the works wagon.
+- The old sites on the platforms are gone, and their rings no longer spill over the edge.
+- Defenders spread out to posts round both sites instead of two huddles, and come back at East passage, South train east or North tunnel.
+- A returning bot goes to the post its team holds least.
+- On Subway no more than three defenders rush a bomb being planted, and each only chases attackers close to its post.
+- When you defend, the respawn panel offers four places. The fourth is on key 4.
+- Subway's Attack / Defend defenders hold the same new posts and, against Hard bots, wait 14.8 s to respawn.
+- Bots against themselves: Subway Plant The Bomb attackers win 49.8 % at Normal (was 61 %), Attack / Defend 49.6 % (was 61 %).
+
+### Aim while running, Z spots more
+- Hold Alt and right click to aim while you run: the sight comes up and you walk while it is up.
+- Let go of right click with Alt still held and you run again. Pressing Alt while aiming runs you too.
+- A toggled sight comes up while you run too, and stays up until you toggle it off or press Alt again.
+- One tap of Z spots any enemy bot under your crosshair, day or night, on every map.
+- Legs, arms, gaps in a bush and close range all count, as far as you can see: 250 m by day, past a ping's 120 m; at night until the haze hides them, about 125 m, or as far as by day when their torch is lit.
+- At night a bot just off the middle but inside your crosshair is spotted too; a tap well beside a bot in the dark marks nobody.
+- A wall, thick smoke, a teammate in front or a flash in your eyes still hide them.
+
+### Defenders' waits against Hard bots retuned on Woodland and Subway
+- On Woodland, Attack / Defend defenders come back after 13 s against Hard bots instead of about 21 s, so Hard attackers win fewer rounds there.
+- On Subway, Plant The Bomb defenders wait 8 s against Hard bots instead of 5 s, so fewer rounds run out the clock.
+
 ## 0.1 Beta 2 (2026-11-24)
 
 ### Highlights

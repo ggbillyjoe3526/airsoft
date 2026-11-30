@@ -14,19 +14,19 @@ every merge (`docs/wiki/README.md`).
 
 ## Status
 
-**[0.1 Beta 2](https://github.com/ggbillyjoe3526/airsoft/releases/tag/0.1-beta.2) is out (2026-11-24), the second Beta
+**[0.1 Beta 3](https://github.com/ggbillyjoe3526/airsoft/releases/tag/0.1-beta.3) is out (2026-11-30), the third Beta
 build.** The plan is `docs/ROADMAP.md`; what is happening now is `docs/HANDOFF.md`.
 
-**What's in 0.1 Beta 2:** no new systems, but fixes and polish from playtesting Beta 1 and four full passes of the
-whole game: respawns in Attack / Defend and Plant The Bomb, with a wait set for each field; BBs, sight and Spotted
-through the gaps in trees, bushes and props; bots that spread over their routes, Normal bots that lock on more slowly
-and personalities with their own jobs; Subway open to everyone, with a street entrance, curving tunnels, redrawn trains
-and station props and lifts that start as you press; Woodland better up close and faster; a firing point and detailed
-buildings on the Range; ALT always sprints, Z taps spot without a stall and prompts read the action then the key;
-quicker menus, a right-click loadout menu and new defaults; and one BB on every magazine. Its full notes are
-`CHANGELOG.md` › 0.1 Beta 2.
+**What's in 0.1 Beta 3:** no new systems, but fixes and balance from playtesting Beta 2 and one more full pass of the
+whole game: Subway's bomb sites moved into the south train and down onto the north track bed, with defenders spread
+out to posts round both; aiming while you run (Alt and right click); a Z tap that spots any enemy under the crosshair,
+out to 250 m by day and about 125 m at night; and defenders' waits against Hard bots retuned on Woodland and Subway.
+Its full notes are `CHANGELOG.md` › 0.1 Beta 3.
 
-**New since 0.1 Beta 1:** everything above. 0.1 Beta 1 (2026-11-16) was the first Beta build: Depot made smaller and
+**New since 0.1 Beta 2:** everything above. 0.1 Beta 2 (2026-11-24) brought respawns in Attack / Defend and Plant The
+Bomb, BBs, sight and Spotted through the gaps in props, bots that spread over their routes, Subway open to everyone,
+Woodland better up close and faster, and quicker menus with new defaults.
+0.1 Beta 1 (2026-11-16) was the first Beta build: Depot made smaller and
 busier, Woodland's flags moved, bots taking five or six routes and noticing you like a person would, a Plant The Bomb
 fuse for each field, the order wheel with Spotted and Cover Me, softer shadows and volumetric haze.
 0.1 Dev 3 (2026-11-15) brought Plant The Bomb, the Pump Shotgun and the
@@ -39,8 +39,8 @@ walk-off, settings, saves and accessibility.
 ## Run it
 
 - **Players:** download the Windows installer or zip, or the Linux build, from the
-  [0.1 Beta 2 release page](https://github.com/ggbillyjoe3526/airsoft/releases/tag/0.1-beta.2): the Windows
-  installer (`Airsoft-0.1-beta.2-Windows-Setup.exe`), the Windows zip or the Linux zip. The installer is not signed
+  [0.1 Beta 3 release page](https://github.com/ggbillyjoe3526/airsoft/releases/tag/0.1-beta.3): the Windows
+  installer (`Airsoft-0.1-beta.3-Windows-Setup.exe`), the Windows zip or the Linux zip. The installer is not signed
   yet, so Windows warns about it: choose *More info*, then *Run anyway*.
 - **From source:** install Godot **4.7.2** (standard, not .NET), choose *Import*, pick this folder's `project.godot`
   and press F5.

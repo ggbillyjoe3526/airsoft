@@ -9,16 +9,20 @@ in `docs/PROCESS.md`.
 - **Building the game.** The game restarted on 2026-10-18 as an installable desktop game built with Godot and
   Blender. The browser game it replaces stopped at its 0.1 Beta 1; its old repository is no longer on GitHub, and its
   code was in `legacy/browser/` until 2026-11-05 (in git at the tag `0.1-dev.1`).
-- **Last tag:** `0.1-beta.2`, [0.1 Beta 2](https://github.com/ggbillyjoe3526/airsoft/releases/tag/0.1-beta.2)
-  (2026-11-24), the second Beta build. The owner creates tags.
+- **Last tag:** `0.1-beta.3`, [0.1 Beta 3](https://github.com/ggbillyjoe3526/airsoft/releases/tag/0.1-beta.3)
+  (2026-11-30), the third Beta build. The owner creates tags.
 - **0.1 Beta 1** (tagged 2026-11-16): fixing, balance, performance and polish after Dev 3, then the full pass before
   the tag (BP9: bugs, flicker, light and Woodland's worst stall; balance all in band).
 - **0.1 Beta 2** (tagged 2026-11-24): fixing, balance, performance and polish from the owner's Beta 1 playtest, with
   respawns in Attack / Defend and Plant The Bomb (RS1, owner's playtest) and Subway made public (SW2), then four full
   passes before the tag (BP10 to BP13; balance all in band). Stockade, the dev-only Plant The Bomb field, was removed
   (owner, 2026-11-15).
-- **Next: 0.1 Beta 3** (owner, 2026-11-24). Fixing, balance, performance, stability, UX and polish
-  (`docs/PROCESS.md` › Placing work), from the owner's Beta 2 playtest and `docs/KNOWN_ISSUES.md`.
+- **0.1 Beta 3** (tagged 2026-11-30): Subway's bomb sites moved with its defenders spread out (BS1), aiming while
+  running and a Z tap that spots out to 250 m (ZS1), both from the owner's Beta 2 playtest, then the full pass before
+  the tag (BP14; Hard waits retuned on Woodland and Subway, balance all in band).
+- **Next: 1.0** (owner, 2026-11-30; perhaps as a release candidate first). No Beta 4. Fixing, balance, performance,
+  stability, UX and polish (`docs/PROCESS.md` › Placing work), from the owner's Beta 3 playtest and
+  `docs/KNOWN_ISSUES.md`.
 - **0.1 Dev 2** (owner, 2026-10-30; tagged 2026-11-09): basic smoke and flash bombs, thrown by bots too (done: SF1,
   SF2), a full-screen map and a Go there ping (owner, 2026-10-31; done: FM1), then Depot and Woodland redesigned larger
   and dressed (step 28). Depot is the owner's concept 3, an indoor hall (2026-10-31): the map (done: DR1), doors (done:
@@ -171,6 +175,7 @@ at his PC to connect.
 
 | Build | Date | What it brought | Tag |
 |---|---|---|---|
+| [0.1 Beta 3](https://github.com/ggbillyjoe3526/airsoft/releases/tag/0.1-beta.3) | 2026-11-30 | The third Beta build: Subway's bomb sites in the south train and on the north track bed, with defenders spread out; aiming while running; a Z tap that spots out to 250 m by day and about 125 m at night; Hard defenders' waits retuned on Woodland and Subway; one more full pass. | `0.1-beta.3` |
 | [0.1 Beta 2](https://github.com/ggbillyjoe3526/airsoft/releases/tag/0.1-beta.2) | 2026-11-24 | The second Beta build: respawns in Attack / Defend and Plant The Bomb with a wait per field; BBs, sight and Spotted through the gaps in props; bots that spread out, slower Normal aim and personality jobs; Subway public, with a street entrance, curving tunnels, redrawn trains and props and new lift sounds; Woodland's leaves, bark and timber and a faster frame; the Range's firing point and skyline; ALT sprints, Z taps without a stall, action-then-key prompts, a red HIT!; quicker menus and new defaults; one BB on every magazine; the BP10 to BP13 passes | `0.1-beta.2` |
 | [0.1 Beta 1](https://github.com/ggbillyjoe3526/airsoft/releases/tag/0.1-beta.1) | 2026-11-16 | The first Beta build: Depot smaller and busier, Woodland's flags moved, five or six bot routes a field mixed up each round; bots that notice you like a person and flinch at near misses; a Plant The Bomb fuse per field; the order wheel with Spotted and Cover Me; blue highlights and an interface colour; burst indoors, FOV 87 and new volumes; softer shadows, haze in four levels, no flicker; pistols low right; Stockade removed; the BP9 full pass | `0.1-beta.1` |
 | [0.1 Dev 3](https://github.com/ggbillyjoe3526/airsoft/releases/tag/0.1-dev.3) | 2026-11-15 | Plant The Bomb; the Pump Shotgun and the Compact SMG, levels up to 15; climbing onto ledges; Blender models and CC0 materials for every map and the Sunlit Concrete look, with lamp light and an Ultra preset; reworked map layouts; replicas, gear and faces in real materials and rebuilt first-person hands; a physics and a balance pass; more of the owner's recorded sounds; Subway and Stockade (dev only); the Dev 3 audit's fixes | `0.1-dev.3` |
