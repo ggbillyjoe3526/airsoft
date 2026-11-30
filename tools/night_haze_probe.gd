@@ -1,9 +1,10 @@
 extends SceneTree
-## How much of a figure the night's haze lets show, for the Spotted's night reach (ZS1): a whole PlaySession on
-## Woodland at night, the play frozen, the HUD and every other figure hidden. It finds a line of sight across the field
-## clear (sight_ray, as the game draws it) from the eye to a bot's chest and feet at every distance in DISTANCES, and
-## stands the bot on it at each, square on, torch off and then lit; each is drawn with the figure and without it, and the probe prints, over the figure's box on screen, the mean and the largest difference in brightness
-## (0 to 255) and the share of its pixels that differ by more than SEEN_STEP: what the figure adds to the picture.
+## How much of a figure the night's haze lets show, for the Spotted's night reach (ZS1): a whole PlaySession on Woodland
+## at night, the play frozen, the HUD and every other figure hidden. It finds a line of sight across the field clear
+## (sight_ray, as the game draws it) from the eye to a bot's chest and feet at every distance in DISTANCES, and stands
+## the bot on it at each, square on, torch off and then lit; each is drawn with the figure and without it, and the probe
+## prints, over the figure's box on screen, the mean and the largest difference in brightness (0 to 255) and the share
+## of its pixels that differ by more than SEEN_STEP: what the figure adds to the picture.
 ## Pictures go to `<folder>/haze_<m>.png` (the figure) and `haze_<m>_lit.png`. Needs a display, so under xvfb, and
 ## Forward+ on lavapipe in the cloud:
 ##   VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a -s "-screen 0 1920x1080x24" \
