@@ -474,3 +474,95 @@ func test_a_holstered_torch_is_not_lit_so_its_lens_is_never_looked_for() -> void
 	assert_true(Torch.lit(orange), "premise: lit while drawn")
 	orange.armament.active = 99
 	assert_false(Torch.lit(orange), "no replica in hand: no light")
+
+
+# --- the drawn glare picked off the figures (SpotGlare), ZS1 attempt 16 ---
+
+func _pick(spotter: Character, eye: Vector3, dir: Vector3) -> PlayerCommand:
+	var out := PlayerCommand.new()
+	out.spot_glare_id = 77
+	var figures: Array[FigureView] = []
+	SpotGlare.pick(out, spotter, state.characters, figures, eye, dir, tuning)
+	return out
+
+
+func test_pick_with_no_figures_falls_back_to_the_eye_drop_point_and_finds_the_lit_holder() -> void:
+	_squad(ENEMY_AT)
+	_light_torch(orange)
+	var at := TorchBeams.torch_at(orange, null, TorchBeams.aim_of(orange, 1.0), 1.0, tuning.body)
+	var eye := BotSenses.eye_of(you, tuning)
+	var out := _pick(you, eye, (at - eye).normalized())
+	assert_eq(out.spot_glare_id, orange.id, "the glare is taken at the fallback point")
+	assert_eq(out.spot_glare_at, at, "and carried where it was read")
+
+
+func test_pick_clears_a_stale_glare_when_nobody_is_under_the_crosshair() -> void:
+	_squad(ENEMY_AT)
+	_light_torch(orange)
+	var eye := BotSenses.eye_of(you, tuning)
+	var out := _pick(you, eye, Vector3.UP)
+	assert_eq(out.spot_glare_id, -1, "looking at the sky: no glare, the old id is gone")
+	assert_eq(out.spot_glare_at, Vector3.ZERO)
+
+
+func test_pick_skips_the_spotter_the_unlit_and_those_out_of_play() -> void:
+	_squad(ENEMY_AT)
+	_light_torch(orange)
+	var at := TorchBeams.torch_at(orange, null, TorchBeams.aim_of(orange, 1.0), 1.0, tuning.body)
+	var eye := BotSenses.eye_of(you, tuning)
+	var dir := (at - eye).normalized()
+	orange.torch_on = false
+	assert_eq(_pick(you, eye, dir).spot_glare_id, -1, "an unlit torch has no glare")
+	orange.torch_on = true
+	orange.status = Character.Status.OUT
+	assert_eq(_pick(you, eye, dir).spot_glare_id, -1, "out of play: no glare")
+	orange.status = Character.Status.ALIVE
+	assert_eq(_pick(orange, eye, dir).spot_glare_id, -1, "the spotter's own torch is never picked")
+
+
+func test_pick_takes_the_nearer_of_two_glares_on_the_line() -> void:
+	_squad(ENEMY_AT)
+	var mate := state.characters[MATE]
+	_unbot(mate)
+	orange.position = you.position + Vector3(40.0, 0.0, 0.0)
+	mate.position = you.position + Vector3(20.0, 0.0, 0.0)
+	orange.yaw = 0.0
+	mate.yaw = 0.0
+	_light_torch(orange)
+	_light_torch(mate)
+	var eye := BotSenses.eye_of(you, tuning)
+	var at := TorchBeams.torch_at(mate, null, TorchBeams.aim_of(mate, 1.0), 1.0, tuning.body)
+	var out := _pick(you, eye, (at - eye).normalized())
+	assert_eq(out.spot_glare_id, mate.id, "the teammate's glare is nearer and is the one picked (it then hides)")
+
+
+func test_a_glare_given_for_someone_now_elsewhere_is_not_taken() -> void:
+	_squad(ENEMY_AT)
+	bots.world.night = NightField.build(map, config, true)
+	orange.position = you.position + Vector3(60.0, 0.0, 0.0)
+	orange.yaw = 0.0
+	var lens := _light_torch(orange)
+	var eye := BotSenses.eye_of(you, tuning)
+	var dir := (lens - eye).normalized()
+	assert_eq(_lit_marks(eye, dir), orange, "premise: the glare at their eye is taken")
+	orange.position += Vector3(0.0, 0.0, 6.0)
+	assert_null(_lit_marks(eye, dir), "they respawned 6 m off: the old lens is not theirs, nobody")
+
+
+func test_a_game_event_reset_and_command_copy_carry_the_glare() -> void:
+	var a := PlayerCommand.new()
+	a.spot_glare_id = 3
+	a.spot_glare_at = Vector3(1, 2, 3)
+	var b := PlayerCommand.new()
+	b.copy_from(a)
+	assert_eq(b.spot_glare_id, 3)
+	assert_eq(b.spot_glare_at, Vector3(1, 2, 3))
+	a.reset()
+	assert_eq(a.spot_glare_id, -1, "reset forgets it")
+	assert_eq(a.spot_glare_at, Vector3.ZERO)
+	var e := GameEvent.new()
+	e.glare_id = 4
+	e.glare_at = Vector3.ONE
+	e.reset(GameEvent.Kind.PING)
+	assert_eq(e.glare_id, -1, "a pooled event forgets it")
+	assert_eq(e.glare_at, Vector3.ZERO)
