@@ -424,6 +424,21 @@ func test_at_night_the_haze_ends_the_reach() -> void:
 	assert_eq(_marks_at(0.0), orange, "the same look by day spots them")
 
 
+func test_at_night_a_lit_torch_shows_its_holder_past_the_haze() -> void:
+	_squad(ENEMY_AT)
+	bots.world.night = NightField.build(map, config, true)
+	var light := Torch.Light.new()
+	light.key = &"weaponTorch"
+	var lights: Array[Torch.Light] = [light, light]
+	orange.armament.lights = lights
+	orange.position = you.position + Vector3(FAR_SIGHT - 20.0, 0.0, 0.0)
+	assert_null(_marks_at(0.0), "160 m off in the haze, torch off: nobody")
+	orange.torch_on = true
+	assert_true(Torch.lit(orange), "premise: lit")
+	assert_eq(_marks_at(0.0), orange, "the same bot with its torch lit, drawn through the haze: spotted")
+	assert_null(_marks_at(1.0), "a degree beside them: nobody")
+
+
 # --- right click while running with ALT ---
 
 func _press(action: StringName) -> void:

@@ -18,7 +18,8 @@ The owner's playtest notes (2026-11-29), items 1 and 2 (item 3, Subway's layout,
 | 2026-11-30 | 8 | Opus 5.5 (build thread) | ✓ | 6/8 Retry | checks 1, 6 (the owner's reach ruling, 250 m): at night 250 m marked bots the screen showed as solid fog past 140 m |
 | 2026-11-30 | 9 | Opus 5.5 (build thread) | ✓ | 6/8 Retry | checks 7, 8: the night reach's basis assumed linear fog (Godot's is a smoothstep: a quarter shows at 100 m, not a third); 100 m read as the owner's call in N71 and DECISIONS; lines over 120 columns |
 | 2026-11-30 | 10 | Opus 5.5 (build thread) | ✓ | 6/8 Retry | checks 1, 8: the crosshair on a bot faint in the haze 100 to 125 m off marked nobody; N71 over 120 columns; changelog and wiki said "as far as you can see" with 100 m |
-| 2026-11-30 | 11 | Opus 5.5 (build thread) | ✓ | pending | – |
+| 2026-11-30 | 11 | Opus 5.5 (build thread) | ✓ | 6/8 Retry | checks 1, 8: a lit torch is drawn through the haze, so its holder past 125 m was seen but not spotted; the reach rested on the fog formula with no picture (the record wrongly said the cloud could not draw one) |
+| 2026-11-30 | 12 | Opus 5.5 (build thread) | ✓ | pending | – |
 
 ## Decisions
 
@@ -75,11 +76,16 @@ The owner's playtest notes (2026-11-29), items 1 and 2 (item 3, Subway's layout,
   4 % at 125, 2 % at 130, none at 140. The crosshair on a body reaches `spot_night_crosshair_reach` 125 m
   (Spots.crosshair_reach_in), where the fog passes 95 %; a tap beside a body (the frame and the cone) only
   `spot_night_reach` 100 m (Spots.reach_in), where a quarter still shows, so Z sweeps no haze for bots it hides.
-  Claude's defaults from that curve, not from a picture (attempt 10's critic asked for a render; the cloud has no GPU
-  for Woodland's night): check N71 asks the owner to judge a bot just visible 90 to 130 m off. Tests keep the fog under
-  80 % at 100 m and over 95 % at 125 m on the shipped night. Attempt 8 had 250 m at night, which marked bots the screen
-  showed as fog. `Pings.enemy_under_view` hands its own reach to the sight test when longer. Only the player taps
-  Spotted, so the bots' play is unchanged.
+  Measured in pictures (attempt 11's critic): new `tools/night_haze_probe.gd` draws Woodland at night (Forward+ on
+  lavapipe under xvfb, the default settings) down a line clear to 160 m, a bot square on at each distance, with and
+  without the figure; over the figure's box, the largest brightness step it adds (0 to 255) and the share of pixels past
+  3: 60 m 40 and 14 %, 90 m 17 and 12 %, 100 m 10 and 14 %, 110 m 5 and 7 %, 120 m 3 and 0, 125 m 2 and 0, 130 m 1, 140
+  m 0. So an unlit body fades out between 110 and 120 m: 125 m on the crosshair errs a few metres generous (a tap must
+  still meet the body), and beside one 100 m is where it still shows. A lit torch adds 180 or more at every distance to
+  160 m (its glare and beam skip the fog, torch_beams.gd), so its holder takes `spot_reach` on the crosshair at night
+  (`Torch.lit`; the frame and cone unchanged). Check N71 asks the owner to judge a bot just visible 90 to 130 m off.
+  Attempt 8 had 250 m at night, which marked bots the screen showed as fog. `Pings.enemy_under_view` hands its own reach
+  to the sight test when longer. Only the player taps Spotted, so the bots' play is unchanged.
 - **Cost.** One spot walks the characters once (`Hitbox.may_touch` skips all but those near the line), builds at most
   a few hit volumes and casts one sight ray and a smoke check; reused volume and ray, nothing allocated.
 - `tests/unit/test_bp13_part2_qa.gd.uid` comes along: Godot wrote the missing uid on import (CLAUDE.md §9: commit

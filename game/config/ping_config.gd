@@ -41,7 +41,8 @@ extends Resource
 ## at 140 m; a body shows through by 1 - fog: 26 % at 100 m, 7 % at 120, 4 % at 125, 2 % at 130). The crosshair on a
 ## body reaches spot_night_crosshair_reach (m), where the fog passes 95 % and nothing is left to see; a tap beside a
 ## body, the frame and the cone, only spot_night_reach (m), where a quarter still shows, so Z sweeps no haze for bots
-## it hides. Claude's defaults (ZS1); the owner's play confirms or moves them (check N71).
+## it hides. A lit torch is drawn through the haze (TorchBeams), so its holder takes spot_reach on the crosshair.
+## Claude's defaults (ZS1); the owner's play confirms or moves them (check N71).
 @export var spot_night_reach: float = 100.0
 @export var spot_night_crosshair_reach: float = 125.0
 ## At night the dark hides nobody framed in the crosshair (ZS1): whose chest or head the view passes within the

@@ -140,7 +140,7 @@ func reach_in(w: BotWorld) -> float:
 
 
 ## How far the crosshair on a body reaches in `w` (m): spot_reach, or spot_night_crosshair_reach at night, where the
-## haze has hidden it.
+## haze has hidden it. A lit torch (Torch.lit) is drawn through the haze, so its holder is spotted as far as by day.
 func crosshair_reach_in(w: BotWorld) -> float:
 	return _cfg.spot_night_crosshair_reach if w.night != null else _cfg.spot_reach
 
@@ -153,11 +153,11 @@ func on_crosshair(spotter: Character, eye: Vector3, dir: Vector3, w: BotWorld) -
 
 
 ## The character in play, either team, whose hit volume (Hitbox, as their figure is drawn: legs, arms and all) is the
-## first body `dir` (unit) meets from `eye` within `crosshair_reach_in`, with no level surface in front as sight meets
-## it (sight_ray: the props and leaf cards as drawn, through glass) and no more smoke than smoke_see_through; null when
-## nobody, or `spotter` is dazzled. The bots' view cone, night sight and counted bush leaves play no part: the ray
-## reaching a body is a gap the player sees it through (LF1's misses behind counted leaves the drawn bush shows
-## through). Allocates nothing.
+## first body `dir` (unit) meets from `eye` within `crosshair_reach_in` (spot_reach for one whose torch is lit), with no
+## level surface in front as sight meets it (sight_ray: the props and leaf cards as drawn, through glass) and no more
+## smoke than smoke_see_through; null when nobody, or `spotter` is dazzled. The bots' view cone, night sight and counted
+## bush leaves play no part: the ray reaching a body is a gap the player sees it through (LF1's misses behind counted
+## leaves the drawn bush shows through). Allocates nothing.
 func _first_under(spotter: Character, eye: Vector3, dir: Vector3, w: BotWorld) -> Character:
 	if spotter.dazzle_left > 0.0:
 		return null
@@ -165,7 +165,7 @@ func _first_under(spotter: Character, eye: Vector3, dir: Vector3, w: BotWorld) -
 	var first_t := INF
 	var far := crosshair_reach_in(w)
 	for c in w.characters:
-		var reach := minf(far, first_t)
+		var reach := minf(_cfg.spot_reach if Torch.lit(c) else far, first_t)
 		if c == spotter or not Elimination.is_in_play(c) or not Hitbox.may_touch(c, eye, dir, reach, w.tuning.hits):
 			continue
 		Hitbox.build_volume(c, w.tuning.hits, _volume)
