@@ -45,24 +45,12 @@ extends Resource
 ## Claude's defaults (ZS1); the owner's play confirms or moves them (check N71).
 @export var spot_night_reach: float = 100.0
 @export var spot_night_crosshair_reach: float = 125.0
-## A lit torch's glare, for the Spotted (Spots._lens_t): a ball this wide (m, radius; about half the glare's side-on
-## size, TorchBeams.GLARE_SIDE) at the lens as the figure draws it (Spots.lens_point; fitted to FigureView.lens_position
-## by tools/torch_lens_probe.gd, every replica the bots carry at pitch -0.8 to 0.8, crouched, leaned either way, within
-## 0.06 m; a figure raising its replica at the ground or a wall, FB5, draws it elsewhere). In the holder's frame from
-## their leaned eye (m: forward, right, up): the arm's pivot for each replica class (rifle, sniper, pistol; any other
-## class takes the rifle's), about which the lens swings with the pitch at that class's arm (length m, angle up at a
-## level aim rad, turned this many times the pitch). A full crouch moves the pivot by spot_lens_crouch (forward, right,
-## up m) and turns the arm by its w (rad); a lean rolls the lens about the eye with the upper body, a full lean right by
-## spot_lens_lean.x (rad) and a full lean left by its y.
+## A lit torch's glare, for the Spotted (Spots._first_under): a ball this wide (m, radius; about half the glare's
+## side-on size, TorchBeams.GLARE_SIDE) about the lens where the player's screen drew it (SpotGlare.pick, from
+## FigureView.lens_position: walking, sprinting, reloading, raised at a wall, every replica and part, as drawn), taken
+## only while its holder is lit and the lens within spot_glare_hold (m) of their leaned eye.
 @export var spot_lens_radius: float = 0.25
-@export var spot_lens_rifle_pivot: Vector3 = Vector3(0.012, 0.204, -0.486)
-@export var spot_lens_rifle_arm: Vector3 = Vector3(0.533, 0.591, 1.108)
-@export var spot_lens_sniper_pivot: Vector3 = Vector3(0.016, 0.222, -0.492)
-@export var spot_lens_sniper_arm: Vector3 = Vector3(0.703, 0.493, 1.082)
-@export var spot_lens_pistol_pivot: Vector3 = Vector3(0.012, 0.082, -0.395)
-@export var spot_lens_pistol_arm: Vector3 = Vector3(0.639, 0.402, 1.003)
-@export var spot_lens_crouch: Vector4 = Vector4(0.042, 0.046, -0.067, -0.234)
-@export var spot_lens_lean: Vector2 = Vector2(0.611, 0.559)
+@export var spot_glare_hold: float = 1.5
 ## At night the dark hides nobody framed in the crosshair (ZS1): whose chest or head the view passes within the
 ## crosshair's reach as the player's screen draws it (Hud.crosshair_reach_deg: its shape, size and gap, opening with
 ## the spread when dynamic, at the FOV and zoom), never less than spot_dark_cone_deg (with the sight up no crosshair

@@ -94,6 +94,10 @@ var carry: float = 1.0
 var reach: float = 0.0
 ## A Spotted's crosshair reach as drawn (degrees, PlayerCommand.spot_frame_deg); -1 when none was given.
 var frame_deg: float = -1.0
+## A Spotted's lit torch glare under the crosshair as drawn (PlayerCommand.spot_glare_id, spot_glare_at): its holder's
+## id, -1 when none was given, and its lens in the world.
+var glare_id: int = -1
+var glare_at: Vector3 = Vector3.ZERO
 
 
 func reset(new_kind: Kind) -> void:
@@ -108,3 +112,5 @@ func reset(new_kind: Kind) -> void:
 	carry = 1.0
 	reach = 0.0
 	frame_deg = -1.0
+	glare_id = -1
+	glare_at = Vector3.ZERO

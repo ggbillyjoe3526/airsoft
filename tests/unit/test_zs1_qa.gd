@@ -1,6 +1,10 @@
 extends "res://tests/unit/test_zs1.gd"
 ## ZS1 QA: edge cases around ALT + right click and the crosshair spot. (Inherits ZS1's field and helpers.)
 
+## The last torch _light_torch lit and its glare as drawn.
+var _glare_of: Character = null
+var _glare_at: Vector3 = Vector3.ZERO
+
 
 func _view_of(point: Vector3) -> Array:
 	var eye := BotSenses.eye_of(you, tuning)
@@ -184,7 +188,7 @@ func test_a_crouched_teammate_under_the_line_does_not_hide_an_enemy_above_them()
 	var eye := BotSenses.eye_of(you, tuning)
 	var target := _at(orange, config.aim_height_fraction)
 	var dir := (target - eye).normalized()
-	var first := bots.spots._first_under(you, eye, dir, bots.world)
+	var first := bots.spots._first_under(you, eye, dir, bots.world, -1, Vector3.ZERO)
 	assert_eq(first, orange, "the line passes over the crouched head")
 
 
@@ -371,14 +375,26 @@ func test_a_teammate_between_the_night_reaches_hides_the_enemy_behind_and_is_not
 
 # --- a lit torch's glare, ZS1 attempt 13 ---
 
-## Lights `c`'s torch (a lit one, both slots) and returns where its glare hangs, as the Spotted works it.
+## Lights `c`'s torch (a lit one, both slots) and returns where its glare hangs: DRAWN_LENS from their leaned eye,
+## swung by their pitch, as the screen draws it; the last one lit is the glare _lit_marks gives the Spotted.
 func _light_torch(c: Character) -> Vector3:
 	var light := Torch.Light.new()
 	light.key = &"weaponTorch"
 	var lights: Array[Torch.Light] = [light, light]
 	c.armament.lights = lights
 	c.torch_on = true
-	return Spots.lens_point(c, tuning)
+	var ahead := Vector3(-sin(c.yaw), 0.0, -cos(c.yaw))
+	var side := Vector3(cos(c.yaw), 0.0, -sin(c.yaw))
+	var forward := DRAWN_LENS.x * cos(c.pitch) - DRAWN_LENS.z * sin(c.pitch)
+	var up := DRAWN_LENS.x * sin(c.pitch) + DRAWN_LENS.z * cos(c.pitch)
+	_glare_of = c
+	_glare_at = Lean.eye(c, tuning.body, tuning.hits) + ahead * forward + side * DRAWN_LENS.y + Vector3.UP * up
+	return _glare_at
+
+
+## Who a Spotted looking along `dir` from `eye` marks with the last lit torch's glare drawn (_light_torch).
+func _lit_marks(eye: Vector3, dir: Vector3) -> Character:
+	return _look_marks(eye, dir, _glare_of.id if _glare_of != null else -1, _glare_at)
 
 
 func _night_with_mate_glare() -> Array:
@@ -398,9 +414,9 @@ func _night_with_mate_glare() -> Array:
 
 func test_a_teammates_lit_lens_in_front_of_an_enemy_hides_them_and_marks_nobody() -> void:
 	var v := _night_with_mate_glare()
-	assert_eq(_look_marks(v[0], v[1]), null, "the glare of a teammate's torch is first on the line: nobody")
+	assert_eq(_lit_marks(v[0], v[1]), null, "the glare of a teammate's torch is first on the line: nobody")
 	(v[2] as Character).torch_on = false
-	assert_eq(_look_marks(v[0], v[1]), orange, "premise: with their torch off the line reaches the enemy behind")
+	assert_eq(_lit_marks(v[0], v[1]), orange, "premise: with their torch off the line reaches the enemy behind")
 
 
 func test_a_lit_lens_behind_a_wall_is_not_spotted() -> void:
@@ -411,7 +427,7 @@ func test_a_lit_lens_behind_a_wall_is_not_spotted() -> void:
 	orange.yaw = 0.0
 	var lens := _light_torch(orange)
 	var eye := BotSenses.eye_of(you, tuning)
-	assert_null(_look_marks(eye, (lens - eye).normalized()), "a wall between you and the lens: nobody")
+	assert_null(_lit_marks(eye, (lens - eye).normalized()), "a wall between you and the lens: nobody")
 
 
 func test_a_lit_lens_in_dense_smoke_is_not_spotted() -> void:
@@ -422,14 +438,14 @@ func test_a_lit_lens_in_dense_smoke_is_not_spotted() -> void:
 	var lens := _light_torch(orange)
 	var eye := BotSenses.eye_of(you, tuning)
 	var dir := (lens - eye).normalized()
-	assert_eq(_look_marks(eye, dir), orange, "premise: clear air, the glare is met")
+	assert_eq(_lit_marks(eye, dir), orange, "premise: clear air, the glare is met")
 	var g := state.grenades[0]
 	g.launch(Grenade.Kind.SMOKE, 0, you.position + Vector3(20.0, 1.0, 0.0), Vector3.ZERO)
 	g.resting = true
 	g.popped = true
 	g.smoking = 10.0
 	assert_false(BotSenses.smoke_clear(bots.world, eye, lens), "premise: dense smoke on the line")
-	assert_null(_look_marks(eye, dir), "smoke between: nobody")
+	assert_null(_lit_marks(eye, dir), "smoke between: nobody")
 
 
 func test_your_own_lit_lens_is_never_met() -> void:
@@ -437,7 +453,7 @@ func test_your_own_lit_lens_is_never_met() -> void:
 	bots.world.night = NightField.build(map, config, true)
 	var lens := _light_torch(you)
 	var eye := BotSenses.eye_of(you, tuning)
-	assert_null(_look_marks(eye, (lens - eye).normalized()), "your own torch is no one's glare")
+	assert_null(_lit_marks(eye, (lens - eye).normalized()), "your own torch is no one's glare")
 
 
 func test_a_lens_pitched_down_or_up_is_met_where_it_hangs() -> void:
@@ -449,20 +465,7 @@ func test_a_lens_pitched_down_or_up_is_met_where_it_hangs() -> void:
 		orange.pitch = p
 		var lens := _light_torch(orange)
 		var eye := BotSenses.eye_of(you, tuning)
-		assert_eq(_look_marks(eye, (lens - eye).normalized()), orange, "pitch %s: a tap on the lens" % p)
-
-
-func test_the_lens_point_stays_near_the_holder_with_no_replica_at_steep_pitch_and_half_lean() -> void:
-	_squad(ENEMY_AT)
-	orange.armament.replicas.clear()
-	assert_null(orange.armament.replica(), "premise: an empty loadout has no replica")
-	for pitch: float in [-1.2, 0.0, 1.2]:
-		for lean: float in [-0.5, 0.25, 0.5]:
-			orange.pitch = pitch
-			orange.lean = lean
-			var lens := Spots.lens_point(orange, tuning)
-			assert_true(lens.is_finite(), "a finite lens at pitch %s lean %s" % [pitch, lean])
-			assert_lt(lens.distance_to(orange.position), 3.0, "the lens is within arm's reach of its holder")
+		assert_eq(_lit_marks(eye, (lens - eye).normalized()), orange, "pitch %s: a tap on the lens" % p)
 
 
 func test_a_holstered_torch_is_not_lit_so_its_lens_is_never_looked_for() -> void:
@@ -471,42 +474,3 @@ func test_a_holstered_torch_is_not_lit_so_its_lens_is_never_looked_for() -> void
 	assert_true(Torch.lit(orange), "premise: lit while drawn")
 	orange.armament.active = 99
 	assert_false(Torch.lit(orange), "no replica in hand: no light")
-
-
-# --- the lens fitted per replica class, ZS1 attempt 15 ---
-
-func _lens_with_class(kind: StringName) -> Vector3:
-	orange.armament.replica().site_class = kind
-	return Spots.lens_point(orange, tuning)
-
-
-func test_an_unknown_site_class_or_no_replica_takes_the_rifles_lens_and_each_class_has_its_own() -> void:
-	_squad(ENEMY_AT)
-	orange.pitch = 0.3
-	orange.crouch_amount = 0.5
-	var rifle := _lens_with_class(&"rifle")
-	assert_eq(_lens_with_class(&"carbine_x"), rifle, "an unknown class is fitted as the rifle")
-	assert_eq(_lens_with_class(&""), rifle, "an empty class is fitted as the rifle")
-	assert_gt(_lens_with_class(&"pistol").distance_to(rifle), 0.01, "a pistol's lens hangs elsewhere")
-	assert_gt(_lens_with_class(&"sniper").distance_to(rifle), 0.01, "a sniper's lens hangs elsewhere")
-	orange.armament.replicas.clear()
-	assert_eq(Spots.lens_point(orange, tuning), rifle, "no replica: the rifle's fit")
-
-
-func test_a_lean_rolls_the_lens_below_the_eye_against_the_lean_and_only_turns_its_offset() -> void:
-	_squad(ENEMY_AT)
-	orange.yaw = 0.0
-	orange.pitch = 0.0
-	orange.lean = 0.0
-	var upright := Spots.lens_point(orange, tuning)
-	var eye0 := Lean.eye(orange, tuning.body, tuning.hits)
-	orange.lean = 1.0
-	var right := Spots.lens_point(orange, tuning) - Lean.eye(orange, tuning.body, tuning.hits)
-	orange.lean = -1.0
-	var left := Spots.lens_point(orange, tuning) - Lean.eye(orange, tuning.body, tuning.hits)
-	var flat := upright - eye0
-	assert_lt(right.x - flat.x, 0.0, "a right lean swings the lens, hung below the eye, left of it")
-	assert_gt(left.x - flat.x, 0.0, "a left lean swings it right of the eye")
-	assert_true(right.is_finite() and left.is_finite(), "finite at a full lean")
-	assert_almost_eq(right.length(), flat.length(), 0.0001, "a roll only turns the offset from the eye")
-	assert_almost_eq(left.length(), flat.length(), 0.0001, "a roll only turns the offset from the eye, left too")

@@ -25,36 +25,9 @@ const ZOOM_MISS_DEG := 0.75
 const FAR_SIGHT := 180.0
 ## The shipped presentation tuning: the view's far plane and the night's haze.
 const PLAY_TUNING := preload("res://game/config/play_tuning.tres")
-## Where the figure draws a torch lens (FigureView.lens_position, tools/torch_lens_probe.gd, 2026-11-30, Woodland at
-## night: the AEG Rifle, the GBB Pistol and the Sniper Rifle): the replica's class, pitch, crouch, lean, then (forward,
-## right, up) from the leaned eye in the holder's frame (m); and how far off it the simulation's lens may sit.
-const DRAWN_LENSES: Array = [
-	[&"rifle", 0.0, 0.0, 0.0, Vector3(0.468, 0.215, -0.197)],
-	[&"rifle", 0.0, 1.0, 0.0, Vector3(0.558, 0.249, -0.378)],
-	[&"rifle", 0.8, 0.0, 0.0, Vector3(0.044, 0.169, 0.061)],
-	[&"rifle", -0.8, 0.0, 0.0, Vector3(0.527, 0.244, -0.628)],
-	[&"rifle", 0.4, 0.0, 1.0, Vector3(0.319, 0.125, -0.132)],
-	[&"rifle", -0.4, 0.0, -1.0, Vector3(0.558, 0.361, -0.227)],
-	[&"rifle", 0.8, 1.0, 0.0, Vector3(0.212, 0.205, -0.026)],
-	[&"rifle", 0.0, 1.0, 1.0, Vector3(0.558, -0.009, -0.454)],
-	[&"pistol", 0.0, 0.0, 0.0, Vector3(0.594, 0.094, -0.155)],
-	[&"pistol", 0.0, 1.0, 0.0, Vector3(0.695, 0.134, -0.367)],
-	[&"pistol", 0.8, 0.0, 0.0, Vector3(0.222, 0.077, 0.209)],
-	[&"pistol", -0.8, 0.0, 0.0, Vector3(0.586, 0.089, -0.641)],
-	[&"pistol", 0.4, 0.0, 1.0, Vector3(0.474, 0.049, 0.013)],
-	[&"pistol", -0.4, 0.0, -1.0, Vector3(0.640, 0.245, -0.306)],
-	[&"pistol", -0.8, 1.0, 0.0, Vector3(0.572, 0.117, -0.832)],
-	[&"pistol", 0.0, 1.0, 1.0, Vector3(0.695, -0.094, -0.374)],
-	[&"sniper", 0.0, 0.0, 0.0, Vector3(0.645, 0.229, -0.168)],
-	[&"sniper", 0.0, 1.0, 0.0, Vector3(0.735, 0.270, -0.392)],
-	[&"sniper", 0.8, 0.0, 0.0, Vector3(0.144, 0.189, 0.209)],
-	[&"sniper", -0.8, 0.0, 0.0, Vector3(0.671, 0.259, -0.734)],
-	[&"sniper", 0.4, 0.0, 1.0, Vector3(0.473, 0.183, -0.062)],
-	[&"sniper", -0.4, 0.0, -1.0, Vector3(0.734, 0.377, -0.258)],
-	[&"sniper", 0.8, 1.0, 0.0, Vector3(0.344, 0.234, 0.092)],
-	[&"sniper", 0.0, 1.0, -1.0, Vector3(0.735, 0.444, -0.172)],
-]
-const LENS_MOST_OFF := 0.07
+## Where the figure draws an AEG Rifle's torch lens held level (FigureView.lens_position, 2026-11-30): forward, right,
+## up from the leaned eye in the holder's frame (m).
+const DRAWN_LENS := Vector3(0.468, 0.215, -0.197)
 ## The night's haze (Godot's depth fog, a smoothstep): the most a tap beside a body may sit behind, and the least that
 ## hides a body from the crosshair.
 const NIGHT_FOG_BESIDE := 0.8
@@ -470,28 +443,54 @@ func test_at_night_a_lit_torch_shows_its_holder_past_the_haze() -> void:
 
 
 func test_at_night_a_tap_on_a_turned_away_torchs_glare_spots_its_holder() -> void:
-	_squad(ENEMY_AT)
-	bots.world.night = NightField.build(map, config, true)
-	var light := Torch.Light.new()
-	light.key = &"weaponTorch"
-	var lights: Array[Torch.Light] = [light, light]
-	orange.armament.lights = lights
-	orange.position = you.position + Vector3(FAR_SIGHT - 20.0, 0.0, 0.0)
+	_lit_far()
 	orange.yaw = 0.0
-	orange.pitch = 0.0
-	var lens := Spots.lens_point(orange, tuning)
+	var lens := _drawn_at(DRAWN_LENS)
 	var eye := BotSenses.eye_of(you, tuning)
 	var dir := (lens - eye).normalized()
-	orange.torch_on = true
 	assert_null(_on_body(eye, dir), "premise: side-on, the glare hangs off the body: the view meets no body")
-	assert_eq(_look_marks(eye, dir), orange, "160 m off, side-on, a tap on the lit torch's glare: spotted")
+	assert_eq(_look_marks(eye, dir, orange.id, lens), orange, "160 m off, side-on, a tap on the lit torch's glare")
+	assert_null(_look_marks(eye, dir), "no glare drawn there (a bot's or a test's Spotted): nobody")
 	orange.torch_on = false
-	assert_null(_look_marks(eye, dir), "the same look with the torch off: nobody")
+	assert_null(_look_marks(eye, dir, orange.id, lens), "the same look with the torch off: nobody")
 	orange.torch_on = true
-	assert_null(_look_marks(eye, dir.rotated(Vector3.UP, deg_to_rad(1.0))), "a degree beside the glare: nobody")
+	assert_null(_look_marks(eye, dir.rotated(Vector3.UP, deg_to_rad(1.0)), orange.id, lens),
+			"a degree beside the glare: nobody")
 
 
-func test_a_tap_on_the_lens_where_the_figure_draws_it_spots_its_holder_in_every_stance() -> void:
+func test_a_tap_on_the_glare_wherever_the_figure_draws_it_spots_its_holder() -> void:
+	_lit_far()
+	var eye := BotSenses.eye_of(you, tuning)
+	var hold := tuning.pings.spot_glare_hold
+	# Out at the arm's end, swung down in a sprint, in at the chest for a reload or a raise, just inside the hold.
+	var drawn_at: Array[Vector3] = [DRAWN_LENS, Vector3(0.2, 0.3, -0.6), Vector3(0.1, 0.1, -0.2), Vector3(0, 0, hold - 0.05)]
+	for drawn: Vector3 in drawn_at:
+		for turn: float in [0.0, 0.75, 1.6, 2.4]:
+			orange.yaw = turn
+			var lens := _drawn_at(drawn)
+			assert_eq(_look_marks(eye, (lens - eye).normalized(), orange.id, lens), orange, "%s turned %.2f" % [
+					drawn, turn])
+	var away := _drawn_at(Vector3(0.0, 0.0, hold + 0.05))
+	assert_null(_look_marks(eye, (away - eye).normalized(), orange.id, away),
+			"a glare further than spot_glare_hold from the holder's eye is not theirs")
+	orange.yaw = 0.0
+	var lens := _drawn_at(DRAWN_LENS)
+	var unlit := state.characters[1]
+	assert_null(_look_marks(eye, (lens - eye).normalized(), unlit.id, lens), "a glare given for someone unlit: nobody")
+
+
+func test_the_glare_the_screen_drew_reaches_the_spotted_through_the_simulation() -> void:
+	_lit_far()
+	orange.yaw = 0.0
+	var lens := _drawn_at(DRAWN_LENS)
+	assert_false(_spot_toward(lens), "premise: with no glare given, a tap off the body marks nobody")
+	cmd.spot_glare_id = ORANGE
+	cmd.spot_glare_at = lens
+	assert_true(_spot_toward(lens), "the command's glare (SpotGlare.pick) is the one the tap meets")
+
+
+## Orange with a torch lit at night, out past the haze (FAR_SIGHT - 20 m off), standing level.
+func _lit_far() -> void:
 	_squad(ENEMY_AT)
 	bots.world.night = NightField.build(map, config, true)
 	var light := Torch.Light.new()
@@ -499,28 +498,15 @@ func test_a_tap_on_the_lens_where_the_figure_draws_it_spots_its_holder_in_every_
 	var lights: Array[Torch.Light] = [light, light]
 	orange.armament.lights = lights
 	orange.position = you.position + Vector3(FAR_SIGHT - 20.0, 0.0, 0.0)
+	orange.pitch = 0.0
 	orange.torch_on = true
-	var eye := BotSenses.eye_of(you, tuning)
-	var slot := orange.armament.active
-	var shipped := orange.armament.replicas[slot]
-	var held: ReplicaConfig = shipped.duplicate()
-	orange.armament.replicas[slot] = held
-	for drawn: Array in DRAWN_LENSES:
-		held.site_class = drawn[0]
-		orange.pitch = drawn[1]
-		orange.crouch_amount = drawn[2]
-		orange.lean = drawn[3]
-		for turn: float in [0.0, 0.75, 1.6, 2.4]:
-			orange.yaw = turn
-			var at: Vector3 = drawn[4]
-			var ahead := Vector3(-sin(turn), 0.0, -cos(turn))
-			var side := Vector3(cos(turn), 0.0, -sin(turn))
-			var lens := Lean.eye(orange, tuning.body, tuning.hits) + ahead * at.x + side * at.y + Vector3.UP * at.z
-			var miss := lens.distance_to(Spots.lens_point(orange, tuning))
-			assert_lt(miss, LENS_MOST_OFF, "%s: the simulated lens %.3f m off the drawn one" % [drawn, miss])
-			assert_eq(_look_marks(eye, (lens - eye).normalized()), orange, "%s turned %.2f: a tap on it spots" % [
-					drawn, turn])
-	orange.armament.replicas[slot] = shipped
+
+
+## A lens drawn at `at` (forward, right, up from orange's leaned eye in their frame, m), in the world.
+func _drawn_at(at: Vector3) -> Vector3:
+	var ahead := Vector3(-sin(orange.yaw), 0.0, -cos(orange.yaw))
+	var side := Vector3(cos(orange.yaw), 0.0, -sin(orange.yaw))
+	return Lean.eye(orange, tuning.body, tuning.hits) + ahead * at.x + side * at.y + Vector3.UP * at.z
 
 
 ## Whose hit volume `dir` meets from `eye`, by day, the glare apart.
@@ -535,9 +521,9 @@ func _on_body(eye: Vector3, dir: Vector3) -> Character:
 	return got
 
 
-## Who a Spotted looking along `dir` from `eye` marks now (no tick).
-func _look_marks(eye: Vector3, dir: Vector3) -> Character:
-	return bots.spots.under_view(you, eye, dir, bots.world, bots.pings)
+## Who a Spotted looking along `dir` from `eye` marks now (no tick), with `glare_id`'s glare drawn at `glare_at`.
+func _look_marks(eye: Vector3, dir: Vector3, glare_id: int = -1, glare_at: Vector3 = Vector3.ZERO) -> Character:
+	return bots.spots.under_view(you, eye, dir, bots.world, bots.pings, -1.0, glare_id, glare_at)
 
 
 # --- right click while running with ALT ---

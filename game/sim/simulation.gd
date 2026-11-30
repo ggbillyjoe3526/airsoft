@@ -333,6 +333,8 @@ func _ping(c: Character, commands: Array[PlayerCommand], live: bool, events: Sim
 	if cmd.ping_spot:
 		e.value2 = GameEvent.PING_SPOT
 		e.frame_deg = cmd.spot_frame_deg
+		e.glare_id = cmd.spot_glare_id
+		e.glare_at = cmd.spot_glare_at
 	e.position = eye
 	e.direction = dir
 	if reach > 0.0 and query.sight_ray(eye, eye + dir * reach, _ping_hit):

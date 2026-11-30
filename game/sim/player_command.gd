@@ -70,6 +70,10 @@ var ping_spot: bool = false
 ## shape, size, gap and whether it opens, at the view's FOV and zoom; 0 with none shown), which frames whom the night's
 ## dark hides from it; -1 when nobody gave one (a bot, a test), and Spots works it out from the spread.
 var spot_frame_deg: float = -1.0
+## The lit torch whose glare the crosshair is on as the player's screen draws it for a Spotted (ZS1, SpotGlare.pick):
+## its holder's id (-1: none, or nobody gave one) and its lens in the world (spot_glare_at).
+var spot_glare_id: int = -1
+var spot_glare_at: Vector3 = Vector3.ZERO
 ## The ping on the map is Hold here's key (BP6): the bot teammates hold its spot until the order ends, as a Hold here at
 ## the spot looked at (SquadOrder.Kind.HOLD).
 var ping_hold: bool = false
@@ -135,6 +139,8 @@ func reset(view_yaw: float = 0.0, view_pitch: float = 0.0) -> void:
 	ping_watch = false
 	ping_spot = false
 	spot_frame_deg = -1.0
+	spot_glare_id = -1
+	spot_glare_at = Vector3.ZERO
 	ping_hold = false
 	ping_on_map = false
 	ping_target = Vector3.ZERO
@@ -179,6 +185,8 @@ func copy_from(other: PlayerCommand) -> void:
 	ping_watch = other.ping_watch
 	ping_spot = other.ping_spot
 	spot_frame_deg = other.spot_frame_deg
+	spot_glare_id = other.spot_glare_id
+	spot_glare_at = other.spot_glare_at
 	ping_hold = other.ping_hold
 	ping_on_map = other.ping_on_map
 	ping_target = other.ping_target

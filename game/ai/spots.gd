@@ -6,16 +6,16 @@ extends RefCounted
 ## single tap of Z when the crosshair is over a bot enemy" must spot "at all times"): the first hit volume your view
 ## meets within `crosshair_reach_in` (as far as the view draws, the haze at night), any part of them, with nothing drawn
 ## in front, by day or night, through a bush too; at night a body the haze has hidden is met only by a lit torch, its
-## holder's body or the glare at its lens (lens_point), as far as by day; only smoke thicker than the bots see through,
-## a teammate in front or a flash's dazzle hides them. Off every body, the one a ping would mark, a little more
-## forgivingly (PingConfig.spot_cone_deg, and past the cover the view meets in front of them), and only one the bots'
-## sight rules let you see; framed in the crosshair (spot_dark_cone_deg) the dark hides nobody. Nobody, nothing happens.
-## They stay marked PingConfig.spot_time (seconds of match time; spotted again, the time starts over), until they are
-## out, or until the round ends; the HUD draws an arrow over their head meanwhile, through walls (HudSpotArrows). While
-## they are marked, the spotter's bot teammates within spot_share_radius of them hear where they are now, at once and
-## every spot_share_gap after (share): as a teammate's call heard there, so each goes after them or watches them from
-## its post as its own play decides (BotBrain); one further off, out, fighting or already seeing someone carries on. The
-## book is made once a match and refilled; it allocates nothing.
+## holder's body or the glare at its lens as the screen drew it (SpotGlare), as far as by day; only smoke thicker than
+## the bots see through, a teammate in front or a flash's dazzle hides them. Off every body, the one a ping would mark,
+## a little more forgivingly (PingConfig.spot_cone_deg, and past the cover the view meets in front of them), and only
+## one the bots' sight rules let you see; framed in the crosshair (spot_dark_cone_deg) the dark hides nobody. Nobody,
+## nothing happens. They stay marked PingConfig.spot_time (seconds of match time; spotted again, the time starts over),
+## until they are out, or until the round ends; the HUD draws an arrow over their head meanwhile, through walls
+## (HudSpotArrows). While they are marked, the spotter's bot teammates within spot_share_radius of them hear where they
+## are now, at once and every spot_share_gap after (share): as a teammate's call heard there, so each goes after them or
+## watches them from its post as its own play decides (BotBrain); one further off, out, fighting or already seeing
+## someone carries on. The book is made once a match and refilled; it allocates nothing.
 
 ## Spots placed this match (the serial the next one gets) and the id of the character who placed the last one: the
 ## sound hears a new one of yours by them (SimAudio.on_spot).
@@ -73,7 +73,7 @@ func place(e: GameEvent, now: float, w: BotWorld, pings: Pings) -> Character:
 	var spotter := w.character(e.actor)
 	if spotter == null or not Elimination.is_in_play(spotter) or e.value == Pings.ON_MAP:
 		return null
-	var enemy := under_view(spotter, e.position, e.direction, w, pings, e.frame_deg)
+	var enemy := under_view(spotter, e.position, e.direction, w, pings, e.frame_deg, e.glare_id, e.glare_at)
 	if enemy == null or enemy.id >= _until.size():
 		return null
 	_until[enemy.id] = now + _cfg.spot_time
@@ -90,10 +90,11 @@ func place(e: GameEvent, now: float, w: BotWorld, pings: Pings) -> Character:
 ## mark (Pings.enemy_under_view): a view on the crate they peek over, or the trunk beside them, still marks them, by the
 ## bots' sight rules. Framed in the crosshair (frame_cone_deg, ZS1: `drawn_deg` the crosshair's reach as the player's
 ## screen drew it, -1 not given) the night's dark hides nobody; out to spot_cone_deg it does, as the bots' night sight
-## has it.
+## has it. `glare_id` and `glare_at`: the lit torch glare under the crosshair as the screen drew it (SpotGlare.pick;
+## -1 none), met as _first_under says.
 func under_view(spotter: Character, eye: Vector3, dir: Vector3, w: BotWorld, pings: Pings,
-		drawn_deg: float = -1.0) -> Character:
-	var first := _first_under(spotter, eye, dir, w)
+		drawn_deg: float = -1.0, glare_id: int = -1, glare_at: Vector3 = Vector3.ZERO) -> Character:
+	var first := _first_under(spotter, eye, dir, w, glare_id, glare_at)
 	if first != null:
 		return first if first.team != spotter.team else null
 	var frame := frame_cone_deg(spotter, drawn_deg)
@@ -147,9 +148,10 @@ func crosshair_reach_in(w: BotWorld) -> float:
 
 
 ## The enemy whose hit volume is the first body under the crosshair (_first_under), else null: a teammate first, or
-## nobody. The crosshair rule alone, for the tests; the game asks `under_view`.
-func on_crosshair(spotter: Character, eye: Vector3, dir: Vector3, w: BotWorld) -> Character:
-	var first := _first_under(spotter, eye, dir, w)
+## nobody. The crosshair rule alone, for the tests (`glare_id`, `glare_at` as under_view's); the game asks `under_view`.
+func on_crosshair(spotter: Character, eye: Vector3, dir: Vector3, w: BotWorld, glare_id: int = -1,
+		glare_at: Vector3 = Vector3.ZERO) -> Character:
+	var first := _first_under(spotter, eye, dir, w, glare_id, glare_at)
 	return first if first != null and first.team != spotter.team else null
 
 
@@ -159,9 +161,12 @@ func on_crosshair(spotter: Character, eye: Vector3, dir: Vector3, w: BotWorld) -
 ## nobody, or `spotter` is dazzled. The bots' view cone, night sight and counted bush leaves play no part: the ray
 ## reaching a body is a gap the player sees it through (LF1's misses behind counted leaves the drawn bush shows
 ## through). A lit torch (Torch.lit) is drawn through the night's haze from any side (TorchBeams' glare skips the fog),
-## so its holder is met as far as spot_reach, by their body or by the lens's glare (`_lens_t`), which sits off the body
-## when they are turned away. Allocates nothing.
-func _first_under(spotter: Character, eye: Vector3, dir: Vector3, w: BotWorld) -> Character:
+## so its holder is met as far as spot_reach, by their body or by their glare as the player's screen drew it (`glare_id`
+## and `glare_at`, SpotGlare.pick: a ball of PingConfig.spot_lens_radius at the drawn lens, taken only while the holder
+## is lit and the lens within spot_glare_hold of their eye), which sits off the body when they are turned away.
+## Allocates nothing.
+func _first_under(spotter: Character, eye: Vector3, dir: Vector3, w: BotWorld, glare_id: int,
+		glare_at: Vector3) -> Character:
 	if spotter.dazzle_left > 0.0:
 		return null
 	var first: Character = null
@@ -172,8 +177,8 @@ func _first_under(spotter: Character, eye: Vector3, dir: Vector3, w: BotWorld) -
 			continue
 		var lit := Torch.lit(c)
 		var reach := minf(_cfg.spot_reach if lit else far, first_t)
-		if lit:
-			var lens_t := _lens_t(c, eye, dir, reach, w.tuning)
+		if lit and c.id == glare_id and _holds(c, glare_at, w.tuning):
+			var lens_t := ball_t(eye, dir, glare_at, _cfg.spot_lens_radius, reach)
 			if lens_t < first_t:
 				first_t = lens_t
 				first = c
@@ -193,45 +198,23 @@ func _first_under(spotter: Character, eye: Vector3, dir: Vector3, w: BotWorld) -
 	return first if BotSenses.smoke_clear(w, eye, at) else null
 
 
-## Where along `dir` (unit) from `eye`, within `reach`, the view meets the glare of `c`'s lit torch, else INF: a ball of
-## PingConfig.spot_lens_radius at its lens (lens_point).
-func _lens_t(c: Character, eye: Vector3, dir: Vector3, reach: float, tuning: SimTuning) -> float:
-	var to := lens_point(c, tuning) - eye
+## Where along `dir` (unit) from `eye`, within `reach`, the view meets a ball of `radius` about `centre`, else INF
+## (a lit torch's glare: SpotGlare.pick, _first_under).
+static func ball_t(eye: Vector3, dir: Vector3, centre: Vector3, radius: float, reach: float) -> float:
+	var to := centre - eye
 	var along := to.dot(dir)
 	var off_sq := to.length_squared() - along * along
-	var r_sq := _cfg.spot_lens_radius * _cfg.spot_lens_radius
+	var r_sq := radius * radius
 	if along <= 0.0 or off_sq > r_sq:
 		return INF
 	var t := along - sqrt(r_sq - off_sq)
 	return t if t <= reach else INF
 
 
-## Where `c`'s torch lens is drawn, worked out in the simulation (PingConfig.spot_lens_*): from their leaned eye, the
-## arm's pivot for the replica in hand's class (a rifle's, a sniper's or a pistol's), moved by their crouch, the lens
-## swung up on the arm by their pitch, rolled with the upper body by their lean, all turned by their yaw. No allocation.
-static func lens_point(c: Character, tuning: SimTuning) -> Vector3:
-	var cfg := tuning.pings
-	var r := c.armament.replica()
-	var kind := r.site_class if r != null else &"rifle"
-	var pivot := cfg.spot_lens_rifle_pivot
-	var arm := cfg.spot_lens_rifle_arm
-	if kind == &"pistol":
-		pivot = cfg.spot_lens_pistol_pivot
-		arm = cfg.spot_lens_pistol_arm
-	elif kind == &"sniper":
-		pivot = cfg.spot_lens_sniper_pivot
-		arm = cfg.spot_lens_sniper_arm
-	var low := cfg.spot_lens_crouch * c.crouch_amount
-	var swing := c.pitch * arm.z + arm.y + low.w
-	var forward := pivot.x + low.x + arm.x * cos(swing)
-	var right := pivot.y + low.y
-	var up := pivot.z + low.z + arm.x * sin(swing)
-	var roll := -c.lean * (cfg.spot_lens_lean.x if c.lean >= 0.0 else cfg.spot_lens_lean.y)
-	var rolled_right := right * cos(roll) - up * sin(roll)
-	var rolled_up := right * sin(roll) + up * cos(roll)
-	var ahead := Vector3(-sin(c.yaw), 0.0, -cos(c.yaw))
-	var side := Vector3(cos(c.yaw), 0.0, -sin(c.yaw))
-	return Lean.eye(c, tuning.body, tuning.hits) + ahead * forward + side * rolled_right + Vector3.UP * rolled_up
+## Whether a lens drawn at `at` can be `c`'s: within PingConfig.spot_glare_hold of their leaned eye, so a glare read
+## off a figure the frame before the tick still is, and one given for someone since gone elsewhere is not.
+func _holds(c: Character, at: Vector3, tuning: SimTuning) -> bool:
+	return at.distance_squared_to(Lean.eye(c, tuning.body, tuning.hits)) <= _cfg.spot_glare_hold * _cfg.spot_glare_hold
 
 
 ## Before the bots think: a marked enemy who is out is marked no longer, and every spot_share_gap each one still marked

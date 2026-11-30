@@ -1,29 +1,33 @@
 extends SceneTree
-## Where the figures draw a lit torch's lens against where the Spotted puts it (ZS1: Spots.lens_point, the
-## PingConfig.spot_lens_* cells): a whole PlaySession on Woodland at night for each seed of SEEDS at DIFFICULTY, the
-## play frozen; each replica the bots carry (both slots, once each) is posed in turn in each stance of STANCES (pitch,
-## crouch, lean) and its figure animated to rest. It prints, for each, the drawn lens (FigureView.lens_position) from
-## the leaned eye in the holder's frame (forward, right, up, m), how far the figure raised its replica at the ground or
-## a wall (FB5, which the simulation leaves out) and how far the simulation's lens sits from the drawn one; then, per
-## replica, the most off over the stances drawn unraised. The cells are fitted from these figures; test_zs1.gd keeps
-## the table. Headless:
+## Whether a tap on a lit torch's glare, where the figure draws it, spots its holder (ZS1: SpotGlare.pick reads the
+## glare off the figures, Spots._first_under takes it): a whole PlaySession on Woodland at night for each seed of SEEDS
+## at DIFFICULTY, the play frozen; each replica the bots carry (both slots; a replica fitted two ways, such as a pistol
+## with a laser under its torch, once each way) is posed in turn in each state of STATES (still in a stance, walking at
+## a phase of its stride, sprinting, reloading, raised at the ground) and its figure animated to rest. For each it
+## looks from LOOK_FROM m off, side-on, straight at the drawn glare and prints whether the Spotted, given the glare as
+## SpotGlare.pick found it, marks the holder, and whether it would with no glare given (the body alone), then the count
+## of misses per replica. Headless:
 ##   godot --headless --path . -s res://tools/torch_lens_probe.gd
 ## Dev only: tools/ never ships.
 
 ## The seeds and level whose bots, between them, carry every replica a bot takes into the dark.
 const SEEDS: Array[int] = [11, 12, 13, 14, 15]
 const DIFFICULTY := &"hard"
-## pitch (rad), crouch (0..1), lean (-1..1).
-const STANCES: Array = [
-	[0.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.4, 0.0, 0.0], [-0.4, 0.0, 0.0], [0.8, 0.0, 0.0], [-0.8, 0.0, 0.0],
-	[0.0, 0.0, 1.0], [0.0, 0.0, -1.0], [0.4, 0.0, 1.0], [-0.4, 0.0, -1.0], [0.4, 1.0, 0.0], [-0.4, 1.0, 0.0],
-	[0.8, 1.0, 0.0], [-0.8, 1.0, 0.0], [0.0, 1.0, 1.0], [0.0, 1.0, -1.0],
+## name, pitch (rad), crouch (0..1), lean (-1..1), speed (m/s), sprint (0..1), reload share (0..1; 0 none).
+const STATES: Array = [
+	["still", 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], ["up", 0.8, 0.0, 0.0, 0.0, 0.0, 0.0],
+	["down", -0.8, 0.0, 0.0, 0.0, 0.0, 0.0], ["crouch", 0.0, 1.0, 0.0, 0.0, 0.0, 0.0],
+	["lean_r", 0.0, 0.0, 1.0, 0.0, 0.0, 0.0], ["lean_l", -0.4, 0.0, -1.0, 0.0, 0.0, 0.0],
+	["raised", -0.8, 1.0, 0.0, 0.0, 0.0, 0.0], ["walk_a", 0.0, 0.0, 0.0, 2.5, 0.0, 0.0],
+	["walk_b", 0.0, 0.0, 0.0, 2.5, 0.0, 0.0], ["walk_c", 0.0, 0.0, 0.0, 2.5, 0.0, 0.0],
+	["sprint", 0.0, 0.0, 0.0, 5.5, 1.0, 0.0], ["reload_2", 0.0, 0.0, 0.0, 0.0, 0.0, 0.2],
+	["reload_5", 0.0, 0.0, 0.0, 0.0, 0.0, 0.5], ["reload_8", 0.0, 0.0, 0.0, 0.0, 0.0, 0.8],
 ]
 const YAW := 0.7
-## Frames each stance is animated for, so the figure's blends settle.
+## Frames each state is animated for, so the figure's blends settle; a walk's phases come from its frames.
 const SETTLE := 30
-## A raise past this counts as raised (0..1).
-const RAISED := 0.02
+## How far off the glare is looked at from (m), side-on to the holder.
+const LOOK_FROM := 6.0
 
 
 func _initialize() -> void:
@@ -32,80 +36,101 @@ func _initialize() -> void:
 
 func _run() -> void:
 	root.size = Vector2i(640, 360)
-	var most := {}
-	var raised := {}
-	print("torch_lens_probe: replica class pitch crouch lean | drawn forward right up | raised | off (m)")
+	var misses := {}
+	print("torch_lens_probe: replica state | glare off the eye (m) | spotted with the glare, without")
 	for match_seed: int in SEEDS:
-		var session := PlaySession.new()
-		session.settings = Settings.new(PlayTuning.new())
-		session.map_id = "woodland"
-		session.lighting_pick = LightingConfig.NIGHT
-		session.match_seed = match_seed
-		session.difficulty = DIFFICULTY
-		session.autopilot = true
-		root.add_child(session)
-		if session.state == null:
-			push_error("torch_lens_probe: woodland refused")
+		var session := _session(match_seed)
+		if session == null:
 			quit(1)
 			return
 		await process_frame
 		session.set_physics_process(false)
 		session.set_process(false)
-		for bot: Character in session.state.characters:
-			var figure: FigureView = session._figure_of.get(bot.id)
-			if bot.id == session.state.characters[0].id or figure == null:
+		var cast := session.state.characters
+		for bot: Character in cast:
+			var figure: FigureView = session._figure_of[bot.id] if bot.id < session._figure_of.size() else null
+			if bot == cast[0] or figure == null:
 				continue
 			for slot: int in bot.armament.replicas.size():
 				bot.armament.active = slot
 				var r := bot.armament.replica()
-				if r == null or most.has(r.id) or bot.armament.light_in_hand() == null:
+				if r == null or bot.armament.light_in_hand() == null or not figure.has_lens(slot):
 					continue
-				most[r.id] = 0.0
-				raised[r.id] = 0
-				for s: Array in STANCES:
-					var row := await _measure(session, bot, figure, s)
-					if row.is_empty():
-						print("%s %s: no lens drawn" % [r.id, s])
-						continue
-					var up: float = row[4]
-					if up > RAISED:
-						raised[r.id] += 1
-					else:
-						most[r.id] = maxf(most[r.id], row[3])
-					print("%-7s %-6s %5.2f %4.1f %4.1f | %6.3f %6.3f %6.3f | %.2f | %.3f" % [r.id, r.site_class, s[0],
-							s[1], s[2], row[0], row[1], row[2], up, row[3]])
+				var key := "%s %s" % [r.id, figure._lenses[slot].snapped(Vector3.ONE * 0.001)]
+				if misses.has(key):
+					continue
+				misses[key] = 0
+				for s: Array in STATES:
+					var got := await _tap(session, bot, figure, s)
+					if not got[0]:
+						misses[key] += 1
+					print("%-30s %-8s | %.3f | %s %s" % [key, s[0], got[2], got[0], got[1]])
 		root.remove_child(session)
 		session.free()
 		await process_frame
-	for id: StringName in most:
-		print("torch_lens_probe: %-7s most off %.3f m unraised, %d stances raised" % [id, most[id], raised[id]])
+	for key: String in misses:
+		print("torch_lens_probe: %-30s %d of %d states missed" % [key, misses[key], STATES.size()])
 	quit()
 
 
-## `bot` posed in `s` and settled: the drawn lens from its leaned eye (forward, right, up), how far the simulation's
-## lens is from it, and the figure's raise; empty when no lens is drawn.
-func _measure(session: PlaySession, bot: Character, figure: FigureView, s: Array) -> Array:
+func _session(match_seed: int) -> PlaySession:
+	var session := PlaySession.new()
+	session.settings = Settings.new(PlayTuning.new())
+	session.map_id = "woodland"
+	session.lighting_pick = LightingConfig.NIGHT
+	session.match_seed = match_seed
+	session.difficulty = DIFFICULTY
+	session.autopilot = true
+	root.add_child(session)
+	if session.state == null:
+		push_error("torch_lens_probe: woodland refused")
+		return null
+	return session
+
+
+## `bot` posed in state `s` and settled, then a Spotted by an opponent looking side-on at its drawn glare: whether it
+## marks `bot` with the glare SpotGlare.pick gives, whether it does with none, and how far the glare is from the eye.
+func _tap(session: PlaySession, bot: Character, figure: FigureView, s: Array) -> Array:
 	var tuning: SimTuning = session._tuning
-	var eye := session._eyes.camera.global_position
+	var ahead := Vector3(-sin(YAW), 0.0, -cos(YAW))
 	bot.yaw = YAW
 	bot.prev_yaw = YAW
-	bot.pitch = s[0]
-	bot.prev_pitch = s[0]
-	bot.crouch_amount = s[1]
-	bot.prev_crouch_amount = s[1]
-	bot.lean = s[2]
-	bot.prev_lean = s[2]
+	bot.pitch = s[1]
+	bot.prev_pitch = s[1]
+	bot.crouch_amount = s[2]
+	bot.prev_crouch_amount = s[2]
+	bot.lean = s[3]
+	bot.prev_lean = s[3]
+	bot.velocity = ahead * float(s[4])
+	bot.walking = s[4] > 0.0 and s[5] == 0.0
+	bot.sprinting = s[5] > 0.0
+	bot.sprint_weight = s[5]
+	var r := bot.armament.replica()
+	bot.armament.reload_left = r.reload_time * (1.0 - s[6]) if s[6] > 0.0 else 0.0
 	bot.torch_on = true
-	for i in SETTLE:
+	var settle: int = SETTLE + (7 if s[0] == "walk_b" else (14 if s[0] == "walk_c" else 0))
+	for i in settle:
 		figure.update(bot, 1.0, 0.1)
-		figure.animate(bot, 1.0, 0.1, eye)
+		figure.animate(bot, 1.0, 0.1, session._eyes.camera.global_position)
 		await process_frame
-	var slot := bot.armament.active
-	if not (figure.muzzle_shown(slot) and figure.has_lens(slot)):
-		return []
-	var drawn := figure.lens_position(slot)
-	var rel := drawn - Lean.eye(bot, tuning.body, tuning.hits)
-	var ahead := Vector3(-sin(bot.yaw), 0.0, -cos(bot.yaw))
-	var side := Vector3(cos(bot.yaw), 0.0, -sin(bot.yaw))
-	return [rel.dot(ahead), rel.dot(side), rel.y, drawn.distance_to(Spots.lens_point(bot, tuning)),
-			figure._pose.raise]
+	var glare := TorchBeams.torch_at(bot, figure, TorchBeams.aim_of(bot, 1.0), 1.0, tuning.body)
+	var side := Vector3(cos(YAW), 0.0, -sin(YAW))
+	var spotter: Character = null
+	for c in session.state.characters:
+		if c.team != bot.team:
+			spotter = c
+			break
+	var eye := glare + side * LOOK_FROM
+	var dir := (glare - eye).normalized()
+	var cmd := PlayerCommand.new()
+	SpotGlare.pick(cmd, spotter, session.state.characters, session._figure_of, eye, dir, tuning)
+	var bots := session._bots
+	var with := bots.spots.under_view(spotter, eye, dir, bots.world, bots.pings, -1.0, cmd.spot_glare_id,
+			cmd.spot_glare_at)
+	var without := bots.spots.under_view(spotter, eye, dir, bots.world, bots.pings)
+	bot.velocity = Vector3.ZERO
+	bot.walking = false
+	bot.sprinting = false
+	bot.sprint_weight = 0.0
+	bot.armament.reload_left = 0.0
+	return [with == bot, without == bot, glare.distance_to(Lean.eye(bot, tuning.body, tuning.hits))]

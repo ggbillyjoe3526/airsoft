@@ -22,7 +22,8 @@ The owner's playtest notes (2026-11-29), items 1 and 2 (item 3, Subway's layout,
 | 2026-11-30 | 12 | Opus 5.5 (build thread) | ✓ | 6/8 Retry | checks 1, 7: a tap on a side-on torch's glare met no body; the probe drew torches square on only; a doc on the wrong function; the probe's .uid missing |
 | 2026-11-30 | 13 | Opus 5.5 (build thread) | ✓ | 6/8 Retry | checks 1, 7: the lens ball sat 0.23 to 0.31 m off where the figure draws the glare (no side offset, crouch and pitch not followed); the class doc left out the torch |
 | 2026-11-30 | 14 | Opus 5.5 (build thread) | ✓ | 6/8 Retry | checks 1, 7: the Sniper Rifle's lens sat 0.15 to 0.20 m off and leaned pistols 0.08 to 0.13 m; the probe sampled one kit; the cell doc claimed 0.08 m for every stance |
-| 2026-11-30 | 15 | Opus 5.5 (build thread) | ✓ | pending | – |
+| 2026-11-30 | 15 | Opus 5.5 (build thread) | ✓ | 6/8 Retry | checks 1, 7: the fit was of still figures only: walking 0.09 to 0.14 m off, sprinting 0.20 to 0.28, reloading 0.15 to 0.21; a laser-fitted GBB Pistol not sampled; the record said sprinting draws as standing |
+| 2026-11-30 | 16 | Opus 5.5 (build thread) | ✓ | pending | – |
 
 ## Decisions
 
@@ -88,20 +89,24 @@ The owner's playtest notes (2026-11-29), items 1 and 2 (item 3, Subway's layout,
   torch_beams.gd), largest step by distance: facing the eye 180 or more at every distance to 160 m; back-on 157 to 184
   (the light it throws ahead shows past the body); side-on 41 to 60 to 100 m, 6 at 110 m and nothing from 120 m (in the
   probe's line, a lane between spruces, the beam runs straight into the trees beside it). So at night a lit torch's
-  holder is met as far as `spot_reach` (`Torch.lit`), by their body or by a tap on the lens (`Spots._lens_t`: a 0.25 m
-  ball at `Spots.lens_point`, fitted to where the figure draws it: from the leaned eye, an arm pivot for each replica
-  class (rifle, sniper, pistol), moved by the crouch, the lens swung on the arm by the pitch and rolled with the upper
-  body by the lean, `PingConfig.spot_lens_*`; `tools/torch_lens_probe.gd` measures it against `FigureView.lens_position`
-  for every replica the bots carry (seeds 11 to 15 at Hard: AEG Rifle, Compact SMG, Sniper Rifle, GBB Pistol, Cyber
-  Pistol; the Pump Shotgun's kit is indoor-only) in 16 stances (pitch 0, ±0.4, ±0.8, standing and crouched, leaned
-  either way, leaned and pitched, crouched and leaned). Most off: AEG Rifle 0.051 m, Compact SMG 0.053, Sniper Rifle
-  0.053, GBB Pistol 0.058, Cyber Pistol 0.053. Crouched at pitch −0.8 the rifles' figures raise the replica off the
-  ground (FB5, which the simulation leaves out) and draw the lens 0.07 to 0.17 m off, inside the ball; aimed and
-  sprinting draw as standing), which hangs off the body when they are turned away; the frame and the cone are unchanged.
-  Side-on past 110 m that ball is more generous than the picture, but a tap must still meet a quarter-metre ball, so it
-  sweeps nothing. Check N71 asks the owner to judge a bot just visible 90 to 130 m off. Attempt 8 had 250 m at night,
-  which marked bots the screen showed as fog. `Pings.enemy_under_view` hands its own reach to the sight test when
-  longer. Only the player taps Spotted, so the bots' play is unchanged.
+  holder is met as far as `spot_reach` (`Torch.lit`), by their body or by a tap on their glare where the screen drew it:
+  when the tap is sent, the play scene reads the lit torches off the figures (`SpotGlare.pick`, at
+  `TorchBeams.torch_at`, the very place the glare is drawn) and the command carries the one the crosshair meets
+  (`PlayerCommand.spot_glare_id`, `spot_glare_at`, as it carries the crosshair's drawn reach); the simulation takes it
+  as a 0.25 m ball while its holder is lit, the lens within `spot_glare_hold` (1.5 m) of their eye, in sight and clear
+  of smoke. Attempts 13 to 15 fitted a copy of the figure's pose in the simulation instead (`Spots.lens_point`); each
+  still stance came within 0.06 m, but a walk, a sprint and a reload moved the drawn glare 0.1 to 0.28 m off it and
+  every new clip or part would again, so the fit is gone. `tools/torch_lens_probe.gd` checks the chain on real figures:
+  every replica the bots carry (seeds 11 to 15 at Hard: AEG Rifle, Compact SMG, Sniper Rifle, the GBB Pistol with and
+  without a laser under its torch, Cyber Pistol; the Pump Shotgun's kit is indoor-only) in 14 states (still, pitched
+  ±0.8, crouched, leaned either way, raised at the ground, walking at three points of the stride, sprinting, reloading
+  at 0.2, 0.5 and 0.8), looked at side-on from 6 m: the tap on the drawn glare spotted the holder in 84 of 84, a tap
+  with no glare given in none; the glare sat at most 1.10 m from the eye (the Sniper Rifle raised). The glare hangs off
+  the body when they are turned away; the frame and the cone are unchanged. Side-on past 110 m that ball is more
+  generous than the picture, but a tap must still meet a quarter-metre ball, so it sweeps nothing. Check N71 asks the
+  owner to judge a bot just visible 90 to 130 m off. Attempt 8 had 250 m at night, which marked bots the screen showed
+  as fog. `Pings.enemy_under_view` hands its own reach to the sight test when longer. Only the player taps Spotted, so
+  the bots' play is unchanged.
 - **Cost.** One spot walks the characters once (`Hitbox.may_touch` skips all but those near the line), builds at most
   a few hit volumes and casts one sight ray and a smoke check; reused volume and ray, nothing allocated.
 - `tests/unit/test_bp13_part2_qa.gd.uid` comes along: Godot wrote the missing uid on import (CLAUDE.md §9: commit
