@@ -1,0 +1,67 @@
+name: Balance BP14 tuning trials (temporary)
+
+# BP14 part 2's tuning trials on GitHub's runners (long runs go to GitHub: owner, 2026-11-14): each job sets one cell of
+# data/maps.md on the runner only, then plays the report. Temporary: runs only when this file changes on the pass's
+# branch, and is deleted before the pass's pull request merges.
+on:
+  push:
+    branches: [claude/project-thread-8vi6lq]
+    paths: [.github/workflows/balance-bp14c.yml]
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: "4.7.2"
+  GODOT_STATUS: "stable"
+
+jobs:
+  balance:
+    name: Trial ${{ matrix.map }} ${{ matrix.level }} ${{ matrix.mode }} ${{ matrix.column }}=${{ matrix.value }} x${{ matrix.seeds }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {map: woodland, level: hard, mode: flag, column: "Defender respawn at Hard (s)", value: "", seeds: "64"}
+          - {map: woodland, level: hard, mode: flag, column: "Defender respawn at Hard (s)", value: "13", seeds: "32"}
+          - {map: woodland, level: hard, mode: flag, column: "Defender respawn at Hard (s)", value: "15", seeds: "32"}
+          - {map: woodland, level: hard, mode: flag, column: "Defender respawn at Hard (s)", value: "17", seeds: "32"}
+          - {map: subway, level: hard, mode: plant, column: "Bomb defender respawn at Hard (s)", value: "8", seeds: "64"}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-godot
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          status: ${{ env.GODOT_STATUS }}
+      - name: Set the trial's cell
+        env:
+          MAP: ${{ matrix.map }}
+          COLUMN: ${{ matrix.column }}
+          VALUE: ${{ matrix.value }}
+        run: |
+          python3 - <<'PY'
+          import os
+          p = "data/maps.md"
+          lines = open(p).read().split("\n")
+          head = next(i for i, l in enumerate(lines) if l.startswith("| Id |"))
+          cols = [c.strip() for c in lines[head].strip().strip("|").split("|")]
+          k = cols.index(os.environ["COLUMN"])
+          for i, l in enumerate(lines):
+              cells = l.strip().strip("|").split("|")
+              if l.startswith("|") and cells[0].strip() == os.environ["MAP"]:
+                  cells[k] = " %s " % os.environ["VALUE"]
+                  lines[i] = "|" + "|".join(cells) + "|"
+                  print(lines[i])
+          open(p, "w").write("\n".join(lines))
+          PY
+      - name: Balance report
+        env:
+          SEEDS: "32"
+          LEVEL_SEEDS: ${{ matrix.seeds }}
+          LEVELS: ${{ matrix.level }}
+          MODES: ${{ matrix.mode }}
+        run: |
+          tools/balance.sh ${{ matrix.map }} || true
+          cat pipeline/out/balance-report.md || true
