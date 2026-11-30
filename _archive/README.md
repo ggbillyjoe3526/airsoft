@@ -1,7 +1,7 @@
 # Archive
 
 Files nothing in the game, the tests or the tools uses any more, kept in case they are wanted again (the Dev 3 audit,
-`AUDIT_REPORT.md`). Each keeps its folder path from the repository root, so moving it back restores it. Godot skips
+`docs/archive/0.1-dev/AUDIT_REPORT.md`). Each keeps its folder path from the repository root, so moving it back restores it. Godot skips
 this folder (`.gdignore`) and no export includes it. To delete a file for good, remove it and its line here.
 
 | Moved | File | Was | Why it is not used |

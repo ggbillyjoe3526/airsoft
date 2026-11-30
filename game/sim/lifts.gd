@@ -296,6 +296,15 @@ static func _to_doorway(spec: LiftSpec, cfg: LiftConfig, feet: Vector3, k: int) 
 	return to
 
 
+## Whether lift `i`'s car stands at stop `k` (not moving): a press of that stop's button there holds the doors or opens
+## them again, and calls nothing (so its motor stays silent: SimAudio._lift_motor, BP14). False for a lift `lifts` holds
+## no stop or phase for.
+static func stands_at(lifts: LiftState, i: int, k: int) -> bool:
+	if i < 0 or i >= lifts.stop.size() or i >= lifts.phase.size():
+		return false
+	return lifts.stop[i] == k and lifts.phase[i] != LiftState.Phase.MOVING
+
+
 ## Button `k` of lift `i` pressed by `c`: its stop called, or the doors held or opened again where the car stands.
 func _press_button(i: int, k: int, c: Character, state: GameState) -> void:
 	var lifts := state.lifts
@@ -304,8 +313,7 @@ func _press_button(i: int, k: int, c: Character, state: GameState) -> void:
 	var inside := spec.holds(c.position, lifts.y[i], _cfg)
 	_event(state, Cue.BUTTON, i, k, spec.panel_button(k, lifts.y[i], _cfg) if inside else spec.call_button(k, _cfg),
 			c.id, _cfg.button_heard)
-	var here := lifts.stop[i] == k and lifts.phase[i] != LiftState.Phase.MOVING
-	if not here:
+	if not stands_at(lifts, i, k):
 		lifts.calls[i] |= 1 << k
 		# From inside, standing open: the doors shut now (LiftConfig.panel_dwell), not after the wait for walkers-out.
 		if inside and lifts.phase[i] == LiftState.Phase.OPEN:
