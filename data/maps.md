@@ -34,27 +34,32 @@ warning; a map with no row is not listed.
   (`game/config/round_config.gd`). Skirmish and Custom both play it. Each field's is set from bot matches so the
   attackers take about half the rounds (6 seeds, Normal): Depot's is 15 (at 10 s the defenders took 72 %: its poles
   are close to their start), Woodland's 11 (its two poles are 83 m apart and a defender's way back is long; 5 until
-  DG1 let sight through the trees' gaps, where the attackers then took 36.1 %; 8 s 45.7 %, 16 seeds; 11 s 52.6 %,
-  32 seeds), Subway's 7. Against Easy and Hard bots the wait is this times the level's scale (`RoundConfig.defender_respawn_scale`, BP10:
-  0.75 and 1.9, a scaled wait 25 s at most), as bot matches measured them. One that isn't such a number keeps the game's with a warning.
+  DG1 let sight through the trees' gaps, where the attackers then took 36.1 %; 8 s 45.7 %, 16 seeds; 11 s 52.6 %, 32
+  seeds), Subway's 7. Against Easy and Hard bots the wait is this times the level's scale (Hard: unless the next column
+  sets one; `RoundConfig.defender_respawn_scale`, BP10: 0.75 and 1.9, a scaled wait 25 s at most), as bot matches
+  measured them. One that isn't such a number keeps the game's with a warning.
 - **Defender respawn at Hard (s)** is the seconds a defender hit there waits to come back in Attack / Defend against
   Hard bots (BP11): a whole or decimal number from 2 to 30 (the scaled wait's 25 s ceiling doesn't hold it), or blank
   for the field's wait times the Hard scale. Subway's is 14.8 (BS1): its defenders hold posts spread round the bomb
   sites since BS1, and at the scale's 13.3 s the attackers took 40.7 % (16 seeds), at 14.8 s 45.3 % (16 seeds). (It
   had 15.2 from BP11, when at 13.3 s Hard defenders held its poles, 41.7 %; once its bots spread out, BG1, and split by
   storey, BP13, 15.2 s gave the attackers 63.2 % and 13.3 s 51.5 %, 32 seeds each, and BP13 left it blank.)
+  Woodland's is 13 (BP14: at the scale's 20.9 s Hard attackers took 64.3 %, 64 seeds; 17 s 60.3 %, 15 s 57.3 %,
+  13 s 54.3 %, 32 seeds each).
 - **Bomb defender respawn (s)** is the seconds a defender hit there waits to come back in Plant The Bomb, until the bomb
   is armed, at every level (BG1): a whole or decimal number from 2 to 30, or blank for the game's 5
   (`game/config/round_config.gd`). Subway's is 3: once Normal bots locked on more slowly its sites fell too often at 5 s
   (the attackers took 67 %, 32 seeds; 4 s 63.9 %, 16 seeds; 3 s 59.4 %, 32 seeds). Hard plays it too unless the field
-  sets the column at Hard, so Subway's Hard one is 5, the wait Hard was measured at. Woodland's is 9 (DG1: once sight
+  sets the column at Hard (Subway's Hard one is 8, below). Woodland's is 9 (DG1: once sight
   and BBs passed through the trees' gaps the defenders held at 5 s, the attackers taking 43.2 % and 27.4 % of rounds
   running out the clock; at 9 s Normal 51.8 % and 20.4 %, Easy 56.0 % and 23.9 %, 32 seeds each).
 - **Bomb defender respawn at Hard (s)** is the seconds a defender hit there waits to come back in Plant The Bomb, until
   the bomb is armed, against Hard bots (BP10): a whole or decimal number from 2 to 30, or blank for the column above's
   wait (else the game's 5, `game/config/round_config.gd`). Depot's is 8: its sites are close to the defenders' start, and at 5 s Hard bots
   held them (the attackers took 35 %, at Normal 52 %). Woodland's is 12 (DG1: at 9 s Hard ran out the clock in 30.4 %
-  of rounds, at 8 s 28.3 %, at 12 s 23.6 % with the attackers taking 58.4 %, 32 seeds each). The same wait at every level put Depot's Normal at 62 %, and a
+  of rounds, at 8 s 28.3 %, at 12 s 23.6 % with the attackers taking 58.4 %, 32 seeds each). Subway's is 8 (BP14:
+  at 5 s Hard ran out the clock in 25.3 % of rounds, 32 seeds, and 25.8 % in BS1, 16 seeds; 6 s 28.6 %, 32 seeds;
+  8 s 19.9 % with the attackers taking 47.0 %, 64 seeds). The same wait at every level put Depot's Normal at 62 %, and a
   longer wait at Hard on every field put Subway's attackers at 70 %. One that isn't such a number keeps the game's with
   a warning.
 - **Start mode** is the most a fire selector starts each round on there: `semi` or `burst` holds every replica that
