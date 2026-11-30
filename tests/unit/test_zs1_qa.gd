@@ -340,3 +340,30 @@ func test_a_bot_between_the_night_reach_and_the_fog_end_is_spotted_by_day_not_at
 	assert_null(_marks_at(0.0), "at night, past the crosshair's night reach: nobody")
 	bots.world.night = null
 	assert_eq(bots.spots.reach_in(bots.world), tuning.pings.spot_reach, "no night field: the day's reach")
+
+
+func test_the_night_reaches_hold_at_their_edges() -> void:
+	_squad(ENEMY_AT)
+	bots.world.night = NightField.build(map, config, true)
+	var beside: float = tuning.pings.spot_night_reach
+	var on: float = tuning.pings.spot_night_crosshair_reach
+	orange.position = you.position + Vector3(on - 1.0, 0.0, 0.0)
+	assert_eq(_marks_at(0.0), orange, "1 m inside the crosshair's night reach: marked")
+	orange.position = you.position + Vector3(on + 1.0, 0.0, 0.0)
+	assert_null(_marks_at(0.0), "1 m past it: nobody")
+	orange.position = you.position + Vector3(beside - 1.0, 0.0, 0.0)
+	assert_eq(_marks_at(FAR_FRAMED_DEG), orange, "1 m inside the frame's night reach: a tap beside marks")
+	orange.position = you.position + Vector3(beside + 5.0, 0.0, 0.0)
+	assert_null(_marks_at(FAR_FRAMED_DEG), "past it, beside a body: nobody")
+
+
+func test_a_teammate_between_the_night_reaches_hides_the_enemy_behind_and_is_not_marked() -> void:
+	_squad(ENEMY_AT)
+	bots.world.night = NightField.build(map, config, true)
+	var mate := state.characters[MATE]
+	_unbot(mate)
+	orange.position = you.position + Vector3(120.0, 0.0, 0.0)
+	mate.position = you.position + Vector3(110.0, 0.0, 0.0)
+	assert_null(_marks_at(0.0), "a teammate 110 m off on the line, the enemy 120 m: nobody")
+	mate.position = you.position + Vector3(0.0, 0.0, 30.0)
+	assert_eq(_marks_at(0.0), orange, "the teammate off the line: the enemy is marked again")
