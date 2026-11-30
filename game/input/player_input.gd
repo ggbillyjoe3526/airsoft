@@ -82,6 +82,9 @@ var view_pitch: float = 0.0
 var active: bool = false
 ## The sight's zoom right now (1: none), which slows the mouse while aiming.
 var zoom: float = 1.0
+## How far from the middle (degrees) the crosshair on screen reaches, handed in by the play session before each fill
+## (Hud.crosshair_reach_deg): a Spotted carries it (PlayerCommand.spot_frame_deg). -1: not known.
+var spot_frame_deg: float = -1.0
 
 var _controls: ControlsConfig = null
 var _max_pitch: float = 1.55
@@ -135,10 +138,15 @@ var _wheel: OrderWheelPointer = OrderWheelPointer.new()
 ## The open wheel is past a tap (_wheel_held): the trigger, aim and the mouse wheel are its own from then. Until then
 ## its key may still be a tap (a Spotted), which stops no burst (BP9).
 var _wheel_taken: bool = false
-## The sprint key is held while moving forward (fill): it wins over walk, crouch, aim and lean (owner, 2026-11-22:
+## The sprint key is held while moving forward (fill): it wins over walk, crouch and lean (owner, 2026-11-22:
 ## "ALT should always let the player run"; before, a held Shift, a crouch, a sight up or a lean each quietly kept the
-## run, and AltGr, which Windows sends as Ctrl with Alt, crouched). A crouch or aim toggled on is let go.
+## run, and AltGr, which Windows sends as Ctrl with Alt, crouched). A crouch toggled on is let go. Aim pressed after
+## it wins over it (ZS1, owner 2026-11-29: right click while running with ALT must aim down sights): the sight comes
+## up and you walk while it is up, and run on once it is let go with the sprint key still held (`_aim_over_sprint`).
 var _sprint_first: bool = false
+## The aim key was pressed (or the sight toggled on) since the sprint key last went down, so the sight wins over the
+## sprint while it is up; the sprint key pressed again puts the run first, letting go of a sight toggled on.
+var _aim_over_sprint: bool = false
 ## The full-screen map's pointer, and whether there is a map to open (allow_map).
 var _map: MapPointer = MapPointer.new()
 var _map_allowed: bool = false
@@ -224,6 +232,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_echo() or not event.is_pressed():
 		return
+	# Whichever of aim and sprint went down last wins while both are held (ZS1); an order key bound to either still
+	# gives its order.
+	if event.is_action(AIM):
+		_aim_over_sprint = true
+	elif event.is_action(SPRINT):
+		_aim_over_sprint = false
 	if _orders_allowed and _order_key(event):
 		return
 	var zoom_step := (1 if event.is_action(ZOOM_IN) else 0) - (1 if event.is_action(ZOOM_OUT) else 0)
@@ -325,10 +339,13 @@ func scoreboard_held() -> bool:
 	return active and Input.is_action_pressed(SCOREBOARD)
 
 
-## Whether the sight is up, held or toggled, as the aimed sensitivity reads it.
+## Whether the sight is up, held or toggled, as the aimed sensitivity reads it: not while the sprint comes first.
 func _aiming() -> bool:
-	if _sprint_first:
-		return false
+	return _aim_chosen() and not (_sprint_first and not _aim_over_sprint)
+
+
+## The sight you chose: the toggle's, or the aim key held (and not held back after the wheel).
+func _aim_chosen() -> bool:
 	return _aimed if _controls.aim_toggle else Input.is_action_pressed(AIM) and not _aim_held_back
 
 
@@ -562,6 +579,7 @@ func fill(cmd: PlayerCommand, held_slot: int = 0, hand: Grenades.Hand = null, ho
 		cmd.manual_reload = not _controls.auto_reload
 		_clear_latches()
 		_sprint_first = false
+		_aim_over_sprint = false
 		return
 	cmd.forward = Input.get_action_strength(FORWARD) - Input.get_action_strength(BACK)
 	cmd.right = Input.get_action_strength(RIGHT) - Input.get_action_strength(LEFT)
@@ -572,7 +590,9 @@ func fill(cmd: PlayerCommand, held_slot: int = 0, hand: Grenades.Hand = null, ho
 	cmd.walk = Input.is_action_pressed(WALK) and not _sprint_first
 	if _sprint_first:
 		_crouched = false
-		_aimed = false
+		# A sight toggled on before the sprint key went down is let go; one toggled on during the run stays up (ZS1).
+		if not _aim_over_sprint:
+			_aimed = false
 	# Toggle switched to Hold in the settings forgets the toggled state, so switching back starts standing and the
 	# sight down (BP2).
 	if not _controls.crouch_toggle:
@@ -682,6 +702,7 @@ func fill_order(cmd: PlayerCommand) -> void:
 	cmd.ping_move = _ping_latch and _ping_move_latch
 	cmd.ping_watch = _ping_latch and _ping_watch_latch and not _ping_on_map
 	cmd.ping_spot = _ping_latch and _ping_spot_latch and not _ping_on_map
+	cmd.spot_frame_deg = spot_frame_deg if cmd.ping_spot else -1.0
 	cmd.ping_on_map = _ping_latch and _ping_on_map
 	cmd.ping_hold = _ping_latch and _ping_on_map and _ping_hold_latch
 	cmd.ping_target = _ping_target
@@ -709,6 +730,7 @@ func release() -> void:
 	_clear_latches()
 	_inspect_latch = false
 	_sprint_first = false
+	_aim_over_sprint = false
 	if _wheel.open:
 		_close_wheel()
 	if _map.open:

@@ -8,6 +8,20 @@ class_name Accuracy
 
 ## Summed tick lengths drift below round numbers (9 × 1/60 < 0.15): keeps the delay a whole number of ticks.
 const AIR_TIME_EPSILON := 1e-9
+## The crosshair's gap is this many standard deviations of a shot's spread (the HUD draws it, Spotted reads it, ZS1).
+const CROSSHAIR_SIGMAS := 2.0
+## The crosshair hides once the sight is this far up (Character.aim_raise).
+const CROSSHAIR_HIDDEN_RAISE := 0.5
+
+
+## The spread the crosshair shows for `c` now (rad, from the middle to its gap): CROSSHAIR_SIGMAS of the replica in
+## hand's spread at `c`'s spread_scale; 0 with none in hand, or a bomb readied (MC1: the crosshair stays, at no
+## spread, to throw by).
+static func crosshair_spread(c: Character) -> float:
+	var r := c.armament.replica()
+	if r == null or c.grenades.readied != Grenade.Kind.NONE:
+		return 0.0
+	return deg_to_rad(r.spread_deg * c.spread_scale) * CROSSHAIR_SIGMAS
 
 
 ## The spread multiplier `c`'s state calls for now (before settling): movement times stance times the sight.

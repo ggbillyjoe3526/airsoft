@@ -141,13 +141,13 @@ func test_sprint_first_turns_at_the_plain_sensitivity_not_the_aimed_one() -> voi
 	assert_gt(absf(input.view_yaw - b), aimed_turn * 2.0, "the sight is down for the sprint, so the turn is not slowed")
 
 
-func test_a_press_of_aim_while_sprinting_forward_is_no_aim_command() -> void:
-	# a holstered replica is drawn by an aim press (Armament); a sprint-first press must not command it
+func test_a_press_of_aim_while_sprinting_forward_is_an_aim_command() -> void:
+	# ZS1 (owner, 2026-11-29): aim pressed during the run wins over it, so it draws a holstered replica too (Armament)
 	Input.action_press(&"move_forward")
-	Input.action_press(&"sprint")
+	_event(&"sprint", true)
 	_event(&"aim", true)
 	input.fill(cmd, 0, null, true)
-	assert_false(cmd.aim)
+	assert_true(cmd.aim)
 
 
 func test_sprint_with_lean_held_in_movement_leaves_no_lean() -> void:

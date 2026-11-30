@@ -66,7 +66,7 @@ func test_sprint_lets_go_of_a_toggled_crouch_and_sight() -> void:
 	_press(&"aim")
 	input.fill(cmd)
 	assert_true(cmd.crouch and cmd.aim, "toggled down and up")
-	Input.action_press(&"sprint")
+	_press(&"sprint")
 	input.fill(cmd)
 	assert_false(cmd.crouch or cmd.aim)
 	Input.action_release(&"sprint")

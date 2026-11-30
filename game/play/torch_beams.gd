@@ -133,20 +133,9 @@ func update(characters: Array[Character], watched: Character, fraction: float, f
 			origin = camera.global_transform * (RAIL + Vector3(0.0, 0.0, -OWN_AHEAD))
 			dir = -camera.global_basis.z
 		else:
-			var yaw := lerp_angle(c.prev_yaw, c.yaw, fraction)
-			var pitch := lerpf(c.prev_pitch, c.pitch, fraction)
-			var cp := cos(pitch)
-			dir = Vector3(-sin(yaw) * cp, sin(pitch), -cos(yaw) * cp)
+			dir = aim_of(c, fraction)
 			var f: FigureView = figure_of[c.id] if c.id < figure_of.size() else null
-			var slot := c.armament.active
-			if f != null and f.muzzle_shown(slot) and f.has_lens(slot):
-				origin = f.lens_position(slot)
-			elif f != null and f.muzzle_shown(slot):
-				origin = f.muzzle_position(slot) - dir * MUZZLE_BACK
-			else:
-				var feet := c.prev_position.lerp(c.position, fraction)
-				var crouch := lerpf(c.prev_crouch_amount, c.crouch_amount, fraction)
-				origin = feet + Vector3(0.0, Character.eye_height(crouch, _body) - EYE_DROP, 0.0)
+			origin = torch_at(c, f, dir, fraction, _body)
 		var length := light.reach * CONE_SHARE
 		var wide := length * tan(deg_to_rad(light.spill_deg * 0.5))
 		var strength := CONE_STRENGTH * (OWN_HAZE if own else 1.0)
@@ -178,6 +167,27 @@ func update(characters: Array[Character], watched: Character, fraction: float, f
 	glares.visible_instance_count = glare_n
 	spots.visible_instance_count = spot_n
 	_lit = n
+
+
+## Which way `c`'s torch shines, `fraction` of the way from the last tick to this one: along their aim.
+static func aim_of(c: Character, fraction: float) -> Vector3:
+	var yaw := lerp_angle(c.prev_yaw, c.yaw, fraction)
+	var pitch := lerpf(c.prev_pitch, c.pitch, fraction)
+	var cp := cos(pitch)
+	return Vector3(-sin(yaw) * cp, sin(pitch), -cos(yaw) * cp)
+
+
+## Where `c`'s torch, shining along `dir`, is drawn and its glare with it (MUZZLE_BACK, EYE_DROP): at the lens on the
+## replica their figure `f` holds, else back from its muzzle, else under their eyes `fraction` of the way to this tick.
+static func torch_at(c: Character, f: FigureView, dir: Vector3, fraction: float, body: BodyConfig) -> Vector3:
+	var slot := c.armament.active
+	if f != null and f.muzzle_shown(slot) and f.has_lens(slot):
+		return f.lens_position(slot)
+	if f != null and f.muzzle_shown(slot):
+		return f.muzzle_position(slot) - dir * MUZZLE_BACK
+	var feet := c.prev_position.lerp(c.position, fraction)
+	var crouch := lerpf(c.prev_crouch_amount, c.crouch_amount, fraction)
+	return feet + Vector3(0.0, Character.eye_height(crouch, body) - EYE_DROP, 0.0)
 
 
 ## A unit cone: its tip at the origin, its rim one metre down -z with a radius of one, UV.x how far along (0 at the tip,

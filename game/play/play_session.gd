@@ -1261,6 +1261,8 @@ func _tick() -> void:
 	# filled (the replica's use of them counts for nothing while out); the pick is held from one time out to the next.
 	if not autopilot and _pilot == null and Respawns.waiting(player):
 		_spawn_pick = _input.spawn_pick(_spawn_pick, _spawn_places())
+	# A Spotted frames the crosshair as drawn (ZS1), whichever fill below carries it.
+	_input.spot_frame_deg = _hud.crosshair_reach_deg()
 	if _pilot != null:
 		_pilot.fill(_commands[PLAYER_ID], player, state.targets, _tuning.body)
 	elif _spectate_any and not autopilot:
@@ -1274,6 +1276,11 @@ func _tick() -> void:
 		_input.fill_order(_commands[PLAYER_ID])
 	if not autopilot and _pilot == null:
 		_commands[PLAYER_ID].spawn_pick = _spawn_pick
+	# A Spotted takes a lit torch's glare where the screen draws it (ZS1).
+	if _commands[PLAYER_ID].ping_spot:
+		var view := _eyes.camera
+		SpotGlare.pick(_commands[PLAYER_ID], player, state.characters, _figure_of, view.global_position,
+				-view.global_basis.z, _tuning)
 	_sim.step(state, _commands, TICK)
 	_ticks += 1
 	# Played out: the tick the round ends in is heard and shown as usual (its whistle, the last hit's call).

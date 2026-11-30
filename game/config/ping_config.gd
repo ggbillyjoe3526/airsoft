@@ -27,12 +27,40 @@ extends Resource
 @export var lifetime: float = 8.0
 ## One character's pings are at least this far apart (s): a double click is one ping.
 @export var min_gap: float = 0.25
-## Spotted (CW1, owner 2026-11-15; Spots): the enemy spotted is the one the view passes within spot_cone_deg of
-## (their chest or head; more forgiving than a ping's enemy_cone_deg), seen by the bots' sight rules as far as `reach`.
+## Spotted (CW1, owner 2026-11-15; Spots): the enemy spotted is the one the view passes within spot_cone_deg of (their
+## chest or head; more forgiving than a ping's enemy_cone_deg), seen by the bots' sight rules as far as `spot_reach`.
 ## They stay marked for the spotter's team spot_time (s), a yellow arrow over their head seen through walls; while
 ## marked, the spotter's bot teammates within spot_share_radius (m) of them hear where they are every spot_share_gap
 ## (s), and go after them or watch them as their own play decides; teammates further off carry on.
 @export var spot_cone_deg: float = 4.0
+## How far a Spotted reaches (m), the crosshair, its frame and the cone alike (ZS1, owner 2026-11-30: "if the player
+## can see a bot they should be able to spot it"): as far as the view draws (ViewConfig.far; a test keeps them equal),
+## past a ping's `reach`, so Woodland's longest sight lines (about 176 m) are in it.
+@export var spot_reach: float = 250.0
+## At night the haze is the view's end instead (night_lighting.tres: Godot's depth fog, a smoothstep from 20 m to solid
+## at 140 m; a body shows through by 1 - fog: 26 % at 100 m, 7 % at 120, 4 % at 125, 2 % at 130). The crosshair on a
+## body reaches spot_night_crosshair_reach (m), where the fog passes 95 % and nothing is left to see; a tap beside a
+## body, the frame and the cone, only spot_night_reach (m), where a quarter still shows, so Z sweeps no haze for bots
+## it hides. A lit torch is drawn through the haze (TorchBeams), so its holder takes spot_reach on the crosshair.
+## Claude's defaults (ZS1); the owner's play confirms or moves them (check N71).
+@export var spot_night_reach: float = 100.0
+@export var spot_night_crosshair_reach: float = 125.0
+## A lit torch's glare, for the Spotted (Spots._first_under): a ball this wide (m, radius; about half the glare's
+## side-on size, TorchBeams.GLARE_SIDE) about the lens where the player's screen drew it (SpotGlare.pick, from
+## FigureView.lens_position: walking, sprinting, reloading, raised at a wall, every replica and part, as drawn), taken
+## only while its holder is lit and the lens within spot_glare_hold (m) of their leaned eye; the ball is met on the
+## drawn camera's ray it was picked on, not again on the tick's, which trails it (a strafe, a turn, a shot's recoil).
+@export var spot_lens_radius: float = 0.25
+@export var spot_glare_hold: float = 1.5
+## At night the dark hides nobody framed in the crosshair (ZS1): whose chest or head the view passes within the
+## crosshair's reach as the player's screen draws it (Hud.crosshair_reach_deg: its shape, size and gap, opening with
+## the spread when dynamic, at the FOV and zoom), never less than spot_dark_cone_deg (with the sight up no crosshair
+## shows; the default static cross reaches 11 px at 1080p, about 0.62° at the default 87° view) nor more than
+## spot_cone_deg. The rest of spot_cone_deg keeps the bots' night sight, so tapping Z across the dark marks nobody you
+## can't make out. A Spotted given no reach (a bot, a test) frames the default dynamic cross: its gap
+## (Accuracy.crosshair_spread) plus spot_dark_arm_deg for its arms (size 7 px at 1080p, about 0.4° at 87°).
+@export var spot_dark_cone_deg: float = 1.0
+@export var spot_dark_arm_deg: float = 0.4
 @export var spot_time: float = 10.0
 @export var spot_share_radius: float = 30.0
 @export var spot_share_gap: float = 1.0

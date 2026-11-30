@@ -23,6 +23,23 @@ static func gap(prefs: HudPrefs, spread_gap: float) -> float:
 	return maxf(prefs.gap, spread_gap) if prefs.dynamic else prefs.gap
 
 
+## How far from the centre (px) the crosshair drawn `at_gap` (from `gap()`) reaches: a cross's arm tips, a ring's
+## outer edge, a dot's half (ZS1: what Spotted frames at night).
+static func reach(prefs: HudPrefs, at_gap: float) -> float:
+	match prefs.shape:
+		HudPrefs.Shape.CIRCLE:
+			return at_gap + (prefs.size + prefs.thickness) * 0.5
+		HudPrefs.Shape.DOT:
+			return prefs.thickness * DOT_SCALE * 0.5
+	return at_gap + prefs.size
+
+
+## The same reach as an angle off the middle (degrees), on a screen where `px_per_tan` px stand for a unit of tan of
+## the angle (half the screen's height over tan of half its vertical FOV at the zoom); 0 for no screen.
+static func reach_deg(prefs: HudPrefs, at_gap: float, px_per_tan: float) -> float:
+	return rad_to_deg(atan(reach(prefs, at_gap) / px_per_tan)) if px_per_tan > 0.0 else 0.0
+
+
 ## Draws the crosshair on `on` round `centre`, its arms `gap` px from it (from `gap()`).
 static func cross(on: CanvasItem, centre: Vector2, prefs: HudPrefs, at_gap: float) -> void:
 	var colour := prefs.cross_colour()

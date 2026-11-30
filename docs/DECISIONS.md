@@ -608,11 +608,15 @@ The pipeline's protocol is `pipeline/README.md`; its policy `docs/PROCESS.md`.
   the shouldered replica up to `FigureConfig.raise_fire_most` (0.12 of the raise, about 9°); never the full high ready
   while firing. Presentation only: the BB and the hit volume are unchanged.
 - **The sprint key always runs (owner, 2026-11-22, PC1: "ALT should always let the player run"; there is no
-  stamina).** Held while moving forward, it wins over walk, a held or toggled crouch, a held or toggled sight and a lean;
-  a toggled crouch or sight is let go. The rule lives in the player's input, so bots keep the movement's own order
-  (walk before sprint). Only a roof too low to stand under still keeps you down. Default taken: no sprint sideways or
-  backwards, as before. The HIT! sign over a hit player is red, the same for both teams, for as long as it stands
-  (owner, 2026-11-22; before, white with an outline in the team's colour).
+  stamina).** Held while moving forward, it wins over walk, a held or toggled crouch, a held or toggled sight and a
+  lean; a toggled crouch or sight is let go. **Aim pressed during the run wins over it (owner, 2026-11-29, ZS1: "if
+  running pressing ALT and the player presses right click to ADS then the player should aim down sight"):** whichever
+  of aim and sprint went down last wins while both are held; the sight up, you walk (the movement's own rule) and
+  walk, crouch and lean stay let go; let go of it and you run on. Toggled, it stays up until toggled off or ALT is
+  pressed again. The rule lives in the player's input, so bots keep the movement's own order (walk before sprint).
+  Only a roof too low to stand under still keeps you down. Default taken: no sprint sideways or backwards, as before.
+  The HIT! sign over a hit player is red, the same for both teams, for as long as it stands (owner, 2026-11-22;
+  before, white with an outline in the team's colour).
 
 ## Bots and balance
 
@@ -724,13 +728,25 @@ The pipeline's protocol is `pipeline/README.md`; its policy `docs/PROCESS.md`.
   defaults).** An enemy counts only if the bots' own sight rules let you see them, and the mark stays over where they
   were seen, never following them, on screen and on the minimap (step 27 plan). One teammate answers each ping.
   Numbers: `legacy/browser/docs/records/PG1.md`.
-- **The comms wheel, Spotted, the ping as intention and Cover me (owner, 2026-11-15, CW1).** The order wheel is Spotted in a
-  circle in the middle with four same-size buttons a side, names only: right Watching Here, Follow Me, Cover Me, Need
-  a Mag; left Team Plan, Go There, Hold Here, Regroup. A tap of its key spots the enemy under the view: a yellow arrow
-  over them for 10 s, seen through cover, and bot teammates near them go after them or watch them. A ping of a spot
-  says you are heading there: teammates near you may come along, never must; Go There is the strict order. Claude's
-  defaults (`docs/records/CW1.md`): a 60 % roll within 40 m, shared within 30 m, Cover me as one helper beside you
-  until you are 30 m off.
+- **The comms wheel, Spotted, the ping as intention and Cover me (owner, 2026-11-15, CW1).** The order wheel is Spotted
+  in a circle in the middle with four same-size buttons a side, names only: right Watching Here, Follow Me, Cover Me,
+  Need a Mag; left Team Plan, Go There, Hold Here, Regroup. A tap of its key spots the enemy under the view: a yellow
+  arrow over them for 10 s, seen through cover, and bot teammates near them go after them or watch them. A ping of a
+  spot says you are heading there: teammates near you may come along, never must; Go There is the strict order. Claude's
+  defaults (`docs/records/CW1.md`): a 60 % roll within 40 m, shared within 30 m, Cover me as one helper beside you until
+  you are 30 m off. **The crosshair on an enemy always spots them (owner, 2026-11-29, ZS1: "it should work at all
+  times").** Any part of their hit volume first under the crosshair, nothing drawn in front, within `spot_reach` (250 m,
+  as far as the view draws: owner, 2026-11-30, "if the player can see a bot they should be able to spot it"; at night,
+  inside the haze that is solid at 140 m, `spot_night_crosshair_reach` 125 m on a body and `spot_night_reach` 100 m
+  beside one, and a lit torch's holder as far as by day: Claude's defaults from pictures of the haze, for the owner's
+  play to confirm), by day or night and through a bush's counted leaves (the view reaching them is a gap you see them
+  through): the bots' view cone, night sight and bush depth play no part. Smoke thicker than the bots see through, a
+  teammate in front (a tap on them spots nobody behind) and a flash's dazzle still hide them. Off every body the
+  forgiving cone stays, with the bots' sight rules; framed in the crosshair as the player's screen draws it (its shape,
+  size and gap, open with the spread when dynamic, at the FOV and zoom: `Hud.crosshair_reach_deg`, carried by the
+  Spotted's command; at least `spot_dark_cone_deg` 1° as the screen shows it, so less through a magnifying optic) the
+  dark hides nobody, so a bot inside the cross at night is spotted as by day, while a tap past it in the dark (out to
+  the 4° cone) marks nobody the bots' night sight couldn't make out.
 - **Bots ask the nearest teammate within 30 m for a magazine, and bring one when asked (2026-10-15, MG1).** Fights and
   cover come first. Dev settings › Bots run low on BBs (a cheat, off) shows the bot side.
 - **Routes are searched one a tick, bots and walk-offs sharing the turn (2026-10-18, BE1).** The search is Godot's

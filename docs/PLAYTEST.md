@@ -1389,6 +1389,16 @@ Bugs the browser game had and fixed; a bug pass checks the rebuild doesn't bring
   teammates on the platform level still go to the fight below.
 - [ ] **A small window.** In Windowed, drag the window's corner inward. Pass: it stops at 960 x 540.
 
+## Aim while running, and Z on any enemy you see (ZS1)
+
+- [ ] **Right click while running.** Run forward holding Alt, then hold right click; let go with Alt still held. Then
+  set Aim to toggle and do the same with two clicks. Pass: the sight comes up at once and you walk while it is up; let
+  go (or toggled off) you run on without pressing Alt again; Alt pressed again while toggled lowers the sight.
+- [ ] **Z at night and on legs.** Woodland at night, Elimination: tap Z with the crosshair on a bot 20 to 60 m off in
+  the dark under the trees; then on a bot's legs showing under a fence or a log, and on a bot's legs from 3 m. Pass:
+  one tap puts the yellow arrow over each, every time, and on a bot framed in the crosshair just off its middle; a bot
+  in thick smoke is not spotted.
+
 ## Reporting what you find
 
 Post each problem in the project chat, one message per problem. These four things let it be fixed without guessing:
