@@ -454,8 +454,11 @@ func test_at_night_a_tap_on_a_turned_away_torchs_glare_spots_its_holder() -> voi
 	orange.torch_on = false
 	assert_null(_look_marks(eye, dir, orange.id, lens), "the same look with the torch off: nobody")
 	orange.torch_on = true
-	assert_null(_look_marks(eye, dir.rotated(Vector3.UP, deg_to_rad(1.0)), orange.id, lens),
-			"a degree beside the glare: nobody")
+	assert_null(_look_marks(eye, dir.rotated(Vector3.UP, deg_to_rad(1.0))),
+			"a degree beside the glare (SpotGlare.pick gives none): nobody")
+	var lag := tuning.pings.spot_glare_lag_deg
+	assert_null(_look_marks(eye, dir.rotated(Vector3.UP, deg_to_rad(lag + 0.5)), orange.id, lens),
+			"a glare further off the tick's aim than spot_glare_lag_deg: nobody")
 
 
 func test_a_tap_on_the_glare_wherever_the_figure_draws_it_spots_its_holder() -> void:
@@ -463,7 +466,8 @@ func test_a_tap_on_the_glare_wherever_the_figure_draws_it_spots_its_holder() -> 
 	var eye := BotSenses.eye_of(you, tuning)
 	var hold := tuning.pings.spot_glare_hold
 	# Out at the arm's end, swung down in a sprint, in at the chest for a reload or a raise, just inside the hold.
-	var drawn_at: Array[Vector3] = [DRAWN_LENS, Vector3(0.2, 0.3, -0.6), Vector3(0.1, 0.1, -0.2), Vector3(0, 0, hold - 0.05)]
+	var drawn_at: Array[Vector3] = [DRAWN_LENS, Vector3(0.2, 0.3, -0.6), Vector3(0.1, 0.1, -0.2),
+			Vector3(0.0, 0.0, hold - 0.05)]
 	for drawn: Vector3 in drawn_at:
 		for turn: float in [0.0, 0.75, 1.6, 2.4]:
 			orange.yaw = turn
@@ -487,6 +491,25 @@ func test_the_glare_the_screen_drew_reaches_the_spotted_through_the_simulation()
 	cmd.spot_glare_id = ORANGE
 	cmd.spot_glare_at = lens
 	assert_true(_spot_toward(lens), "the command's glare (SpotGlare.pick) is the one the tap meets")
+
+
+
+func test_a_glare_met_on_the_drawn_frame_spots_though_the_ticks_eye_and_aim_trail_it() -> void:
+	_lit_far()
+	orange.yaw = 0.0
+	var lens := _drawn_at(DRAWN_LENS)
+	var eye := BotSenses.eye_of(you, tuning)
+	# The camera the glare was picked on sat 0.25 m beside the tick's eye (a strafe), and the tick aims 0.1° past the
+	# glare (a turn since, a shot's recoil): at 160 m the tick's own ray passes the glare's ball, and the body, by.
+	var camera := eye + Vector3(0.0, 0.0, 0.25)
+	var radius := tuning.pings.spot_lens_radius
+	assert_lt(Spots.ball_t(camera, (lens - camera).normalized(), lens, radius, INF), INF, "premise: picked")
+	var to := (lens - eye).normalized().rotated(Vector3.UP, deg_to_rad(0.1))
+	assert_eq(Spots.ball_t(eye, to, lens, radius, INF), INF, "premise: the tick's own ray misses the glare's ball")
+	assert_null(_on_body(eye, to), "premise: and the body")
+	cmd.spot_glare_id = ORANGE
+	cmd.spot_glare_at = lens
+	assert_true(_spot_toward(eye + to * 100.0), "the glare met on the drawn frame spots")
 
 
 ## Orange with a torch lit at night, out past the haze (FAR_SIGHT - 20 m off), standing level.
