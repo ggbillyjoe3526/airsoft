@@ -45,6 +45,12 @@ extends Resource
 ## Claude's defaults (ZS1); the owner's play confirms or moves them (check N71).
 @export var spot_night_reach: float = 100.0
 @export var spot_night_crosshair_reach: float = 125.0
+## A lit torch's glare, for the Spotted (Spots._lens_t): a ball this wide (m, radius; about half the glare's side-on
+## size, TorchBeams.GLARE_SIDE) at the lens, this far along the holder's aim from their leaned eye and this far under
+## it (m), where the light hangs off the replica in their hands.
+@export var spot_lens_radius: float = 0.25
+@export var spot_lens_ahead: float = 0.55
+@export var spot_lens_drop: float = 0.2
 ## At night the dark hides nobody framed in the crosshair (ZS1): whose chest or head the view passes within the
 ## crosshair's reach as the player's screen draws it (Hud.crosshair_reach_deg: its shape, size and gap, opening with
 ## the spread when dynamic, at the FOV and zoom), never less than spot_dark_cone_deg (with the sight up no crosshair

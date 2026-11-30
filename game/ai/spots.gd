@@ -140,7 +140,7 @@ func reach_in(w: BotWorld) -> float:
 
 
 ## How far the crosshair on a body reaches in `w` (m): spot_reach, or spot_night_crosshair_reach at night, where the
-## haze has hidden it. A lit torch (Torch.lit) is drawn through the haze, so its holder is spotted as far as by day.
+## haze has hidden it.
 func crosshair_reach_in(w: BotWorld) -> float:
 	return _cfg.spot_night_crosshair_reach if w.night != null else _cfg.spot_reach
 
@@ -153,11 +153,13 @@ func on_crosshair(spotter: Character, eye: Vector3, dir: Vector3, w: BotWorld) -
 
 
 ## The character in play, either team, whose hit volume (Hitbox, as their figure is drawn: legs, arms and all) is the
-## first body `dir` (unit) meets from `eye` within `crosshair_reach_in` (spot_reach for one whose torch is lit), with no
-## level surface in front as sight meets it (sight_ray: the props and leaf cards as drawn, through glass) and no more
-## smoke than smoke_see_through; null when nobody, or `spotter` is dazzled. The bots' view cone, night sight and counted
-## bush leaves play no part: the ray reaching a body is a gap the player sees it through (LF1's misses behind counted
-## leaves the drawn bush shows through). Allocates nothing.
+## first body `dir` (unit) meets from `eye` within `crosshair_reach_in`, with no level surface in front as sight meets
+## it (sight_ray: the props and leaf cards as drawn, through glass) and no more smoke than smoke_see_through; null when
+## nobody, or `spotter` is dazzled. The bots' view cone, night sight and counted bush leaves play no part: the ray
+## reaching a body is a gap the player sees it through (LF1's misses behind counted leaves the drawn bush shows
+## through). A lit torch (Torch.lit) is drawn through the night's haze from any side (TorchBeams' glare skips the fog),
+## so its holder is met as far as spot_reach, by their body or by the lens's glare (`_lens_t`), which sits off the body
+## when they are turned away. Allocates nothing.
 func _first_under(spotter: Character, eye: Vector3, dir: Vector3, w: BotWorld) -> Character:
 	if spotter.dazzle_left > 0.0:
 		return null
@@ -165,8 +167,17 @@ func _first_under(spotter: Character, eye: Vector3, dir: Vector3, w: BotWorld) -
 	var first_t := INF
 	var far := crosshair_reach_in(w)
 	for c in w.characters:
-		var reach := minf(_cfg.spot_reach if Torch.lit(c) else far, first_t)
-		if c == spotter or not Elimination.is_in_play(c) or not Hitbox.may_touch(c, eye, dir, reach, w.tuning.hits):
+		if c == spotter or not Elimination.is_in_play(c):
+			continue
+		var lit := Torch.lit(c)
+		var reach := minf(_cfg.spot_reach if lit else far, first_t)
+		if lit:
+			var lens_t := _lens_t(c, eye, dir, reach, w.tuning)
+			if lens_t < first_t:
+				first_t = lens_t
+				first = c
+				reach = lens_t
+		if not Hitbox.may_touch(c, eye, dir, reach, w.tuning.hits):
 			continue
 		Hitbox.build_volume(c, w.tuning.hits, _volume)
 		var t := Hitbox.ray_character(eye, dir, reach, _volume)
@@ -179,6 +190,23 @@ func _first_under(spotter: Character, eye: Vector3, dir: Vector3, w: BotWorld) -
 	if w.query.sight_ray(eye, at, _hit):
 		return null
 	return first if BotSenses.smoke_clear(w, eye, at) else null
+
+
+## Where along `dir` (unit) from `eye`, within `reach`, the view meets the glare of `c`'s lit torch, else INF: a ball of
+## PingConfig.spot_lens_radius at its lens, spot_lens_ahead along `c`'s aim from their leaned eye and spot_lens_drop
+## under it (where TorchBeams draws it on the replica, worked out in the simulation).
+func _lens_t(c: Character, eye: Vector3, dir: Vector3, reach: float, tuning: SimTuning) -> float:
+	var flat := cos(c.pitch)
+	var aim := Vector3(-sin(c.yaw) * flat, sin(c.pitch), -cos(c.yaw) * flat)
+	var lens := Lean.eye(c, tuning.body, tuning.hits) + aim * _cfg.spot_lens_ahead + Vector3.DOWN * _cfg.spot_lens_drop
+	var to := lens - eye
+	var along := to.dot(dir)
+	var off_sq := to.length_squared() - along * along
+	var r_sq := _cfg.spot_lens_radius * _cfg.spot_lens_radius
+	if along <= 0.0 or off_sq > r_sq:
+		return INF
+	var t := along - sqrt(r_sq - off_sq)
+	return t if t <= reach else INF
 
 
 ## Before the bots think: a marked enemy who is out is marked no longer, and every spot_share_gap each one still marked

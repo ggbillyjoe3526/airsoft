@@ -439,6 +439,48 @@ func test_at_night_a_lit_torch_shows_its_holder_past_the_haze() -> void:
 	assert_null(_marks_at(1.0), "a degree beside them: nobody")
 
 
+func test_at_night_a_tap_on_a_turned_away_torchs_glare_spots_its_holder() -> void:
+	_squad(ENEMY_AT)
+	bots.world.night = NightField.build(map, config, true)
+	var light := Torch.Light.new()
+	light.key = &"weaponTorch"
+	var lights: Array[Torch.Light] = [light, light]
+	orange.armament.lights = lights
+	orange.position = you.position + Vector3(FAR_SIGHT - 20.0, 0.0, 0.0)
+	orange.yaw = 0.0
+	orange.pitch = 0.0
+	var pings := tuning.pings
+	var aim := Vector3(-sin(orange.yaw), 0.0, -cos(orange.yaw))
+	var lens := Lean.eye(orange, tuning.body, tuning.hits) + aim * pings.spot_lens_ahead \
+			+ Vector3.DOWN * pings.spot_lens_drop
+	var eye := BotSenses.eye_of(you, tuning)
+	var dir := (lens - eye).normalized()
+	orange.torch_on = true
+	assert_null(_on_body(eye, dir), "premise: side-on, the glare hangs off the body: the view meets no body")
+	assert_eq(_look_marks(eye, dir), orange, "160 m off, side-on, a tap on the lit torch's glare: spotted")
+	orange.torch_on = false
+	assert_null(_look_marks(eye, dir), "the same look with the torch off: nobody")
+	orange.torch_on = true
+	assert_null(_look_marks(eye, dir.rotated(Vector3.UP, deg_to_rad(1.0))), "a degree beside the glare: nobody")
+
+
+## Whose hit volume `dir` meets from `eye`, by day, the glare apart.
+func _on_body(eye: Vector3, dir: Vector3) -> Character:
+	var night := bots.world.night
+	var lit := orange.torch_on
+	bots.world.night = null
+	orange.torch_on = false
+	var got := bots.spots.on_crosshair(you, eye, dir, bots.world)
+	bots.world.night = night
+	orange.torch_on = lit
+	return got
+
+
+## Who a Spotted looking along `dir` from `eye` marks now (no tick).
+func _look_marks(eye: Vector3, dir: Vector3) -> Character:
+	return bots.spots.under_view(you, eye, dir, bots.world, bots.pings)
+
+
 # --- right click while running with ALT ---
 
 func _press(action: StringName) -> void:

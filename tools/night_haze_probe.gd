@@ -2,10 +2,10 @@ extends SceneTree
 ## How much of a figure the night's haze lets show, for the Spotted's night reach (ZS1): a whole PlaySession on Woodland
 ## at night, the play frozen, the HUD and every other figure hidden. It finds a line of sight across the field clear
 ## (sight_ray, as the game draws it) from the eye to a bot's chest and feet at every distance in DISTANCES, and stands
-## the bot on it at each, square on, torch off and then lit; each is drawn with the figure and without it, and the probe
-## prints, over the figure's box on screen, the mean and the largest difference in brightness (0 to 255) and the share
-## of its pixels that differ by more than SEEN_STEP: what the figure adds to the picture.
-## Pictures go to `<folder>/haze_<m>.png` (the figure) and `haze_<m>_lit.png`. Needs a display, so under xvfb, and
+## the bot on it at each, square on with its torch off, then lit square on, side-on and back-on; each is drawn with the
+## figure and without it, and the probe prints, over the figure's box on screen, the mean and the largest difference in
+## brightness (0 to 255) and the share of its pixels that differ by more than SEEN_STEP: what the figure adds to the
+## picture. Pictures go to `<folder>/haze_<m>_<off|lit|lit_side|lit_back>.png`. Needs a display, so under xvfb, and
 ## Forward+ on lavapipe in the cloud:
 ##   VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a -s "-screen 0 1920x1080x24" \
 ##       godot --path . -s res://tools/night_haze_probe.gd -- <folder>
@@ -22,9 +22,12 @@ const EYE_HEIGHT := 1.6
 const GRID := 4.0
 const HALF := Vector2(86.0, 58.0)
 const TURNS := 32
-## The figure's box on screen, half its width and its height over its feet (m), for the pixels measured.
-const BOX := Vector2(0.5, 1.9)
+## The figure's box on screen, half its width (its torch's lens side-on too) and its height over its feet (m).
+const BOX := Vector2(0.9, 1.9)
 const FRAMES := 4
+## The bot's turn from facing the eye (rad) for each draw: torch off square on, then lit square on, side-on, back-on.
+const POSES: Array[float] = [0.0, 0.0, PI * 0.5, PI]
+const NAMES: Array[String] = ["off", "lit", "lit_side", "lit_back"]
 
 
 func _initialize() -> void:
@@ -77,16 +80,17 @@ func _run() -> void:
 	for d in DISTANCES:
 		var at := _ground(terrain, eye + way * d)
 		camera.look_at_from_position(eye, at + Vector3(0.0, 1.2, 0.0))
-		for lit: bool in [false, true]:
+		for pose: int in POSES.size():
+			var lit: bool = pose > 0
 			bot.position = at
-			bot.yaw = atan2(way.x, way.z)
+			bot.yaw = atan2(way.x, way.z) + POSES[pose]
 			bot.torch_on = lit and bot.armament.light_in_hand() != null
 			var with := await _draw(session, figure, bot, true)
 			var without := await _draw(session, figure, bot, false)
 			var box := _box(camera, at)
 			var m := _difference(with, without, box)
-			print("%5.0f  %-5s %6.2f %6.1f %6.3f" % [d, "lit" if lit else "off", m.x, m.y, m.z])
-			with.save_png("%s/haze_%d%s.png" % [folder, int(d), "_lit" if lit else ""])
+			print("%5.0f  %-9s %6.2f %6.1f %6.3f" % [d, NAMES[pose], m.x, m.y, m.z])
+			with.save_png("%s/haze_%d_%s.png" % [folder, int(d), NAMES[pose]])
 	quit()
 
 
