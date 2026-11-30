@@ -1,0 +1,48 @@
+name: Balance BP14 re-measures (temporary)
+
+# BP14's bot balance report on GitHub's runners (long runs go to GitHub: owner, 2026-11-14). Temporary: runs only when
+# this file changes on the pass's branch, and is deleted before the pass's pull request merges.
+on:
+  push:
+    branches: [claude/project-thread-8vi6lq]
+    paths: [.github/workflows/balance-bp14b.yml]
+
+permissions:
+  contents: read
+
+env:
+  GODOT_VERSION: "4.7.2"
+  GODOT_STATUS: "stable"
+
+jobs:
+  balance:
+    name: Balance ${{ matrix.map }} ${{ matrix.level }} ${{ matrix.mode }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {map: subway, level: normal, mode: elimination, seeds: "64"}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup-godot
+        with:
+          version: ${{ env.GODOT_VERSION }}
+          status: ${{ env.GODOT_STATUS }}
+      - name: Balance report
+        env:
+          SEEDS: ${{ matrix.seeds }}
+          LEVEL_SEEDS: ${{ matrix.seeds }}
+          LEVELS: ${{ matrix.level }}
+          MODES: ${{ matrix.mode }}
+        run: |
+          tools/balance.sh ${{ matrix.map }} || true
+          cat pipeline/out/balance-report.md || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: remeasure-${{ matrix.map }}-${{ matrix.level }}-${{ matrix.mode }}
+          path: pipeline/out/balance-report.md
+          if-no-files-found: ignore
+          retention-days: 14
