@@ -471,3 +471,42 @@ func test_a_holstered_torch_is_not_lit_so_its_lens_is_never_looked_for() -> void
 	assert_true(Torch.lit(orange), "premise: lit while drawn")
 	orange.armament.active = 99
 	assert_false(Torch.lit(orange), "no replica in hand: no light")
+
+
+# --- the lens fitted per replica class, ZS1 attempt 15 ---
+
+func _lens_with_class(kind: StringName) -> Vector3:
+	orange.armament.replica().site_class = kind
+	return Spots.lens_point(orange, tuning)
+
+
+func test_an_unknown_site_class_or_no_replica_takes_the_rifles_lens_and_each_class_has_its_own() -> void:
+	_squad(ENEMY_AT)
+	orange.pitch = 0.3
+	orange.crouch_amount = 0.5
+	var rifle := _lens_with_class(&"rifle")
+	assert_eq(_lens_with_class(&"carbine_x"), rifle, "an unknown class is fitted as the rifle")
+	assert_eq(_lens_with_class(&""), rifle, "an empty class is fitted as the rifle")
+	assert_gt(_lens_with_class(&"pistol").distance_to(rifle), 0.01, "a pistol's lens hangs elsewhere")
+	assert_gt(_lens_with_class(&"sniper").distance_to(rifle), 0.01, "a sniper's lens hangs elsewhere")
+	orange.armament.replicas.clear()
+	assert_eq(Spots.lens_point(orange, tuning), rifle, "no replica: the rifle's fit")
+
+
+func test_a_lean_rolls_the_lens_below_the_eye_against_the_lean_and_only_turns_its_offset() -> void:
+	_squad(ENEMY_AT)
+	orange.yaw = 0.0
+	orange.pitch = 0.0
+	orange.lean = 0.0
+	var upright := Spots.lens_point(orange, tuning)
+	var eye0 := Lean.eye(orange, tuning.body, tuning.hits)
+	orange.lean = 1.0
+	var right := Spots.lens_point(orange, tuning) - Lean.eye(orange, tuning.body, tuning.hits)
+	orange.lean = -1.0
+	var left := Spots.lens_point(orange, tuning) - Lean.eye(orange, tuning.body, tuning.hits)
+	var flat := upright - eye0
+	assert_lt(right.x - flat.x, 0.0, "a right lean swings the lens, hung below the eye, left of it")
+	assert_gt(left.x - flat.x, 0.0, "a left lean swings it right of the eye")
+	assert_true(right.is_finite() and left.is_finite(), "finite at a full lean")
+	assert_almost_eq(right.length(), flat.length(), 0.0001, "a roll only turns the offset from the eye")
+	assert_almost_eq(left.length(), flat.length(), 0.0001, "a roll only turns the offset from the eye, left too")
