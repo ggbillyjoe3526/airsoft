@@ -887,13 +887,10 @@ static func doorway_face(e: GameEvent, ear: Vector3) -> Vector3:
 ## A lift's button pressed (LM1): the car's motor, at once. Pressed from inside the car it plays from the button's
 ## side, SoundConfig.lift_motor_rise over the car's floor, and rides with the car (_carry_motors); from a landing it
 ## plays at the call button. A press heard (given a voice) starts that lift's motor of its kind again, so presses never
-## stack; a press out of reach, or one at a call button, never cuts the motor riding the car. A press at the stop where
-## the car stands (holding its doors, or opening them again) calls nothing, so it plays nothing (BP14).
+## stack; a press out of reach, or one at a call button, never cuts the motor riding the car.
 func _lift_motor(e: GameEvent, state: GameState) -> void:
 	var i := e.target
 	var lifts := state.lifts
-	if Lifts.stands_at(lifts, i, e.value2):
-		return
 	var rides := false
 	var at := e.position
 	if i >= 0 and i < lifts.count() and _query != null and i < _query.lift_count():
