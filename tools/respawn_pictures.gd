@@ -2,9 +2,11 @@ extends SceneTree
 ## Pictures of the respawn panel (RS1): you are out in an Attack / Defend round on Depot with a respawn coming, as an
 ## attacker (the start area and your end's two forward spawns, the second picked), then with an enemy near the first
 ## (greyed out, nothing else moves). Grabbed whole to
-## `<folder>/<tag>_<name>_<W>x<H>.png`. Needs a display and OpenGL, so under xvfb:
+## `<folder>/<tag>_<name>_<W>x<H>.png`. A map id after the size plays that field instead, and `defend` after it shows
+## you as a defender, at end 1 (BS1: Subway's Tunnel end, three forward spawns and so four chips). Needs a display and
+## OpenGL, so under xvfb:
 ##   xvfb-run -a -s "-screen 0 2560x1440x24" godot --path . --rendering-driver opengl3 \
-##       -s res://tools/respawn_pictures.gd -- <folder> <tag> <width> <height>
+##       -s res://tools/respawn_pictures.gd -- <folder> <tag> <width> <height> [map id] [defend]
 ## Dev only: tools/ never ships.
 
 const SETTLE := 12
@@ -29,6 +31,8 @@ func _grab(folder: String, tag: String, name: String, size: Vector2i) -> void:
 func _show(session: PlaySession, rs: RoundState, attackers: int, pick: int, seconds: float) -> void:
 	var you := session.player
 	rs.attackers = attackers
+	if attackers != you.team:
+		you.end = 1 # the defenders' end: the attackers start at end 0 (Round)
 	rs.phase = RoundState.Phase.LIVE
 	rs.hold = 0.0
 	you.status = Character.Status.OUT
@@ -53,6 +57,9 @@ func _run() -> void:
 	await _frames(4)
 	var session := PlaySession.new()
 	session.mode = MatchOptions.MODE_ATTACK_DEFEND
+	if args.size() > 4:
+		session.map_id = args[4]
+	var defend := args.size() > 5 and args[5] == "defend"
 	session.bots_active = false
 	Engine.time_scale = 0.02
 	root.add_child(session)
@@ -61,16 +68,18 @@ func _run() -> void:
 	var st: GameState = session.state
 	var rs := st.round_state
 	var you := session.player
-	await _show(session, rs, you.team, 2, 7.2)
-	await _grab(folder, tag, "attacker_pick_second", size)
+	var side := "defender" if defend else "attacker"
+	var attackers := 1 - you.team if defend else you.team
+	await _show(session, rs, attackers, 2, 7.2)
+	await _grab(folder, tag, side + "_pick_second", size)
 	# an enemy stands by your end's first forward spawn: it dims and says so
 	var front: ForwardSpawn = session._sim.ends[you.end].forward[0]
 	for c in st.characters:
 		if c.team != you.team:
 			c.position = front.centre
 			break
-	await _show(session, rs, you.team, 1, 4.6)
-	await _grab(folder, tag, "attacker_enemy_near", size)
+	await _show(session, rs, attackers, 1, 4.6)
+	await _grab(folder, tag, side + "_enemy_near", size)
 	session.queue_free()
 	await _frames(4)
 	quit(0)
