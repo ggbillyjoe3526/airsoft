@@ -8,5 +8,6 @@ folder is named for the stage just closed.
 | `0.1-dev/` | 0.1 Dev 1 (2026-10-30) | `DECISIONS.md`: rulings later rulings replaced |
 | `0.1-dev/` | 0.1 Dev 2 (2026-11-09) | `PLAYTEST.md`: the Dev 2 tasks' own check lists, BP2 to BP5 |
 | `0.1-dev/` | 0.1 Beta 2 (2026-11-24) | `PLAYTEST-dev3-beta1.md`: the check lists of the tasks merged before the 0.1 Beta 1 tag, BP8 to BP9 (Dev work and the pass that closed Dev, so the Dev folder) |
+| `0.1-dev/` | 0.1 Beta 3 pass (2026-11-30) | `AUDIT_REPORT.md`: the Dev 3 audit's report (AUD1), until then in the repository root |
 
 The browser game's archive is `legacy/browser/docs/archive/`.
