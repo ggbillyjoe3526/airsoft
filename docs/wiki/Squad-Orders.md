@@ -53,7 +53,8 @@ All the keys can be rebound in Settings › Controls ([Controls](Controls)).
 **Tap <!-- wiki:key order_wheel -->** (press and let go within <!-- wiki:config controls_config.wheel_tap --> s), or
 let go of the wheel with the dot in its middle, to spot the opponent under your crosshair. Any part of them in your
 crosshair spots them, a leg or an arm too, by day or at night, through the gaps in a bush, as far as you can
-see (<!-- wiki:config ping_config.spot_reach --> m by day, <!-- wiki:config ping_config.spot_night_reach --> m in the night's
+see (<!-- wiki:config ping_config.spot_reach --> m by day, at
+night <!-- wiki:config ping_config.spot_night_reach --> m in the
 haze); only a wall, thick smoke, a teammate in front of them or a flash in your eyes hides them. You don't need
 perfect aim either: if you see them, the crate or tree they are peeking past can be under your crosshair. At night
 anyone inside your crosshair as you see it (a cross out to its arm tips, a ring to its edge, at least a degree of your

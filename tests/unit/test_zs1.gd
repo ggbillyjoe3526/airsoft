@@ -25,6 +25,8 @@ const ZOOM_MISS_DEG := 0.75
 const FAR_SIGHT := 180.0
 ## The shipped presentation tuning: the view's far plane and the night's haze.
 const PLAY_TUNING := preload("res://game/config/play_tuning.tres")
+## The most of the night's haze (Godot's depth fog, a smoothstep) a Spotted's night reach may sit behind.
+const NIGHT_FOG_MOST := 0.8
 ## Beside FAR_SIGHT's chest: about 2 m, inside the 4° cone, meeting no body.
 const FAR_FRAMED_DEG := 0.6
 ## A board hung a metre in front of the opponent at ENEMY_AT from 0.9 m up: their legs show under it, their chest and
@@ -383,7 +385,8 @@ func test_reach_still_bounds_it() -> void:
 
 
 func test_a_bot_as_far_as_the_view_draws_is_spotted_past_a_pings_reach() -> void:
-	assert_eq(tuning.pings.spot_reach, (PLAY_TUNING as PlayTuning).view.far, "the Spotted reaches as far as the view draws")
+	var view := (PLAY_TUNING as PlayTuning).view
+	assert_eq(tuning.pings.spot_reach, view.far, "the Spotted reaches as far as the view draws")
 	_squad(ENEMY_AT)
 	orange.position = you.position + Vector3(FAR_SIGHT, 0.0, 0.0)
 	assert_gt(FAR_SIGHT, tuning.pings.reach, "premise: past a ping's reach")
@@ -397,6 +400,8 @@ func test_at_night_the_haze_ends_the_reach() -> void:
 	var night := (PLAY_TUNING as PlayTuning).night_lighting
 	assert_true(night.fog, "premise: the night is hazed")
 	assert_between(tuning.pings.spot_night_reach, night.fog_from, night.fog_to, "inside the haze, short of solid fog")
+	var fog := smoothstep(night.fog_from, night.fog_to, tuning.pings.spot_night_reach)
+	assert_lt(fog, NIGHT_FOG_MOST, "Godot's depth fog there still lets a body show through: %.2f" % fog)
 	_squad(ENEMY_AT)
 	bots.world.night = NightField.build(map, config, true)
 	assert_eq(bots.spots.reach_in(bots.world), tuning.pings.spot_night_reach)

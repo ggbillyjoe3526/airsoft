@@ -16,7 +16,8 @@ The owner's playtest notes (2026-11-29), items 1 and 2 (item 3, Subway's layout,
 | 2026-11-29 | 6 | Opus 5.5 (build thread) | ✓ | 7/8 Retry | check 7: `Spots.place`'s doc still named the old cone rule over the line that now calls `under_view` |
 | 2026-11-29 | 7 | Opus 5.5 (build thread) | ✓ | 8/8 Accept | – |
 | 2026-11-30 | 8 | Opus 5.5 (build thread) | ✓ | 6/8 Retry | checks 1, 6 (the owner's reach ruling, 250 m): at night 250 m marked bots the screen showed as solid fog past 140 m |
-| 2026-11-30 | 9 | Opus 5.5 (build thread) | ✓ | pending | – |
+| 2026-11-30 | 9 | Opus 5.5 (build thread) | ✓ | 6/8 Retry | checks 7, 8: the night reach's basis assumed linear fog (Godot's is a smoothstep: a quarter shows at 100 m, not a third); 100 m read as the owner's call in N71 and DECISIONS; lines over 120 columns |
+| 2026-11-30 | 10 | Opus 5.5 (build thread) | ✓ | pending | – |
 
 ## Decisions
 
@@ -65,12 +66,14 @@ The owner's playtest notes (2026-11-29), items 1 and 2 (item 3, Subway's layout,
   near miss still wants the chest or head seen past walls, bushes and smoke. A walk-off's body is passed by the
   crosshair (it is fading out; QA's test), and a view through the gap between a body's chest and head capsules goes on
   to the cone, as a BB would fly it.
-- **Reach (owner, 2026-11-30: "Can spotting reach 176m? If the player can see a bot they should be able to spot
-  it").** `PingConfig.spot_reach` 250 m, as far as the view draws (`ViewConfig.far`; a test keeps them equal), for the
+- **Reach (owner, 2026-11-30: "Can spotting reach 176m? If the player can see a bot they should be able to spot it").**
+  `PingConfig.spot_reach` 250 m, as far as the view draws (`ViewConfig.far`; a test keeps them equal), for the
   crosshair, its frame and the cone alike; a ping keeps its 120 m (`reach`). At night the haze ends the view first
-  (night_lighting.tres: fog from 20 m, solid at 140 m), so `spot_night_reach` 100 m (Claude's default: about a third
-  of a body shows through there; attempt 8's critic: 250 m at night marked bots the screen showed as fog). `Pings.enemy_under_view` hands its own
-  reach to the sight test when longer. Only the player taps Spotted, so the bots' play is unchanged.
+  (night_lighting.tres: Godot's depth fog, a smoothstep from 20 m to solid at 140 m), so `spot_night_reach` 100 m
+  (Claude's default: the fog is 74 % there and about a quarter of a body shows; attempt 8's critic: 250 m at night
+  marked bots the screen showed as fog; a test keeps the fog there under 80 %; check N71 asks the owner).
+  `Pings.enemy_under_view` hands its own reach to the sight test when longer. Only the player taps Spotted, so the bots'
+  play is unchanged.
 - **Cost.** One spot walks the characters once (`Hitbox.may_touch` skips all but those near the line), builds at most
   a few hit volumes and casts one sight ray and a smoke check; reused volume and ray, nothing allocated.
 - `tests/unit/test_bp13_part2_qa.gd.uid` comes along: Godot wrote the missing uid on import (CLAUDE.md §9: commit
