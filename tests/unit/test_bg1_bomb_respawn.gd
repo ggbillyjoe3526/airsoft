@@ -24,14 +24,15 @@ func test_subway_s_bomb_defenders_wait_less_except_at_hard() -> void:
 	var games := base.rounds.plant_defender_respawn_delay
 	assert_gt(subway.bomb_respawn, 0.0, "Subway sets its own")
 	assert_lt(subway.bomb_respawn, games, "its defenders come back sooner than the game's")
+	assert_eq(subway.bomb_respawn_hard, 8.0, "and later against Hard bots (BP14)")
 	var played: Array[SimTuning] = [MatchOptions.match_tuning(base, subway, null),
 			MatchOptions.match_tuning(base, subway, CustomRules.new()), MatchRunner.sized_for("subway")]
 	for t in played:
 		for level: StringName in [&"easy", &"normal"]:
 			assert_eq(MatchOptions.level_tuning(t, level).rounds.plant_defender_respawn_delay, subway.bomb_respawn,
 					"%s waits Subway's" % level)
-		assert_eq(MatchOptions.level_tuning(t, &"hard").rounds.plant_defender_respawn_delay, games,
-				"Hard keeps the game's wait (Subway's Hard column)")
+		assert_eq(MatchOptions.level_tuning(t, &"hard").rounds.plant_defender_respawn_delay, subway.bomb_respawn_hard,
+				"Hard waits Subway's Hard column")
 	assert_eq(base.rounds.plant_defender_respawn_delay, games, "the loaded tuning is never written")
 
 

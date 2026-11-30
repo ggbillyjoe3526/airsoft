@@ -142,8 +142,7 @@ func test_subway_s_defenders_wait_its_own_hard_time_against_hard_bots_in_every_w
 		var easy: float = subway.defender_respawn * base.rounds.defender_respawn_scale[&"easy"]
 		assert_almost_eq(MatchOptions.level_tuning(t, &"easy").rounds.defender_respawn_delay, easy, 0.001)
 		# Plant The Bomb keeps its own column.
-		assert_eq(MatchOptions.level_tuning(t, &"hard").rounds.plant_defender_respawn_delay,
-				base.rounds.plant_defender_respawn_delay)
+		assert_eq(MatchOptions.level_tuning(t, &"hard").rounds.plant_defender_respawn_delay, subway.bomb_respawn_hard)
 	assert_eq(base.rounds.defender_respawn_hard, 0.0, "the loaded tuning is never written")
 
 
