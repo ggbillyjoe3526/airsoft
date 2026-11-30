@@ -21,6 +21,10 @@ const ENEMY_NEAR := Vector3(-26.0, 0.0, 20.0)
 const ENEMY_FAR := Vector3(10.0, 0.0, 20.0)
 ## Beside ENEMY_FAR's chest (40 m off): about half a metre, meeting no body.
 const ZOOM_MISS_DEG := 0.75
+## Woodland's longest sight lines run about 176 m (owner, 2026-11-30: spot any bot you can see).
+const FAR_SIGHT := 180.0
+## Beside FAR_SIGHT's chest: about 2 m, inside the 4° cone, meeting no body.
+const FAR_FRAMED_DEG := 0.6
 ## A board hung a metre in front of the opponent at ENEMY_AT from 0.9 m up: their legs show under it, their chest and
 ## head don't. [centre, size].
 const BOARD: Array[Vector3] = [Vector3(-11.0, 1.95, 20.0), Vector3(0.4, 2.1, 3.0)]
@@ -370,9 +374,21 @@ func test_reach_still_bounds_it() -> void:
 	var eye := BotSenses.eye_of(you, tuning)
 	var dir := (_at(orange, config.aim_height_fraction) - eye).normalized()
 	var short := tuning.pings.duplicate() as PingConfig
-	short.reach = 10.0
+	short.spot_reach = 10.0
 	var spots := Spots.new(state.characters, short)
 	assert_null(spots.on_crosshair(you, eye, dir, bots.world), "20 m off with a 10 m reach: nobody")
+	assert_null(spots.under_view(you, eye, dir, bots.world, bots.pings), "nor by the frame or the cone")
+
+
+func test_a_bot_as_far_as_the_view_draws_is_spotted_past_a_pings_reach() -> void:
+	assert_eq(tuning.pings.spot_reach, ViewConfig.new().far, "the Spotted reaches as far as the view draws")
+	_squad(ENEMY_AT)
+	orange.position = you.position + Vector3(FAR_SIGHT, 0.0, 0.0)
+	assert_gt(FAR_SIGHT, tuning.pings.reach, "premise: past a ping's reach")
+	assert_eq(_marks_at(0.0), orange, "%d m off in the open, the crosshair on them: spotted" % int(FAR_SIGHT))
+	assert_eq(_marks_at(FAR_FRAMED_DEG), orange, "just off them by day, the forgiving cone still takes them")
+	orange.position = you.position + Vector3(tuning.pings.spot_reach + 5.0, 0.0, 0.0)
+	assert_null(_marks_at(0.0), "past what the view draws: nobody")
 
 
 # --- right click while running with ALT ---

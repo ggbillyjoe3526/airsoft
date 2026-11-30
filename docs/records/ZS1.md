@@ -1,6 +1,6 @@
 # ZS1 · Aim while running with ALT, and Z spots any enemy under the crosshair
 
-**Review:** 7 attempts · critic Accept 8/8 · qa Pass · performance Pass
+**Review:** pending (attempt 8: the owner's reach ruling)
 
 The owner's playtest notes (2026-11-29), items 1 and 2 (item 3, Subway's layout, went to another thread).
 
@@ -15,6 +15,7 @@ The owner's playtest notes (2026-11-29), items 1 and 2 (item 3, Subway's layout,
 | 2026-11-29 | 5 | Opus 5.5 (build thread) | ✓ | 6/8 Retry | checks 6, 8 (past the four tries: the owner's ruling, keep fixing until the critic passes): with the sight up through a 6× scope the 1° floor sat about 106 px off the reticle, so a tap well beside a bot in the dark marked them; a record line over 120 columns |
 | 2026-11-29 | 6 | Opus 5.5 (build thread) | ✓ | 7/8 Retry | check 7: `Spots.place`'s doc still named the old cone rule over the line that now calls `under_view` |
 | 2026-11-29 | 7 | Opus 5.5 (build thread) | ✓ | 8/8 Accept | – |
+| 2026-11-30 | 8 | Opus 5.5 (build thread) | ✓ | pending | the owner's ruling on reach: spot any bot the view draws, 250 m |
 
 ## Decisions
 
@@ -62,9 +63,11 @@ The owner's playtest notes (2026-11-29), items 1 and 2 (item 3, Subway's layout,
   still miss: the cloud is what the player sees there), a teammate first under the crosshair, and a flash's dazzle. A
   near miss still wants the chest or head seen past walls, bushes and smoke. A walk-off's body is passed by the
   crosshair (it is fading out; QA's test), and a view through the gap between a body's chest and head capsules goes on
-  to the cone, as a BB would fly it. Past the ping's reach (`PingConfig.reach`, 120 m since CW1, kept): Woodland's long
-  field runs about 176 m, so a bot past 120 m in plain view is not spotted; one value to change if the owner wants
-  more (check N71).
+  to the cone, as a BB would fly it.
+- **Reach (owner, 2026-11-30: "Can spotting reach 176m? If the player can see a bot they should be able to spot
+  it").** `PingConfig.spot_reach` 250 m, as far as the view draws (`ViewConfig.far`; a test keeps them equal), for the
+  crosshair, its frame and the cone alike; a ping keeps its 120 m (`reach`). `Pings.enemy_under_view` hands its own
+  reach to the sight test when longer. Only the player taps Spotted, so the bots' play is unchanged.
 - **Cost.** One spot walks the characters once (`Hitbox.may_touch` skips all but those near the line), builds at most
   a few hit volumes and casts one sight ray and a smoke check; reused volume and ray, nothing allocated.
 - `tests/unit/test_bp13_part2_qa.gd.uid` comes along: Godot wrote the missing uid on import (CLAUDE.md §9: commit

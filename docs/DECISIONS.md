@@ -735,12 +735,13 @@ The pipeline's protocol is `pipeline/README.md`; its policy `docs/PROCESS.md`.
   spot says you are heading there: teammates near you may come along, never must; Go There is the strict order. Claude's
   defaults (`docs/records/CW1.md`): a 60 % roll within 40 m, shared within 30 m, Cover me as one helper beside you until
   you are 30 m off. **The crosshair on an enemy always spots them (owner, 2026-11-29, ZS1: "it should work at all
-  times").** Any part of their hit volume first under the crosshair, nothing drawn in front, within the ping's reach, by
-  day or night and through a bush's counted leaves (the view reaching them is a gap you see them through): the bots'
-  view cone, night sight and bush depth play no part. Smoke thicker than the bots see through, a teammate in front (a
-  tap on them spots nobody behind) and a flash's dazzle still hide them. Off every body the forgiving cone stays, with
-  the bots' sight rules; framed in the crosshair as the player's screen draws it (its shape, size and gap, open with the
-  spread when dynamic, at the FOV and zoom: `Hud.crosshair_reach_deg`, carried by the Spotted's command; at least
+  times").** Any part of their hit volume first under the crosshair, nothing drawn in front, within `spot_reach` (250 m,
+  as far as the view draws: owner, 2026-11-30, "if the player can see a bot they should be able to spot it"), by day or
+  night and through a bush's counted leaves (the view reaching them is a gap you see them through): the bots' view cone,
+  night sight and bush depth play no part. Smoke thicker than the bots see through, a teammate in front (a tap on them
+  spots nobody behind) and a flash's dazzle still hide them. Off every body the forgiving cone stays, with the bots'
+  sight rules; framed in the crosshair as the player's screen draws it (its shape, size and gap, open with the spread
+  when dynamic, at the FOV and zoom: `Hud.crosshair_reach_deg`, carried by the Spotted's command; at least
   `spot_dark_cone_deg` 1° as the screen shows it, so less through a magnifying optic) the dark hides nobody, so a bot
   inside the cross at night is spotted as by day, while a tap past it in the dark (out to the 4° cone) marks nobody the
   bots' night sight couldn't make out.

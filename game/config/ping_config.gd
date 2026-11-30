@@ -27,12 +27,16 @@ extends Resource
 @export var lifetime: float = 8.0
 ## One character's pings are at least this far apart (s): a double click is one ping.
 @export var min_gap: float = 0.25
-## Spotted (CW1, owner 2026-11-15; Spots): the enemy spotted is the one the view passes within spot_cone_deg of
-## (their chest or head; more forgiving than a ping's enemy_cone_deg), seen by the bots' sight rules as far as `reach`.
+## Spotted (CW1, owner 2026-11-15; Spots): the enemy spotted is the one the view passes within spot_cone_deg of (their
+## chest or head; more forgiving than a ping's enemy_cone_deg), seen by the bots' sight rules as far as `spot_reach`.
 ## They stay marked for the spotter's team spot_time (s), a yellow arrow over their head seen through walls; while
 ## marked, the spotter's bot teammates within spot_share_radius (m) of them hear where they are every spot_share_gap
 ## (s), and go after them or watch them as their own play decides; teammates further off carry on.
 @export var spot_cone_deg: float = 4.0
+## How far a Spotted reaches (m), the crosshair, its frame and the cone alike (ZS1, owner 2026-11-30: "if the player
+## can see a bot they should be able to spot it"): as far as the view draws (ViewConfig.far; a test keeps them equal),
+## past a ping's `reach`, so Woodland's longest sight lines (about 176 m) are in it.
+@export var spot_reach: float = 250.0
 ## At night the dark hides nobody framed in the crosshair (ZS1): whose chest or head the view passes within the
 ## crosshair's reach as the player's screen draws it (Hud.crosshair_reach_deg: its shape, size and gap, opening with
 ## the spread when dynamic, at the FOV and zoom), never less than spot_dark_cone_deg (with the sight up no crosshair

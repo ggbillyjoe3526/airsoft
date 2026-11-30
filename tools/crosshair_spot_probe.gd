@@ -1,7 +1,7 @@
 extends SceneTree
 ## Spotted against the crosshair (ZS1; dev only, never exported). Bot matches on every field, by day and at night where
 ## the field offers it, in each mode it plays; twice a second every character on team 0 in play stands in for the
-## player and looks straight at points up each enemy in play within PingConfig.reach (knee, hip, chest, head, and a
+## player and looks straight at points up each enemy in play within PingConfig.spot_reach (knee, hip, chest, head, and a
 ## hand's width either side of the chest). A line counts where the first thing it meets is that enemy's hit volume,
 ## with no level surface (as sight meets it: WorldQuery.sight_ray, the drawn props and leaf cards) in front: the
 ## crosshair is on them. Each such look asks Spotted (Spots.under_view) who it marks, and counts the misses by cause.
@@ -73,7 +73,7 @@ func _look(state: GameState, bots: BotController) -> void:
 		return
 	var w := bots.world
 	var tuning := w.tuning
-	var reach := tuning.pings.reach
+	var reach := tuning.pings.spot_reach
 	for s in state.characters:
 		if s.team != 0 or not Elimination.is_in_play(s) or s.dazzle_left > 0.0:
 			continue
@@ -109,7 +109,7 @@ func _near(s: Character, e: Character, eye: Vector3, state: GameState, bots: Bot
 			if c == s or not Elimination.is_in_play(c):
 				continue
 			Hitbox.build_volume(c, w.tuning.hits, _volume)
-			if Hitbox.ray_character(eye, dir, w.tuning.pings.reach, _volume) < INF:
+			if Hitbox.ray_character(eye, dir, w.tuning.pings.spot_reach, _volume) < INF:
 				on_body = true
 				break
 		if on_body:
@@ -147,7 +147,7 @@ func _any_body(s: Character, eye: Vector3, dir: Vector3, state: GameState, w: Bo
 		if c == s or not Elimination.is_in_play(c):
 			continue
 		Hitbox.build_volume(c, w.tuning.hits, _volume)
-		if Hitbox.ray_character(eye, dir, w.tuning.pings.reach, _volume) < INF:
+		if Hitbox.ray_character(eye, dir, w.tuning.pings.spot_reach, _volume) < INF:
 			return true
 	return false
 
@@ -201,7 +201,7 @@ func _line(s: Character, e: Character, eye: Vector3, p: Vector3, state: GameStat
 			cause = "another enemy marked"
 		elif not BotSenses.made_out(flat, s, e, w):
 			cause = "dark (bots' night sight)"
-		elif BotSenses.visible_part(s, e, w, w.tuning.pings.reach) == 0.0:
+		elif BotSenses.visible_part(s, e, w, w.tuning.pings.spot_reach) == 0.0:
 			cause = "chest and head hidden"
 		else:
 			cause = "off the chest and head"

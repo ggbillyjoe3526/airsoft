@@ -270,7 +270,7 @@ func enemy_under_view(leader: Character, eye: Vector3, dir: Vector3, reach: floa
 			var across := (to - dir * along).length()
 			if across <= maxf(_cfg.enemy_reach, along * cone):
 				off = minf(off, across / along)
-		if off >= best_off or BotSenses.visible_part(leader, c, w, _cfg.reach, dark) == 0.0:
+		if off >= best_off or BotSenses.visible_part(leader, c, w, maxf(reach, _cfg.reach), dark) == 0.0:
 			continue
 		best = c
 		best_off = off
