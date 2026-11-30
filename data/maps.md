@@ -45,7 +45,7 @@ warning; a map with no row is not listed.
   had 15.2 from BP11, when at 13.3 s Hard defenders held its poles, 41.7 %; once its bots spread out, BG1, and split by
   storey, BP13, 15.2 s gave the attackers 63.2 % and 13.3 s 51.5 %, 32 seeds each, and BP13 left it blank.)
   Woodland's is 13 (BP14: at the scale's 20.9 s Hard attackers took 64.3 %, 64 seeds; 17 s 60.3 %, 15 s 57.3 %,
-  13 s 54.3 %, 32 seeds each).
+  32 seeds each; 13 s 51.9 %, 64 seeds).
 - **Bomb defender respawn (s)** is the seconds a defender hit there waits to come back in Plant The Bomb, until the bomb
   is armed, at every level (BG1): a whole or decimal number from 2 to 30, or blank for the game's 5
   (`game/config/round_config.gd`). Subway's is 3: once Normal bots locked on more slowly its sites fell too often at 5 s
@@ -58,8 +58,8 @@ warning; a map with no row is not listed.
   wait (else the game's 5, `game/config/round_config.gd`). Depot's is 8: its sites are close to the defenders' start, and at 5 s Hard bots
   held them (the attackers took 35 %, at Normal 52 %). Woodland's is 12 (DG1: at 9 s Hard ran out the clock in 30.4 %
   of rounds, at 8 s 28.3 %, at 12 s 23.6 % with the attackers taking 58.4 %, 32 seeds each). Subway's is 8 (BP14:
-  at 5 s Hard ran out the clock in 25.3 % of rounds, 32 seeds, and 25.8 % in BS1, 16 seeds; 6 s 28.6 %, 32 seeds;
-  8 s 19.9 % with the attackers taking 47.0 %, 64 seeds). The same wait at every level put Depot's Normal at 62 %, and a
+  at 5 s Hard ran out the clock in 25.8 % of rounds, 64 seeds; 6 s 28.6 %, 32 seeds; 8 s 19.9 % with the attackers
+  taking 47.0 %, 64 seeds). The same wait at every level put Depot's Normal at 62 %, and a
   longer wait at Hard on every field put Subway's attackers at 70 %. One that isn't such a number keeps the game's with
   a warning.
 - **Start mode** is the most a fire selector starts each round on there: `semi` or `burst` holds every replica that

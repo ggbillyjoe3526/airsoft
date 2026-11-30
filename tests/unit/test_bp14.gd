@@ -1,8 +1,7 @@
 extends GutTest
 ## BP14 part 2 (the Beta 3 pass's balance): Woodland's Attack / Defend defenders wait 13 s against Hard bots (the
-## scale's 20.9 s gave the attackers 64.3 % on 64 seeds; 13 s 54.3 %, 15 s 57.3 %, 17 s 60.3 %), and Subway's bomb
-## defenders 8 s against Hard bots (5 s ran out the clock in 25.3 % of rounds; 8 s 19.9 % on 64 seeds, attackers
-## 47.0 %).
+## scale's 20.9 s gave the attackers 64.3 %, 13 s 51.9 %, 64 seeds each), and Subway's bomb defenders 8 s against Hard
+## bots (5 s ran out the clock in 25.8 % of rounds, 8 s in 19.9 % with the attackers taking 47.0 %, 64 seeds each).
 
 
 func _played(id: String) -> Array[SimTuning]:
