@@ -786,13 +786,15 @@ The pipeline's protocol is `pipeline/README.md`; its policy `docs/PROCESS.md`.
   both sides, shut with an enemy in play within 15 m: the panel greys a shut one out and nothing else on it moves
   (owner, 2026-11-17). A team with a respawn coming is not wiped out. Balance (bot matches): the attackers wait 10 s,
   the defenders a time set per field in Attack / Defend (data/maps.md Defender respawn: Depot 15, Woodland 11 since
-  DG1, Subway 7) and 5 s in Plant The Bomb (Woodland 9 since DG1) (against Hard bots 8 s on Depot and 12 s on Woodland since DG1, data/maps.md Bomb defender respawn at Hard, BP10:
+  DG1, Subway 7) and 5 s in Plant The Bomb (Woodland 9 since DG1) (against Hard bots 8 s on Depot, 12 s on
+  Woodland since DG1 and 8 s on Subway since BP14, data/maps.md Bomb defender respawn at Hard, BP10:
   a Hard scale on every field put Subway's attackers at 70 %, and 8 s at every level Depot's Normal at 62 %); with
   respawns an untended flag slips back down (15 s top to bottom), a fully raised
   one too (BP10: held up, Depot's attackers took 89 %), and up to six defending bots go to pull a flag down. Against
   Easy and Hard bots the Attack / Defend defenders' wait is the field's times the level's scale
   (`RoundConfig.defender_respawn_scale`: 0.75 and 1.9, BP10, measured; a scaled wait 25 s at most,
-  `defender_respawn_most`), by the other team's level for both teams: a
+  `defender_respawn_most`), unless the field sets its own Hard wait (data/maps.md Defender respawn at Hard: Subway
+  14.8 s since BS1, Woodland 13 s since BP14), by the other team's level for both teams: a
   match has one level, as its records do. The match guards play one life a round (as measured); respawns have their own
   guard and the balance report plays them as the game does, with a wide band on the clock (the defenders' way to win).
 - **Models keep the play boxes they dress (owner, 2026-11-09, WG3).** Woodland's structures are modelled inside the

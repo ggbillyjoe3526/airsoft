@@ -106,11 +106,11 @@ from the bots).
   close to the defenders' start, 11 s on **Woodland**, whose two poles are far apart and whose defenders see
   between the trees, and 7 s on **Subway**, against
   Normal bots. Better defenders hold a pole longer, so against **Hard** bots the defenders wait 1.9 times as long but
-  never more than <!-- wiki:config round_config.defender_respawn_most --> seconds (Depot's is that most, Woodland's
-  about 21 s; Subway sets its own, about 15 s), and against **Easy** bots three
+  never more than <!-- wiki:config round_config.defender_respawn_most --> seconds (Depot's is that most; Woodland
+  and Subway set their own, 13 s and about 15 s), and against **Easy** bots three
   quarters as long (about 11 s, 8 s and 5 s). In Plant
   The Bomb they wait <!-- wiki:config round_config.plant_defender_respawn_delay -->
-  seconds, but 3 s on **Subway**, whose sites the attackers reach quickly (5 s there against Hard bots), 9 s on
+  seconds, but 3 s on **Subway**, whose sites the attackers reach quickly (8 s there against Hard bots), 9 s on
   **Woodland**, whose defenders see the attackers coming between the trees (12 s there against Hard bots), and against
   **Hard** bots 8 s on **Depot**, whose bomb sites are close to the defenders' start.
 - **Where you come back.** While you wait, a **RESPAWN IN** panel at the bottom of the screen lists your **start
