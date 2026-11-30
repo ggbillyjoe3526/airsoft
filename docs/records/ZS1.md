@@ -20,7 +20,8 @@ The owner's playtest notes (2026-11-29), items 1 and 2 (item 3, Subway's layout,
 | 2026-11-30 | 10 | Opus 5.5 (build thread) | ✓ | 6/8 Retry | checks 1, 8: the crosshair on a bot faint in the haze 100 to 125 m off marked nobody; N71 over 120 columns; changelog and wiki said "as far as you can see" with 100 m |
 | 2026-11-30 | 11 | Opus 5.5 (build thread) | ✓ | 6/8 Retry | checks 1, 8: a lit torch is drawn through the haze, so its holder past 125 m was seen but not spotted; the reach rested on the fog formula with no picture (the record wrongly said the cloud could not draw one) |
 | 2026-11-30 | 12 | Opus 5.5 (build thread) | ✓ | 6/8 Retry | checks 1, 7: a tap on a side-on torch's glare met no body; the probe drew torches square on only; a doc on the wrong function; the probe's .uid missing |
-| 2026-11-30 | 13 | Opus 5.5 (build thread) | ✓ | pending | – |
+| 2026-11-30 | 13 | Opus 5.5 (build thread) | ✓ | 6/8 Retry | checks 1, 7: the lens ball sat 0.23 to 0.31 m off where the figure draws the glare (no side offset, crouch and pitch not followed); the class doc left out the torch |
+| 2026-11-30 | 14 | Opus 5.5 (build thread) | ✓ | pending | – |
 
 ## Decisions
 
@@ -87,12 +88,15 @@ The owner's playtest notes (2026-11-29), items 1 and 2 (item 3, Subway's layout,
   (the light it throws ahead shows past the body); side-on 41 to 60 to 100 m, 6 at 110 m and nothing from 120 m (in the
   probe's line, a lane between spruces, the beam runs straight into the trees beside it). So at night a lit torch's
   holder is met as far as `spot_reach` (`Torch.lit`), by their body or by a tap on the lens (`Spots._lens_t`: a 0.25 m
-  ball 0.55 m along their aim from their leaned eye and 0.2 m under it, `PingConfig.spot_lens_*`), which hangs off the
-  body when they are turned away; the frame and the cone are unchanged. Side-on past 110 m that ball is more generous
-  than the picture, but a tap must still meet a quarter-metre ball, so it sweeps nothing. Check N71 asks the owner to
-  judge a bot just visible 90 to 130 m off. Attempt 8 had 250 m at night, which marked bots the screen showed as fog.
-  `Pings.enemy_under_view` hands its own reach to the sight test when longer. Only the player taps Spotted, so the bots'
-  play is unchanged.
+  ball at `Spots.lens_point`, fitted to where the figure draws it: from the leaned eye, a rifle's or a pistol's arm
+  pivot, the lens swung by the pitch and moved by the crouch and lean, `PingConfig.spot_lens_*`; new
+  `tools/torch_lens_probe.gd` measures it against `FigureView.lens_position` in 12 stances, standing, crouched, leaned
+  either way, pitched ±0.4, crouched and pitched, a pistol, at most 0.07 m off; aimed and sprinting draw as standing),
+  which hangs off the body when they are turned away; the frame and the cone are unchanged. Side-on past 110 m that ball
+  is more generous than the picture, but a tap must still meet a quarter-metre ball, so it sweeps nothing. Check N71
+  asks the owner to judge a bot just visible 90 to 130 m off. Attempt 8 had 250 m at night, which marked bots the screen
+  showed as fog. `Pings.enemy_under_view` hands its own reach to the sight test when longer. Only the player taps
+  Spotted, so the bots' play is unchanged.
 - **Cost.** One spot walks the characters once (`Hitbox.may_touch` skips all but those near the line), builds at most
   a few hit volumes and casts one sight ray and a smoke check; reused volume and ray, nothing allocated.
 - `tests/unit/test_bp13_part2_qa.gd.uid` comes along: Godot wrote the missing uid on import (CLAUDE.md §9: commit

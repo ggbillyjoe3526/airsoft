@@ -25,6 +25,17 @@ const ZOOM_MISS_DEG := 0.75
 const FAR_SIGHT := 180.0
 ## The shipped presentation tuning: the view's far plane and the night's haze.
 const PLAY_TUNING := preload("res://game/config/play_tuning.tres")
+## Where the figure draws a rifle's torch lens (FigureView.lens_position, tools/torch_lens_probe.gd, 2026-11-30): pitch,
+## crouch, lean, then (forward, right, up) from the leaned eye in the holder's frame (m); and how far off it the
+## simulation's lens may sit.
+const DRAWN_LENSES: Array = [
+	[0.0, 0.0, 0.0, Vector3(0.468, 0.215, -0.197)], [0.0, 1.0, 0.0, Vector3(0.558, 0.249, -0.381)],
+	[0.0, 0.0, 1.0, Vector3(0.468, 0.066, -0.284)], [0.0, 0.0, -1.0, Vector3(0.468, 0.288, -0.041)],
+	[0.4, 0.0, 0.0, Vector3(0.282, 0.214, -0.033)], [-0.4, 0.0, 0.0, Vector3(0.544, 0.225, -0.405)],
+	[0.4, 1.0, 0.0, Vector3(0.418, 0.249, -0.170)], [-0.4, 1.0, 0.0, Vector3(0.579, 0.255, -0.600)],
+	[0.4, 0.0, 1.0, Vector3(0.319, 0.124, -0.134)],
+]
+const LENS_MOST_OFF := 0.08
 ## The night's haze (Godot's depth fog, a smoothstep): the most a tap beside a body may sit behind, and the least that
 ## hides a body from the crosshair.
 const NIGHT_FOG_BESIDE := 0.8
@@ -449,10 +460,7 @@ func test_at_night_a_tap_on_a_turned_away_torchs_glare_spots_its_holder() -> voi
 	orange.position = you.position + Vector3(FAR_SIGHT - 20.0, 0.0, 0.0)
 	orange.yaw = 0.0
 	orange.pitch = 0.0
-	var pings := tuning.pings
-	var aim := Vector3(-sin(orange.yaw), 0.0, -cos(orange.yaw))
-	var lens := Lean.eye(orange, tuning.body, tuning.hits) + aim * pings.spot_lens_ahead \
-			+ Vector3.DOWN * pings.spot_lens_drop
+	var lens := Spots.lens_point(orange, tuning)
 	var eye := BotSenses.eye_of(you, tuning)
 	var dir := (lens - eye).normalized()
 	orange.torch_on = true
@@ -462,6 +470,32 @@ func test_at_night_a_tap_on_a_turned_away_torchs_glare_spots_its_holder() -> voi
 	assert_null(_look_marks(eye, dir), "the same look with the torch off: nobody")
 	orange.torch_on = true
 	assert_null(_look_marks(eye, dir.rotated(Vector3.UP, deg_to_rad(1.0))), "a degree beside the glare: nobody")
+
+
+func test_a_tap_on_the_lens_where_the_figure_draws_it_spots_its_holder_in_every_stance() -> void:
+	_squad(ENEMY_AT)
+	bots.world.night = NightField.build(map, config, true)
+	var light := Torch.Light.new()
+	light.key = &"weaponTorch"
+	var lights: Array[Torch.Light] = [light, light]
+	orange.armament.lights = lights
+	orange.position = you.position + Vector3(FAR_SIGHT - 20.0, 0.0, 0.0)
+	orange.torch_on = true
+	var eye := BotSenses.eye_of(you, tuning)
+	for drawn: Array in DRAWN_LENSES:
+		orange.pitch = drawn[0]
+		orange.crouch_amount = drawn[1]
+		orange.lean = drawn[2]
+		for turn: float in [0.0, 0.75, 1.6, 2.4]:
+			orange.yaw = turn
+			var at: Vector3 = drawn[3]
+			var ahead := Vector3(-sin(turn), 0.0, -cos(turn))
+			var side := Vector3(cos(turn), 0.0, -sin(turn))
+			var lens := Lean.eye(orange, tuning.body, tuning.hits) + ahead * at.x + side * at.y + Vector3.UP * at.z
+			var miss := lens.distance_to(Spots.lens_point(orange, tuning))
+			assert_lt(miss, LENS_MOST_OFF, "%s: the simulated lens %.3f m off the drawn one" % [drawn, miss])
+			assert_eq(_look_marks(eye, (lens - eye).normalized()), orange, "%s turned %.2f: a tap on it spots" % [
+					drawn, turn])
 
 
 ## Whose hit volume `dir` meets from `eye`, by day, the glare apart.

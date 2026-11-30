@@ -378,9 +378,7 @@ func _light_torch(c: Character) -> Vector3:
 	var lights: Array[Torch.Light] = [light, light]
 	c.armament.lights = lights
 	c.torch_on = true
-	var aim := Vector3(-sin(c.yaw) * cos(c.pitch), sin(c.pitch), -cos(c.yaw) * cos(c.pitch))
-	return Lean.eye(c, tuning.body, tuning.hits) + aim * tuning.pings.spot_lens_ahead \
-			+ Vector3.DOWN * tuning.pings.spot_lens_drop
+	return Spots.lens_point(c, tuning)
 
 
 func _night_with_mate_glare() -> Array:
