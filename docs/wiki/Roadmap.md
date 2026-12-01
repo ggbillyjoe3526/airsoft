@@ -8,7 +8,7 @@ Airsoft is single player against bots, and stays that way: there is no multiplay
 ## The road to 1.0
 
 The game is built in **Dev** builds (0.1 Dev 1, Dev 2 and on), then **Beta** builds for balance, fixes and polish,
-then **release candidates** (1.0 RC 1 and on), then **1.0**. Each build is posted on the
+then **release candidates** (1.0 RC 1 and on), then **1.0**, the full launch. Each build is posted on the
 [Releases page](https://github.com/ggbillyjoe3526/airsoft/releases) with its patch notes. <!-- wiki:latest -->
 
 ### Built
@@ -32,7 +32,7 @@ The rest of this wiki describes all of it.
 
 ## 1.0
 
-When the game is ready, the release candidates end and 1.0 comes out for everyone.
+When the game is complete, the release candidates end and 1.0 comes out for everyone: the full launch.
 
 ## After 1.0: the themed updates
 

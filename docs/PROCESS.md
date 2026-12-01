@@ -27,7 +27,7 @@ ends, time passes or small improvements pile up.
 | 0.1 Dev 1, 0.1 Dev 2 … (`0.1-dev.1`, `0.1-dev.2` …) | **Dev**: building the game. Systems and content can be added, gameplay can change a lot, breaking changes are fine. Each build number is a full Dev release. |
 | 0.1 Beta 1, 0.1 Beta 2 … (`0.1-beta.1` …) | **Beta**: starts when the owner calls 0.1 feature complete. Fixes, balance, performance, stability, UX and polish; no new features unless he asks for one. |
 | 1.0 RC 1, 1.0 RC 2 … (`1.0-rc.1` …) | **Release candidate**: after 0.1 Beta 3 (owner, 2026-11-30 and 2026-12-01). Like Beta: fixes, balance, performance, stability, UX and polish, each build a candidate for 1.0. |
-| 1.0 (`1.0.0`) | The first public release, in place of 0.1 (owner, 2026-11-30): the full launch when the owner calls the game complete (2026-10-12). Whether it opens Early Access instead is his open question (`docs/DECISIONS.md` › Versions). |
+| 1.0 (`1.0.0`) | The full launch and the first public release, in place of 0.1, with no Early Access stage (owner, 2026-11-30 and 2026-12-01): released when the owner calls the game complete (2026-10-12). |
 | 1.0.1, 1.0.2 … | Fixes, performance, balance, small UX and accessibility changes, small content, maintenance. |
 | Later | A themed update (Replica, Modes, Maps, Progression, and any more the owner adds), each with its own Dev and Beta builds, in the order he picks. Their numbers after 1.0 are his to set. |
 
