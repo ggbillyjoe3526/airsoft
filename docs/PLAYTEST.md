@@ -764,7 +764,7 @@ The Match screen's Practice card, then Start practice.
 ### Extraction (the Modes Update)
 
 Your squad against a home team on a timed run, rebuilt with its rework for the Modes Update (`docs/ROADMAP.md` ›
-0.3 · Modes Update). The browser game's checks for it are in `legacy/browser/docs/`.
+Modes Update: new modes and ways to play). The browser game's checks for it are in `legacy/browser/docs/`.
 
 ## Hard difficulty
 

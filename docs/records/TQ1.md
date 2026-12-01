@@ -61,4 +61,5 @@ keep every model's bounds, collision and the layout, and keep Subway's orange st
 ## Left for the owner
 
 - The look on his card, and Low's frame time inside a car (seat shadows are the cost to watch): N48 in the owner's
-  checklist (project files, `playtest/0.1-beta2-checklist.md`) and docs/archive/0.1-beta/PLAYTEST-beta2.md's "Subway's trains up close".
+  checklist (project files, `playtest/0.1-beta2-checklist.md`) and docs/archive/0.1-beta/PLAYTEST-beta2.md's
+  "Subway's trains up close".

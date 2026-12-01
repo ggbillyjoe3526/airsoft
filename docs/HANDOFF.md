@@ -5,11 +5,11 @@ rulings `docs/DECISIONS.md`, how work runs `docs/PROCESS.md`.
 
 ## Now
 
-- **0.1 Beta 3 is out (2026-12-01)** (tag `0.1-beta.3`), the third Beta build; its notes are `CHANGELOG.md` › 0.1 Beta 3
-  (RD6). 1.0 RC 1 is being built (owner, 2026-11-30 and 2026-12-01; no Beta 4, no 0.1 release): `config/version` reads
-  "1.0 RC 1". Release candidates, like Beta, are fixing, balance, performance and polish (`docs/PROCESS.md` › Placing
-  work), from the owner's playtests and `docs/KNOWN_ISSUES.md`. The browser game is frozen at `0.1-beta.1`, removed from
-  the repository on 2026-11-05 (owner) and read from git at the tag `0.1-dev.1`.
+- **0.1 Beta 3 is out (2026-12-01)** (tag `0.1-beta.3`), the third Beta build; its notes are `CHANGELOG.md` › 0.1 Beta
+  3 (RD6). 1.0 RC 1 is being built (owner, 2026-11-30 and 2026-12-01; no Beta 4, no 0.1 release): `config/version`
+  reads "1.0 RC 1". Release candidates, like Beta, are fixing, balance, performance and polish (`docs/PROCESS.md` ›
+  Placing work), from the owner's playtests and `docs/KNOWN_ISSUES.md`. The browser game is frozen at `0.1-beta.1`,
+  removed from the repository on 2026-11-05 (owner) and read from git at the tag `0.1-dev.1`.
 - **Fields.** Woodland and the Depot are redesigned (WR1, DR1). The Street was removed (owner, 2026-11-09, SX1).
 - **Replicas.** The Sniper Rifle (bolt-action, Variable Scope) is public since DT1 (SN1 to SN3).
 - **Bombs.** Smoke and flash bombs, thrown by you and by bots (SF1, SF2, GT1 to GT3).

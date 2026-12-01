@@ -38,9 +38,14 @@ second pull request is `docs/PROCESS.md` › Releases, steps 4 to 6, plus the ne
   and the release workflow runs as a dry run on the pull request.
 - **The version plan:** CLAUDE.md §6, `docs/PROCESS.md` › Versioning, `docs/DECISIONS.md` (new ruling at the top of
   Versions), `docs/ROADMAP.md` (1.0: the full launch, After 1.0: the themed updates) and the wiki's Roadmap and
-  Development pages lead from 0.1 Beta 3 to 1.0 release candidates and 1.0, with no 0.1 release and no Early Access
-  stage. Default taken, to change with his word: the themed updates follow 1.0, their numbers his to set (the 0.2 to
-  0.5 labels came off the update headings; nothing linked to them). Older rulings stay as history.
+  Development pages lead from 0.1 Beta 3 to 1.0 release candidates and 1.0, with no 0.1 release. He never ruled on
+  Early Access, so whether 1.0 is the full launch (the default the repo docs take, from the 2026-10-12 plan) or opens
+  Early Access went to him on a card (2026-12-01); the wiki says neither until he answers. Default taken, to change
+  with his word: the themed updates follow 1.0, their numbers his to set. The 0.2 to 0.5 labels came off the update
+  headings; the one link to them, PLAYTEST's Extraction note (› 0.3 · Modes Update), names the new heading. Older
+  rulings stay as history.
+- **An installed 0.1 Beta 3 can't read "1.0 RC 1"** as a version (its pattern has no RC), so its newer-build check
+  can't refuse an RC save; the per-store versions still guard it. Shipped code, so a KNOWN_ISSUES row (Save).
 - **Dates:** README, ROADMAP and HANDOFF give the tag's date, 2026-12-01; the changelog heading keeps the fold's date,
   2026-11-30, as the release page already shows it.
 - **The owner's checklist moves on:** the 54 checks still open on `0.1-beta3-checklist.md` (N25 to N72, A1 to A6) are
