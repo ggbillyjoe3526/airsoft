@@ -153,6 +153,16 @@ func test_a_newer_builds_save_is_refused_with_its_version() -> void:
 	assert_eq(b.refusal(), "", "an older build's save is fine")
 
 
+func test_a_beta_builds_save_loads_in_a_release_candidate_and_not_the_reverse() -> void:
+	assert_true(Version.newer("1.0 RC 1", "0.1 Beta 3"))
+	assert_false(Version.newer("0.1 Beta 3", "1.0 RC 1"))
+	var b := SaveBundle.new()
+	b.version = "0.1 Beta 3"
+	assert_eq(b.refusal(), "", "a 0.1 Beta 3 save is fine for the current build")
+	b.version = "99.0 RC 1"
+	assert_string_contains(b.refusal(), "taken by 99.0 RC 1")
+
+
 func test_every_save_kind_is_in_the_bundle_or_the_machine_list() -> void:
 	var kinds := _kinds_under("res://game")
 	assert_gt(kinds.size(), 4, "found the kinds")

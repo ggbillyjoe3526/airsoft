@@ -10,19 +10,19 @@ in `docs/PROCESS.md`.
   Blender. The browser game it replaces stopped at its 0.1 Beta 1; its old repository is no longer on GitHub, and its
   code was in `legacy/browser/` until 2026-11-05 (in git at the tag `0.1-dev.1`).
 - **Last tag:** `0.1-beta.3`, [0.1 Beta 3](https://github.com/ggbillyjoe3526/airsoft/releases/tag/0.1-beta.3)
-  (2026-11-30), the third Beta build. The owner creates tags.
+  (2026-12-01), the third Beta build. The owner creates tags.
 - **0.1 Beta 1** (tagged 2026-11-16): fixing, balance, performance and polish after Dev 3, then the full pass before
   the tag (BP9: bugs, flicker, light and Woodland's worst stall; balance all in band).
 - **0.1 Beta 2** (tagged 2026-11-24): fixing, balance, performance and polish from the owner's Beta 1 playtest, with
   respawns in Attack / Defend and Plant The Bomb (RS1, owner's playtest) and Subway made public (SW2), then four full
   passes before the tag (BP10 to BP13; balance all in band). Stockade, the dev-only Plant The Bomb field, was removed
   (owner, 2026-11-15).
-- **0.1 Beta 3** (tagged 2026-11-30): Subway's bomb sites moved with its defenders spread out (BS1), aiming while
+- **0.1 Beta 3** (tagged 2026-12-01): Subway's bomb sites moved with its defenders spread out (BS1), aiming while
   running and a Z tap that spots out to 250 m (ZS1), both from the owner's Beta 2 playtest, then the full pass before
   the tag (BP14; Hard waits retuned on Woodland and Subway, balance all in band).
-- **Next: 1.0** (owner, 2026-11-30; perhaps as a release candidate first). No Beta 4. Fixing, balance, performance,
-  stability, UX and polish (`docs/PROCESS.md` › Placing work), from the owner's Beta 3 playtest and
-  `docs/KNOWN_ISSUES.md`.
+- **Next: 1.0 RC 1** (owner, 2026-11-30 and his card 2026-12-01), the first release candidate for 1.0; no Beta 4.
+  Fixing, balance, performance, stability, UX and polish (`docs/PROCESS.md` › Placing work), from the owner's Beta 3
+  playtest and `docs/KNOWN_ISSUES.md`.
 - **0.1 Dev 2** (owner, 2026-10-30; tagged 2026-11-09): basic smoke and flash bombs, thrown by bots too (done: SF1,
   SF2), a full-screen map and a Go there ping (owner, 2026-10-31; done: FM1), then Depot and Woodland redesigned larger
   and dressed (step 28). Depot is the owner's concept 3, an indoor hall (2026-10-31): the map (done: DR1), doors (done:
@@ -57,10 +57,10 @@ in `docs/PROCESS.md`.
   defenders make it safe), with a dev-only field built for it to follow, Stockade (a second, Stacks, was scrapped
   the same day at the owner's word). Then the Dev 3 audit (AUD1, 2026-11-14): the final balance, bug, QA and
   performance passes and a repository sweep, and the owner skipped the playtest step to tag.
-- **The release path** (owner, 2026-10-12): 0.1 Dev builds, 0.1 Beta, then 0.1 (tagged `0.1.0`) opens Early
-  Access to the public.
-  Themed updates follow (Replica, Modes, Maps, Progression and any more), up to 1.0, the full launch. See
-  [Early Access](#early-access-the-themed-updates).
+- **The release path** (owner, 2026-10-12; changed 2026-11-30): 0.1 Dev builds, 0.1 Beta, then 1.0 release candidates
+  and 1.0 (tagged `1.0.0`), the first public release; there is no 0.1 release. 1.0 as the full launch with no Early
+  Access stage is the default reading until the owner answers (his card, 2026-12-01). Themed updates follow 1.0
+  (Replica, Modes, Maps, Progression and any more). See [the themed updates](#after-10-the-themed-updates).
 - **Single player against bots.** There is no multiplayer, ever (owner, 2026-09-30, confirmed 2026-10-03).
 - **How work moves.** Every task goes through the pipeline and the critic, and lands as a pull request into `main`.
   Each pull request says which parts of the playtest guide (`docs/PLAYTEST.md`) to play. The owner's playtest notes set
@@ -175,7 +175,7 @@ at his PC to connect.
 
 | Build | Date | What it brought | Tag |
 |---|---|---|---|
-| [0.1 Beta 3](https://github.com/ggbillyjoe3526/airsoft/releases/tag/0.1-beta.3) | 2026-11-30 | The third Beta build: Subway's bomb sites in the south train and on the north track bed, with defenders spread out; aiming while running; a Z tap that spots out to 250 m by day and about 125 m at night; Hard defenders' waits retuned on Woodland and Subway; one more full pass. | `0.1-beta.3` |
+| [0.1 Beta 3](https://github.com/ggbillyjoe3526/airsoft/releases/tag/0.1-beta.3) | 2026-12-01 | The third Beta build: Subway's bomb sites in the south train and on the north track bed, with defenders spread out; aiming while running; a Z tap that spots out to 250 m by day and about 125 m at night; Hard defenders' waits retuned on Woodland and Subway; one more full pass. | `0.1-beta.3` |
 | [0.1 Beta 2](https://github.com/ggbillyjoe3526/airsoft/releases/tag/0.1-beta.2) | 2026-11-24 | The second Beta build: respawns in Attack / Defend and Plant The Bomb with a wait per field; BBs, sight and Spotted through the gaps in props; bots that spread out, slower Normal aim and personality jobs; Subway public, with a street entrance, curving tunnels, redrawn trains and props and new lift sounds; Woodland's leaves, bark and timber and a faster frame; the Range's firing point and skyline; ALT sprints, Z taps without a stall, action-then-key prompts, a red HIT!; quicker menus and new defaults; one BB on every magazine; the BP10 to BP13 passes | `0.1-beta.2` |
 | [0.1 Beta 1](https://github.com/ggbillyjoe3526/airsoft/releases/tag/0.1-beta.1) | 2026-11-16 | The first Beta build: Depot smaller and busier, Woodland's flags moved, five or six bot routes a field mixed up each round; bots that notice you like a person and flinch at near misses; a Plant The Bomb fuse per field; the order wheel with Spotted and Cover Me; blue highlights and an interface colour; burst indoors, FOV 87 and new volumes; softer shadows, haze in four levels, no flicker; pistols low right; Stockade removed; the BP9 full pass | `0.1-beta.1` |
 | [0.1 Dev 3](https://github.com/ggbillyjoe3526/airsoft/releases/tag/0.1-dev.3) | 2026-11-15 | Plant The Bomb; the Pump Shotgun and the Compact SMG, levels up to 15; climbing onto ledges; Blender models and CC0 materials for every map and the Sunlit Concrete look, with lamp light and an Ultra preset; reworked map layouts; replicas, gear and faces in real materials and rebuilt first-person hands; a physics and a balance pass; more of the owner's recorded sounds; Subway and Stockade (dev only); the Dev 3 audit's fixes | `0.1-dev.3` |
@@ -190,8 +190,8 @@ are listed in its own repository. The versioning policy (what Dev and Beta mean,
 
 The owner's definition (2026-10-01): 0.1 focuses on core gameplay and foundations. Later content builds on those
 foundations. The owner has since pulled more into 0.1: see the browser game's Dev 5 plan and 0.1 Dev 6
-(`legacy/browser/docs/archive/0.1-dev/ROADMAP.md`), and the feature triage below. 0.1 opens Early Access (owner,
-2026-10-12): feature complete, but light on content.
+(`legacy/browser/docs/archive/0.1-dev/ROADMAP.md`), and the feature triage below. 0.1 was to open Early Access
+(owner, 2026-10-12); since 2026-11-30 the Beta builds lead to 1.0 instead (› 1.0: the full launch).
 
 The whole of 0.1 is the browser game's 0.1 as those rulings define it (owner, 2026-10-18): Depot (Elimination,
 Attack / Defend, custom matches), Easy, Normal and Hard (Hard the old Pro, TL1), Woodland (night play, the weapon
@@ -263,35 +263,35 @@ Design work the browser game's Beta left open. It applies to the rebuilt systems
     night games, so the walk-off reads in the dark and nobody shoots a player already out. Woodland is public since
     2026-10-29, so it is the owner's call whether this comes into 0.1.
 
-## 0.1: Early Access opens
+## 1.0: the full launch
 
-The first public release (owner, 2026-10-12): the game is feature complete but light on content, and players get it as
-Early Access. It is named 0.1 and tagged `0.1.0` (owner, 2026-10-18). The owner decides when it is ready. Small
-fixes after it are 0.1.1, 0.1.2 and so on.
+After 0.1 Beta 3 comes 1.0 (owner, 2026-11-30: "the next version will be a 1.0 but I may add RC to it. Not beta 4."),
+first as release candidates, 1.0 RC 1 (tag `1.0-rc.1`; his card, 2026-12-01), RC 2 and on, then 1.0 (tag `1.0.0`)
+when the owner considers the game complete. It is the first public release, in place of 0.1. Whether it is the full
+launch (2026-10-12) with no Early Access stage, the default taken here, or opens Early Access is his open question
+(card, 2026-12-01). Small fixes after it are 1.0.1, 1.0.2 and so on.
 
-## Early Access: the themed updates
+## After 1.0: the themed updates
 
-After 0.1 the game grows through themed updates, each a mini expansion (owner, 2026-10-12):
+After 1.0 the game grows through themed updates, each a mini expansion (owner, 2026-10-12):
 
 | Update | What it adds |
 |---|---|
-| 0.2 · Replica Update | New replicas, attachments and items |
-| 0.3 · Modes Update | New modes and ways to play |
-| 0.4 · Maps Update | New maps and map conditions |
-| 0.5 · Progression Update | Challenges, badges and things to earn |
+| Replica Update | New replicas, attachments and items |
+| Modes Update | New modes and ways to play |
+| Maps Update | New maps and map conditions |
+| Progression Update | Challenges, badges and things to earn |
 | More updates | Any theme the owner wants |
 
-- **The owner picks the order.** Version numbers always go up, so whichever update ships next takes the next number:
-  if the Maps Update comes first, it is 0.2 (2026-10-12). The numbers above are the planned order.
-- **Each update is built like 0.1:** Dev builds, then Beta builds (balance, fixes, QoL, performance), then the release
-  (0.2 Dev 1, 0.2 Beta 1, 0.2).
-- **Early Access is feature complete but light on content.** The updates mostly add content, and a new feature can
-  still come in any update (owner, 2026-10-12).
+- **The owner picks the order.** Version numbers always go up, so whichever update ships next takes the next number
+  (2026-10-12); the numbers after 1.0 are his to set (they were planned as 0.2 to 0.5 before 1.0 came first).
+- **Each update is built like 0.1:** Dev builds, then Beta builds (balance, fixes, QoL, performance), then the release.
+- **The updates mostly add content,** and a new feature can still come in any update (owner, 2026-10-12).
 - **Every later feature has a place** (feature triage, owner, 2026-10-05): none is dropped by being left unplaced.
   "From 0.1 Dev 6" marks the content moved out of the browser game's 0.1 Dev 6 on 2026-10-12.
 - **No real brand names or trademarked designs, ever** (CLAUDE.md §4).
 
-### 0.2 · Replica Update: replicas, attachments and items
+### Replica Update: replicas, attachments and items
 
 - **The spring sniper rifle** moved into 0.1 Dev 2 (owner, 2026-11-02: SN1), and the **variable scope** with it (SN2).
 - **A holographic sight** (from 0.1 Dev 6; Dev 4 note 5).
@@ -329,7 +329,7 @@ After 0.1 the game grows through themed updates, each a mini expansion (owner, 2
 | GBBRs | Gas blowback kick; the bolt locks back on empty; small gas mags that run out fast | Later |
 | LMGs | Huge box mags; slow to move and aim; covering fire; a bipod | Later |
 
-### 0.3 · Modes Update: new modes and ways to play
+### Modes Update: new modes and ways to play
 
 Deferred until later (owner, 2026-11-07): not started in the 0.1 Dev builds.
 
@@ -357,7 +357,7 @@ Deferred until later (owner, 2026-11-07): not started in the 0.1 Dev builds.
 - **Capture the Flag** (maybe). Each team grabs the other's flag and carries it home; a carrier who is hit drops it.
   Needs bots that carry, chase and return flags.
 
-### 0.4 · Maps Update: new maps and map conditions
+### Maps Update: new maps and map conditions
 
 - **New fields** (maybe). Each is built to the field checklist: an abandoned hospital (multi-floor CQB), a trench line
   with forts and a quarry (elevation) first (owner, 2026-10-04); from the wider list, a CQB warehouse, urban streets, an
@@ -377,7 +377,7 @@ Deferred until later (owner, 2026-11-07): not started in the 0.1 Dev builds.
 - **Ground cover on terrain maps** (M33i plan): tufts of grass, ferns and leaf piles scattered from the map's ground
   grid, as instanced cards on Medium and up. Needs a cheaper figure or a culled instance pass first.
 
-### 0.5 · Progression Update: things to earn
+### Progression Update: things to earn
 
 - **Challenges and badges** (the owner's example for this update). Tasks that give XP ("win a round in under
   45 s", "3 hits with the pistol", "win on Hard") and a badge list kept in the save, like Counter-Strike: Condition
@@ -401,10 +401,6 @@ These land in whichever update the owner likes:
   at 1080p on a laptop.
 - **Hand signals and more team calls,** with bots that act on them. Three orders and their wheel (M22, M23), pings and
   asking for a magazine are part of 0.1.
-
-## 1.0: the full launch
-
-When the owner considers the game complete: Early Access ends and the game is ready for everyone (owner, 2026-10-12).
 
 ## Parked ideas
 
