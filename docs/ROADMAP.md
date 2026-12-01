@@ -58,9 +58,9 @@ in `docs/PROCESS.md`.
   the same day at the owner's word). Then the Dev 3 audit (AUD1, 2026-11-14): the final balance, bug, QA and
   performance passes and a repository sweep, and the owner skipped the playtest step to tag.
 - **The release path** (owner, 2026-10-12; changed 2026-11-30): 0.1 Dev builds, 0.1 Beta, then 1.0 release candidates
-  and 1.0 (tagged `1.0.0`), the first public release; there is no 0.1 release. 1.0 as the full launch with no Early
-  Access stage is the default reading until the owner answers (his card, 2026-12-01). Themed updates follow 1.0
-  (Replica, Modes, Maps, Progression and any more). See [the themed updates](#after-10-the-themed-updates).
+  and 1.0 (tagged `1.0.0`), the first public release and the full launch, with no 0.1 release and no Early Access stage
+  (his card, 2026-12-01). Themed updates follow 1.0 (Replica, Modes, Maps, Progression and any more). See [the themed
+  updates](#after-10-the-themed-updates).
 - **Single player against bots.** There is no multiplayer, ever (owner, 2026-09-30, confirmed 2026-10-03).
 - **How work moves.** Every task goes through the pipeline and the critic, and lands as a pull request into `main`.
   Each pull request says which parts of the playtest guide (`docs/PLAYTEST.md`) to play. The owner's playtest notes set
@@ -266,10 +266,10 @@ Design work the browser game's Beta left open. It applies to the rebuilt systems
 ## 1.0: the full launch
 
 After 0.1 Beta 3 comes 1.0 (owner, 2026-11-30: "the next version will be a 1.0 but I may add RC to it. Not beta 4."),
-first as release candidates, 1.0 RC 1 (tag `1.0-rc.1`; his card, 2026-12-01), RC 2 and on, then 1.0 (tag `1.0.0`)
-when the owner considers the game complete. It is the first public release, in place of 0.1. Whether it is the full
-launch (2026-10-12) with no Early Access stage, the default taken here, or opens Early Access is his open question
-(card, 2026-12-01). Small fixes after it are 1.0.1, 1.0.2 and so on.
+first as release candidates, 1.0 RC 1 (tag `1.0-rc.1`; his card, 2026-12-01), RC 2 and on, then 1.0 (tag `1.0.0`) when
+the owner considers the game complete. It is the first public release, in place of 0.1, and the full launch
+(2026-10-12), with no Early Access stage (his card, 2026-12-01: "1.0 is the full launch"). Small fixes after it are
+1.0.1, 1.0.2 and so on.
 
 ## After 1.0: the themed updates
 

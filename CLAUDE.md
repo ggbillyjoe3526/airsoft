@@ -86,9 +86,8 @@ pass: `docs/PROCESS.md` (grep the heading you need). The rules every session kee
 - **Versions restart at 0.1 Dev 1 (owner, 2026-10-18)** in the browser game's format: "0.1 Dev 1", "0.1 Beta 1", "1.0 RC
   1" (no "v"); tags `0.1-dev.1`, `0.1-beta.1`, `1.0-rc.1`, `1.0.0`. The sequence is Dev 1, Dev 2 … then Beta 1 to Beta
   3, then 1.0 RC 1, RC 2 … then 1.0 (tagged `1.0.0`): no 0.1 release and no Beta 4 (owner, 2026-11-30 and 2026-12-01).
-  Whether 1.0 is the full launch or opens Early Access is the owner's open question (`docs/DECISIONS.md` › Versions);
-  themed updates (Replica, Modes, Maps, Progression) follow. The browser game's own 0.1 Dev 1 to 0.1 Beta 1 are history
-  in the old repository.
+  1.0 is the full launch, with no Early Access stage (owner's card, 2026-12-01); themed updates (Replica, Modes, Maps,
+  Progression) follow. The browser game's own 0.1 Dev 1 to 0.1 Beta 1 are history in the old repository.
 - **The owner creates tags.** Don't create, rename or move them. After he tags, the release checklist is due in the
   next pull request.
 - **Never push to `main`.** Every change is a pull request from a new branch made from the latest `main`. Every pull
