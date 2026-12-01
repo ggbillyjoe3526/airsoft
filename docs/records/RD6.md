@@ -56,3 +56,12 @@ second pull request is `docs/PROCESS.md` › Releases, steps 4 to 6, plus the ne
   the three records that pointed at a moved heading (SQ1, TQ1, TQ2) name the archive file. PLAYTEST is still 112 KB:
   what stays is the standing checks per system, live. `docs/DECISIONS.md` (187 KB) waits on task DA1 as before;
   `docs/KNOWN_ISSUES.md` (54 KB) was swept by BP14 and holds open issues; `docs/ASSETS.md` is the live asset list.
+- **Reviews (this second pull request):** QA Pass (three tests: `version.gd` against `tools/version.sh` on 17 forms,
+  the Windows number rising Dev, Beta, RC, release, and a Beta 3 save loading in RC 1); performance Pass (version
+  calls only at boot, run start, Settings › About, the bug report and save load).
+
+| Attempt | Critic | What it asked |
+|---|---|---|
+| 1 | 7/8 Retry | The note named a title screen there isn't; a PLAYTEST link to a renamed ROADMAP heading; Early Access written as his ruling; the wiki's 1.0 section after the updates; long lines |
+| 2 | 7/8 Retry | "Full launch" still in the changelog note (it feeds the wiki's Patch Notes); three new lines over 120 columns |
+| 3 | on this head | |

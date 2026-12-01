@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The version, in every form the release needs, from a name ("0.1 Dev 1", "0.1 Beta 2", "1.0 RC 1", "0.1", "0.1.1") or a
-# tag ("0.1-dev.1", "0.1-beta.2", "1.0-rc.1", "0.1.0", "0.1.1"). docs/PROCESS.md › Versioning has the scheme; game/core/version.gd is
-# the same rule inside the game. Prints one per line:
+# tag ("0.1-dev.1", "0.1-beta.2", "1.0-rc.1", "0.1.0", "0.1.1"). docs/PROCESS.md › Versioning has the scheme;
+# game/core/version.gd is the same rule inside the game. Prints one per line:
 #   name=0.1 Dev 1     what players see (title screen, installer, release title "Airsoft 0.1 Dev 1")
 #   tag=0.1-dev.1      the owner's git tag, also used in the download file names
 #   number=0.1.0.1     Windows version number: four numbers that always go up (third: Dev 0, Beta 1, RC 2, release 3)

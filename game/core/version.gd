@@ -41,7 +41,8 @@ static func name_for(tag: String) -> String:
 
 
 ## Whether version name `a` is a later build than `b`: "0.1 Dev 2" after "0.1 Dev 1", any Beta after every Dev, any RC
-## after every Beta, the release ("0.1") after its RCs, "0.1.1" after "0.1". False when either isn't a version name (nothing is known).
+## after every Beta, the release ("0.1") after its RCs, "0.1.1" after "0.1". False when either isn't a version name
+## (nothing is known).
 static func newer(a: String, b: String) -> bool:
 	var ka := _order(a)
 	var kb := _order(b)

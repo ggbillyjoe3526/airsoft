@@ -57,10 +57,10 @@ in `docs/PROCESS.md`.
   defenders make it safe), with a dev-only field built for it to follow, Stockade (a second, Stacks, was scrapped
   the same day at the owner's word). Then the Dev 3 audit (AUD1, 2026-11-14): the final balance, bug, QA and
   performance passes and a repository sweep, and the owner skipped the playtest step to tag.
-- **The release path** (owner, 2026-10-12; changed 2026-11-30): 0.1 Dev builds, 0.1 Beta, then 1.0 release
-  candidates and 1.0 (tagged `1.0.0`), the first public release; there is no 0.1 release. 1.0 as the full launch with
-  no Early Access stage is the default reading until the owner answers (his card, 2026-12-01). Themed updates follow 1.0 (Replica, Modes, Maps, Progression and any more). See
-  [the themed updates](#after-10-the-themed-updates).
+- **The release path** (owner, 2026-10-12; changed 2026-11-30): 0.1 Dev builds, 0.1 Beta, then 1.0 release candidates
+  and 1.0 (tagged `1.0.0`), the first public release; there is no 0.1 release. 1.0 as the full launch with no Early
+  Access stage is the default reading until the owner answers (his card, 2026-12-01). Themed updates follow 1.0
+  (Replica, Modes, Maps, Progression and any more). See [the themed updates](#after-10-the-themed-updates).
 - **Single player against bots.** There is no multiplayer, ever (owner, 2026-09-30, confirmed 2026-10-03).
 - **How work moves.** Every task goes through the pipeline and the critic, and lands as a pull request into `main`.
   Each pull request says which parts of the playtest guide (`docs/PLAYTEST.md`) to play. The owner's playtest notes set
