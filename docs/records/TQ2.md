@@ -73,4 +73,4 @@ for example). And can you add adverts/posters to the signs above the windows ins
 ## Left for the owner
 
 - The orange's vividness and the street's daylight on his card: N50 and N51 in the owner's checklist and
-  docs/PLAYTEST.md's "Subway's street entrance" and "Subway's train rails and adverts".
+  docs/archive/0.1-beta/PLAYTEST-beta2.md's "Subway's street entrance" and "Subway's train rails and adverts".

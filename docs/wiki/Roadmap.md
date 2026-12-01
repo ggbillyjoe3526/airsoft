@@ -5,10 +5,10 @@ played and tested. What has already arrived is in the [Patch Notes](Patch-Notes)
 
 Airsoft is single player against bots, and stays that way: there is no multiplayer planned, ever.
 
-## The road to 0.1
+## The road to 1.0
 
 The game is built in **Dev** builds (0.1 Dev 1, Dev 2 and on), then **Beta** builds for balance, fixes and polish,
-then **0.1**, which opens **Early Access**. Each build is posted on the
+then **release candidates** (1.0 RC 1 and on), then **1.0**, the full launch. Each build is posted on the
 [Releases page](https://github.com/ggbillyjoe3526/airsoft/releases) with its patch notes. <!-- wiki:latest -->
 
 ### Built
@@ -27,12 +27,12 @@ The rest of this wiki describes all of it.
 
 ### Next
 
-- **The next build:** fixes, balance, speed and polish from the playtests of 0.1 Beta 3. The Beta builds add no new
-  systems; they lead up to 0.1 and Early Access.
+- **1.0 RC 1:** fixes, balance, speed and polish from the playtests of 0.1 Beta 3. The release candidates add no new
+  systems; they lead up to 1.0.
 
-## Early Access: the themed updates
+## After 1.0: the themed updates
 
-After 0.1 the game grows through themed updates, each a small expansion built like 0.1, in Dev and Beta builds. The
+After 1.0 the game grows through themed updates, each a small expansion built like 0.1, in Dev and Beta builds. The
 order is still open: whichever comes first takes the next number.
 
 ### Replica Update
@@ -68,4 +68,4 @@ order is still open: whichever comes first takes the next number.
 
 ## 1.0
 
-When the game is complete, Early Access ends and Airsoft is ready for everyone.
+When the game is complete, Airsoft is ready for everyone: the release candidates end and 1.0 comes out.

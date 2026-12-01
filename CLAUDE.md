@@ -83,10 +83,11 @@ The browser game's tuned rules are the starting point. Its code, tests and docs 
 The plan and build status: `docs/ROADMAP.md`. Versioning, branches, pull requests, the release checklist and the bug
 pass: `docs/PROCESS.md` (grep the heading you need). The rules every session keeps:
 
-- **Versions restart at 0.1 Dev 1 (owner, 2026-10-18)** in the browser game's format: "0.1 Dev 1", "0.1 Beta 1" (no
-  "v"); tags `0.1-dev.1`, `0.1-beta.1`, `0.1.0`. The sequence is Dev 1, Dev 2 … then Beta 1, Beta 2 … then 0.1
-  (tagged `0.1.0`), which opens Early Access (owner, 2026-10-18); themed updates (Replica, Modes, Maps, Progression)
-  follow up to 1.0. The browser game's own 0.1 Dev 1 to 0.1 Beta 1 are history in the old repository.
+- **Versions restart at 0.1 Dev 1 (owner, 2026-10-18)** in the browser game's format: "0.1 Dev 1", "0.1 Beta 1",
+  "1.0 RC 1" (no "v"); tags `0.1-dev.1`, `0.1-beta.1`, `1.0-rc.1`, `1.0.0`. The sequence is Dev 1, Dev 2 … then
+  Beta 1 to Beta 3, then 1.0 RC 1, RC 2 … then 1.0 (tagged `1.0.0`), the full launch: no 0.1 release, no Beta 4 and
+  no Early Access stage (owner, 2026-11-30 and 2026-12-01). Themed updates (Replica, Modes, Maps, Progression) follow
+  1.0. The browser game's own 0.1 Dev 1 to 0.1 Beta 1 are history in the old repository.
 - **The owner creates tags.** Don't create, rename or move them. After he tags, the release checklist is due in the
   next pull request.
 - **Never push to `main`.** Every change is a pull request from a new branch made from the latest `main`. Every pull

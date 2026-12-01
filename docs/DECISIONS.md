@@ -105,6 +105,12 @@ binds; the rest goes in the task's record. When this file nears 50 KB, move supe
 
 ## Versions, releases and branches
 
+- **After 0.1 Beta 3 comes 1.0, first as 1.0 RC 1 (owner, 2026-11-30 and 2026-12-01).** "There will be no Beta 4.
+  … the next version will be a 1.0 but I may add RC to it. Not beta 4." His card (2026-12-01) picked "1.0 RC 1", tag
+  `1.0-rc.1`. This replaces the 0.1 release and its Early Access stage (2026-10-12 and 2026-10-18 below): 1.0 is the
+  first public release and the full launch. Release candidates are pre-releases like Betas; their Windows number has
+  stage 2, between Beta (1) and the release (3) (`tools/version.sh`). Taken as the default reading, to change with
+  his word: the themed updates follow 1.0, their numbers his to set.
 - **0.1 Dev 3 builds the map models; the Modes Update waits (owner, 2026-11-07).** "Depot and practice range models
   are Dev 3. Potentially also Woodlands map models", and "modes update is deferred until later". The league and cup
   idea (`docs/IDEAS.md`) is noted for Dev 3 but is not built until he says.

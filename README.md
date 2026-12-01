@@ -14,7 +14,7 @@ every merge (`docs/wiki/README.md`).
 
 ## Status
 
-**[0.1 Beta 3](https://github.com/ggbillyjoe3526/airsoft/releases/tag/0.1-beta.3) is out (2026-11-30), the third Beta
+**[0.1 Beta 3](https://github.com/ggbillyjoe3526/airsoft/releases/tag/0.1-beta.3) is out (2026-12-01), the third Beta
 build.** The plan is `docs/ROADMAP.md`; what is happening now is `docs/HANDOFF.md`.
 
 **What's in 0.1 Beta 3:** no new systems, but fixes and balance from playtesting Beta 2 and one more full pass of the

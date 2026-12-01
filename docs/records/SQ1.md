@@ -59,5 +59,5 @@ model's bounds, collision and the layout, Subway's orange (#c0652f) and no team 
 
 - The help point's crimson reads a dark maroon in game; a true red needs a prop colour exception (his call), and the
   skip wagon keeps its stubby 2 x 2.7 m block (a longer, lower box would change the layout).
-- The look on his card and Low's frame time in the hall: N49 in the owner's checklist and docs/PLAYTEST.md's
+- The look on his card and Low's frame time in the hall: N49 in the owner's checklist and docs/archive/0.1-beta/PLAYTEST-beta2.md's
   "Subway's station props up close".
