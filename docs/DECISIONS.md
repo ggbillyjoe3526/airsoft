@@ -105,13 +105,14 @@ binds; the rest goes in the task's record. When this file nears 50 KB, move supe
 
 ## Versions, releases and branches
 
-- **After 0.1 Beta 3 comes 1.0, first as 1.0 RC 1, and 1.0 is the full launch (owner, 2026-11-30 and 2026-12-01).**
-  "There will be no Beta 4. … the next version will be a 1.0 but I may add RC to it. Not beta 4." His card (2026-12-01)
-  picked "1.0 RC 1", tag `1.0-rc.1`. This replaces the 0.1 release (2026-10-12 and 2026-10-18 below): 1.0 is the first
-  public release. Release candidates are pre-releases like Betas; their Windows number has stage 2, between Beta (1) and
-  the release (3) (`tools/version.sh`). **1.0 is the full launch, with no Early Access stage** (his card, 2026-12-01:
-  "Is 1.0 the full launch, or does 1.0 open Early Access?", answered "1.0 is the full launch"). The themed updates
-  follow 1.0, their numbers his to set.
+- **After 0.1 Beta 3 comes 0.1, the same game, not an RC (owner, 2026-12-02).** "I made a mistake. The next version is
+  "0.1" not "1.0". Begin working on releasing "0.1". This is not an RC. "0.1" is exact same as 0.1 Beta 3." This
+  replaces his 1.0 RC 1 card (2026-12-01) and restores the 2026-10-12 and 2026-10-18 plan below: 0.1 (tag `0.1.0`) is
+  the first public release, the themed updates follow, and 1.0 is the full launch (his card, 2026-12-01: "1.0 is the
+  full launch"). **0.1 is a plain release with no Early Access label** (his card, 2026-12-02: "Does 0.1 open Early
+  Access, as the original plan had?", answered "No, 0.1 is a plain release"), in place of 2026-10-12's "0.1 opens Early
+  Access" below. There is no Beta 4. `tools/version.sh` keeps reading RC names (stage 2 of the Windows number, between
+  Beta 1 and the release 3), unused unless he names one; 0.1's Windows number is 0.1.3.0.
 - **0.1 Dev 3 builds the map models; the Modes Update waits (owner, 2026-11-07).** "Depot and practice range models
   are Dev 3. Potentially also Woodlands map models", and "modes update is deferred until later". The league and cup
   idea (`docs/IDEAS.md`) is noted for Dev 3 but is not built until he says.

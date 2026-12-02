@@ -9,6 +9,14 @@ Don't edit this file for a change: add a note to `changelog.d/` instead (its `RE
 
 The browser game's changelog is `legacy/browser/docs/CHANGELOG.md`.
 
+## 0.1 (2026-12-02)
+
+### Highlights
+- 0.1 is the first public release of Airsoft.
+- It is the same game as 0.1 Beta 3: nothing changed in play, and your saves and settings from the Beta builds carry on.
+- Settings › About names the build 0.1.
+- What the Dev and Beta builds brought is in their own release notes.
+
 ## 0.1 Beta 3 (2026-11-30)
 
 ### Highlights

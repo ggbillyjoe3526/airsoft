@@ -1,0 +1,34 @@
+# RD7 · The 0.1 release: the same game as 0.1 Beta 3
+
+**Review:** `project.godot` changes (config), so the three review agents run (CLAUDE.md §6); the rest is docs. See the
+pull request's Review line.
+
+## Decisions
+
+- **The owner's word** (2026-12-02): "I made a mistake. The next version is "0.1" not "1.0". Begin working on
+  releasing "0.1". This is not an RC. "0.1" is exact same as 0.1 Beta 3." It replaces his 1.0 RC 1 card (2026-12-01)
+  that #422 and #423 wrote into the docs.
+- **No Early Access label** (his card, 2026-12-02: "Does 0.1 open Early Access, as the original plan had?", answered
+  "No, 0.1 is a plain release"). The rest of the 2026-10-12 plan comes back: themed updates after 0.1 (planned as 0.2
+  to 0.5, the next shipped takes the next number), then 1.0, the full launch (his card, 2026-12-01).
+- **`config/version` reads "0.1"**, so a source run and the tagged build both name it. `tools/version.sh`: name 0.1,
+  tag `0.1.0`, Windows number 0.1.3.0 (above 0.1 Beta 3's 0.1.1.3), not a pre-release.
+- **No gameplay change.** Since the `0.1-beta.3` tag (566164f) `main` changed only docs, the version name and the
+  version reader's RC stage (#422, #423). The RC stage in `tools/version.sh` and `game/core/version.gd`, and its tests,
+  stay: they are correct, cost nothing and only read names; no build uses an RC unless the owner names one. The
+  KNOWN_ISSUES Save row about Beta 3 not reading "1.0 RC 1" goes, since no RC build will ship.
+- **The plan docs** go back to their wording at 566164f where #422 and #423 changed them (CLAUDE.md §6,
+  `docs/PROCESS.md` › The stages and The order, `docs/ROADMAP.md`'s release path, What 0.1 is, the 0.1 section, the
+  themed updates with their 0.2 to 0.5 numbers and 1.0, the wiki's Roadmap and Development), with Early Access taken
+  out and 0.1 named as Beta 3's game. The renamed headings are "0.1: the first public release" and "After 0.1: the
+  themed updates"; the links to them are fixed, and PLAYTEST's Extraction link names "0.3 · Modes Update" again.
+- **The notes:** `changelog.d/release-candidate-name.md` (1.0 RC 1 is next) is deleted unreleased, since no RC came. A
+  four-line Highlights note was folded by `tools/changelog.sh release` into `CHANGELOG.md` › 0.1 (2026-12-02): the
+  first public release, the same game as 0.1 Beta 3, saves and settings carry on, Settings › About names it. Copy:
+  `/mnt/project-files/release/0.1-release-notes.md`.
+- **The status docs** (README, ROADMAP's Where we are and Builds table, HANDOFF, the wiki's Getting Started file
+  names) name 0.1 and `0.1.0` before the tag, as RD4 to RD6 did; the post-tag pull request fixes the date if it differs.
+- **The owner's checklist** is now `/mnt/project-files/playtest/0.1-checklist.md`: `1.0-rc1-checklist.md` carried
+  word for word with its header renamed (54 open, new checks from N73); the RC list is marked replaced.
+- **After the tag:** the post-tag pull request sets `config/version` to the next build the owner names (0.1.1 for
+  fixes, or a themed update's first Dev build), checks the release's three downloads and runs the archive check.
