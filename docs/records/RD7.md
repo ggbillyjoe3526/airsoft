@@ -30,5 +30,8 @@ pull request's Review line.
   names) name 0.1 and `0.1.0` before the tag, as RD4 to RD6 did; the post-tag pull request fixes the date if it differs.
 - **The owner's checklist** is now `/mnt/project-files/playtest/0.1-checklist.md`: `1.0-rc1-checklist.md` carried
   word for word with its header renamed (54 open, new checks from N73); the RC list is marked replaced.
+- **No new test.** QA (Pass) added one for a Beta 3 save loading in 0.1; it passed with the old "1.0 RC 1" name too,
+  so it could not fail without this change, and `test_newer_orders_builds` (0.1 after its Betas) and the RC save test
+  already cover it. It was taken out; the version tests and the files that read the version pass (230 tests).
 - **After the tag:** the post-tag pull request sets `config/version` to the next build the owner names (0.1.1 for
   fixes, or a themed update's first Dev build), checks the release's three downloads and runs the archive check.
