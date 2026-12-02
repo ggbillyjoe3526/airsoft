@@ -35,13 +35,14 @@ replays the same match.
 
 ## Play these first
 
-What to play in the build in your hands: your checklist of open checks is `/mnt/project-files/playtest/0.1-checklist.md`
-in the project's shared files (it replaced `1.0-rc1-checklist.md` on 2026-12-02, when 0.1 took the place of 1.0 RC 1;
-0.1 Beta 3's is `0.1-beta3-checklist.md`, 0.1 Beta 2's `0.1-beta2-checklist.md`, 0.1 Beta 1's `0.1-beta1-checklist.md`,
-0.1 Dev 3's `0.1-dev3-checklist.md`, 0.1 Dev 2's `0.1-dev2-checklist.md`, 0.1 Dev 1's `0.1-dev1-checklist.md`), and each
-pull request names its sections here. On 2026-11-15 the Beta 1 list's 120 checks were cleared without play where they
-could be and the list rewritten to the 22 that need the owner; `docs/records/BC1.md` gives each old check's outcome. For
-the core slice: [Movement](#movement), [Shooting and reloads](#shooting-and-reloads), [BBs](#bbs), [Players and
+What to play in the build in your hands: your checklist of open checks is
+`/mnt/project-files/playtest/0.1.1-checklist.md` in the project's shared files (0.1's is `0.1-checklist.md`, which
+replaced `1.0-rc1-checklist.md` on 2026-12-02, when 0.1 took the place of 1.0 RC 1; 0.1 Beta 3's is
+`0.1-beta3-checklist.md`, 0.1 Beta 2's `0.1-beta2-checklist.md`, 0.1 Beta 1's `0.1-beta1-checklist.md`, 0.1 Dev 3's
+`0.1-dev3-checklist.md`, 0.1 Dev 2's `0.1-dev2-checklist.md`, 0.1 Dev 1's `0.1-dev1-checklist.md`), and each pull
+request names its sections here. On 2026-11-15 the Beta 1 list's 120 checks were cleared without play where they could
+be and the list rewritten to the 22 that need the owner; `docs/records/BC1.md` gives each old check's outcome. For the
+core slice: [Movement](#movement), [Shooting and reloads](#shooting-and-reloads), [BBs](#bbs), [Players and
 replicas](#players-and-replicas), [Rounds and matches](#rounds-and-matches), [Depot](#depot), [Bots](#bots) and [Builds
 and the desktop](#builds-and-the-desktop).
 
@@ -1278,16 +1279,6 @@ Bugs the browser game had and fixed; a bug pass checks the rebuild doesn't bring
 - [ ] **Customise › Muzzle** with nothing fitted reads "Bots hear your shots from 22 m."; with a silencer "… from 11 m
   (22 m without a silencer)."
 - [ ] **New game at 1920×1080 and 2560×1440:** "Elimination" stays inside its card.
-
-## Aim while running, and Z on any enemy you see (ZS1)
-
-- [ ] **Right click while running.** Run forward holding Alt, then hold right click; let go with Alt still held. Then
-  set Aim to toggle and do the same with two clicks. Pass: the sight comes up at once and you walk while it is up; let
-  go (or toggled off) you run on without pressing Alt again; Alt pressed again while toggled lowers the sight.
-- [ ] **Z at night and on legs.** Woodland at night, Elimination: tap Z with the crosshair on a bot 20 to 60 m off in
-  the dark under the trees; then on a bot's legs showing under a fence or a log, and on a bot's legs from 3 m. Pass:
-  one tap puts the yellow arrow over each, every time, and on a bot framed in the crosshair just off its middle; a bot
-  in thick smoke is not spotted.
 
 ## Reporting what you find
 

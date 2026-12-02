@@ -35,3 +35,31 @@ pull request's Review line.
   already cover it. It was taken out; the version tests and the files that read the version pass (230 tests).
 - **After the tag:** the post-tag pull request sets `config/version` to the next build the owner names (0.1.1 for
   fixes, or a themed update's first Dev build), checks the release's three downloads and runs the archive check.
+
+## After the tag (2026-12-02)
+
+The owner published `0.1.0` on d8820e4 on 2026-12-02 at about 14:43 UTC and named the next build 0.1.1 on his card
+("Name the next build after 0.1?", answered "0.1.1 (fixes)"). This second pull request is `docs/PROCESS.md` ›
+Releases, steps 4 to 6:
+
+- **`config/version` reads "0.1.1"** (step 4): `tools/version.sh` gives tag `0.1.1`, Windows number 0.1.3.1 (above
+  0.1's 0.1.3.0), not a pre-release. It touches `project.godot`, so the three review agents run. The ruling is in
+  `docs/DECISIONS.md` › Versions; ROADMAP, HANDOFF and the wiki's Roadmap name 0.1.1 next. The tag date (2026-12-02)
+  matched what the first pull request wrote, so the status lines stand.
+- **The release itself** (step 5): Release run 46905902396 on `0.1.0` passed (all four jobs). The release "Airsoft
+  0.1" (published 2026-12-02 14:43 UTC) is not a pre-release and is the repository's latest, with
+  `Airsoft-0.1.0-Windows-Setup.exe` (133 MB), `Airsoft-0.1.0-Windows-Portable.zip` (155 MB) and
+  `Airsoft-0.1.0-Linux.zip` (146 MB), and its notes are `CHANGELOG.md` › 0.1. The installed Windows game played the
+  smoke match (`[smoke] ok frames=4798`) and its log names "Airsoft 0.1" (the workflow's title check, installer number
+  0.1.3.0), then uninstalled cleanly.
+- **The archive check** (step 6): PLAYTEST's last own task list from Beta 3 (ZS1) moved word for word to
+  `docs/archive/0.1-beta/PLAYTEST-beta3.md`, named in `docs/archive/README.md`. `docs/DECISIONS.md` (188 KB) stays task
+  DA1's; KNOWN_ISSUES (54 KB) is all open rows; ASSETS (82 KB) is the register of every shipped external asset
+  (CLAUDE.md §4), all live.
+- **The owner's checklist** is carried word for word to `/mnt/project-files/playtest/0.1.1-checklist.md` (54 open, new
+  checks from N73); the 0.1 list is marked closed.
+- **Changelog note:** `changelog.d/next-build-0-1-1.md` (the changelog agent), written as 0.1.1's own release notes.
+
+| Attempt | Verdict | What it asked |
+|---|---|---|
+| 1 | 6/8 Retry | The release run's result recorded before it finished; the changelog note in dev-status voice |
