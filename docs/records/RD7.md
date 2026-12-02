@@ -35,3 +35,22 @@ pull request's Review line.
   already cover it. It was taken out; the version tests and the files that read the version pass (230 tests).
 - **After the tag:** the post-tag pull request sets `config/version` to the next build the owner names (0.1.1 for
   fixes, or a themed update's first Dev build), checks the release's three downloads and runs the archive check.
+
+## After the tag (2026-12-02)
+
+The owner published `0.1.0` on d8820e4 on 2026-12-02 at about 14:43 UTC and named the next build 0.1.1 on his card
+("Name the next build after 0.1?", answered "0.1.1 (fixes)"). This second pull request is `docs/PROCESS.md` ›
+Releases, steps 4 to 6:
+
+- **`config/version` reads "0.1.1"** (step 4): `tools/version.sh` gives tag `0.1.1`, Windows number 0.1.3.1 (above
+  0.1's 0.1.3.0), not a pre-release. It touches `project.godot`, so the three review agents run. The ruling is in
+  `docs/DECISIONS.md` › Versions; ROADMAP, HANDOFF and the wiki's Roadmap name 0.1.1 next. The tag date (2026-12-02)
+  matched what the first pull request wrote, so the status lines stand.
+- **The release itself** (step 5): the Release run on `0.1.0` is checked in the pull request's description (the three
+  downloads, not a pre-release).
+- **The archive check** (step 6): PLAYTEST's last own task list from Beta 3 (ZS1) moved word for word to
+  `docs/archive/0.1-beta/PLAYTEST-beta3.md`, named in `docs/archive/README.md`. `docs/DECISIONS.md` (188 KB) stays task
+  DA1's; KNOWN_ISSUES (54 KB) is all open rows.
+- **The owner's checklist** is carried word for word to `/mnt/project-files/playtest/0.1.1-checklist.md` (54 open, new
+  checks from N73); the 0.1 list is marked closed.
+- **Changelog note:** `changelog.d/next-build-0-1-1.md` (the changelog agent).

@@ -105,6 +105,8 @@ binds; the rest goes in the task's record. When this file nears 50 KB, move supe
 
 ## Versions, releases and branches
 
+- **After 0.1 comes 0.1.1 (owner's card, 2026-12-02).** "Name the next build after 0.1?", answered "0.1.1 (fixes)":
+  fixes, balance, performance and polish from his playtests, tagged `0.1.1`.
 - **After 0.1 Beta 3 comes 0.1, the same game, not an RC (owner, 2026-12-02).** "I made a mistake. The next version is
   "0.1" not "1.0". Begin working on releasing "0.1". This is not an RC. "0.1" is exact same as 0.1 Beta 3." This
   replaces his 1.0 RC 1 card (2026-12-01) and restores the 2026-10-12 and 2026-10-18 plan below: 0.1 (tag `0.1.0`) is

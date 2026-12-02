@@ -27,7 +27,7 @@ The rest of this wiki describes all of it.
 
 ### Next
 
-- **After 0.1:** fixes, balance, speed and polish from playing 0.1, then the themed updates below.
+- **0.1.1:** fixes, balance, speed and polish from playing 0.1. The themed updates below follow.
 
 ## After 0.1: the themed updates
 

@@ -23,8 +23,8 @@ in `docs/PROCESS.md`.
 - **0.1** (tagged 2026-12-02): the same game as 0.1 Beta 3, released as 0.1 with no release candidate and no Beta 4
   (owner, 2026-12-02, in place of his 1.0 RC 1 card of 2026-12-01). It is a plain public release with no Early Access
   label (his card, 2026-12-02; › 0.1: the first public release).
-- **Next: the build after 0.1** (the owner names it: 0.1.1 for fixes, or a themed update's first Dev build), from the
-  owner's playtests and `docs/KNOWN_ISSUES.md`.
+- **Next: 0.1.1** (the owner's card, 2026-12-02), small fixes after 0.1: fixing, balance, performance, stability, UX
+  and polish (`docs/PROCESS.md` › Placing work), from the owner's playtests and `docs/KNOWN_ISSUES.md`.
 - **0.1 Dev 2** (owner, 2026-10-30; tagged 2026-11-09): basic smoke and flash bombs, thrown by bots too (done: SF1,
   SF2), a full-screen map and a Go there ping (owner, 2026-10-31; done: FM1), then Depot and Woodland redesigned larger
   and dressed (step 28). Depot is the owner's concept 3, an indoor hall (2026-10-31): the map (done: DR1), doors (done:
