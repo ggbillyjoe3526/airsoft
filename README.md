@@ -14,33 +14,34 @@ every merge (`docs/wiki/README.md`).
 
 ## Status
 
-**[0.1 Beta 3](https://github.com/ggbillyjoe3526/airsoft/releases/tag/0.1-beta.3) is out (2026-12-01), the third Beta
-build.** The plan is `docs/ROADMAP.md`; what is happening now is `docs/HANDOFF.md`.
+**[0.1](https://github.com/ggbillyjoe3526/airsoft/releases/tag/0.1.0) is out (2026-12-02), the first public release.**
+It is the same game as 0.1 Beta 3, the last Beta build. The plan is `docs/ROADMAP.md`; what is happening now is
+`docs/HANDOFF.md`.
 
-**What's in 0.1 Beta 3:** no new systems, but fixes and balance from playtesting Beta 2 and one more full pass of the
-whole game: Subway's bomb sites moved into the south train and down onto the north track bed, with defenders spread
-out to posts round both; aiming while you run (Alt and right click); a Z tap that spots any enemy under the crosshair,
-out to 250 m by day and about 125 m at night; and defenders' waits against Hard bots retuned on Woodland and Subway.
-Its full notes are `CHANGELOG.md` › 0.1 Beta 3.
+**What's in 0.1:** the whole game as the Beta builds left it, with nothing changed in play since 0.1 Beta 3. 0.1 Beta 3
+(2026-12-01) brought no new systems, but fixes and balance from playtesting Beta 2 and one more full pass of the whole
+game: Subway's bomb sites moved into the south train and down onto the north track bed, with defenders spread out to
+posts round both; aiming while you run (Alt and right click); a Z tap that spots any enemy under the crosshair, out to
+250 m by day and about 125 m at night; and defenders' waits against Hard bots retuned on Woodland and Subway. Its full
+notes are `CHANGELOG.md` › 0.1 Beta 3.
 
-**New since 0.1 Beta 2:** everything above. 0.1 Beta 2 (2026-11-24) brought respawns in Attack / Defend and Plant The
-Bomb, BBs, sight and Spotted through the gaps in props, bots that spread over their routes, Subway open to everyone,
-Woodland better up close and faster, and quicker menus with new defaults.
-0.1 Beta 1 (2026-11-16) was the first Beta build: Depot made smaller and
+**Before that:** 0.1 Beta 2 (2026-11-24) brought respawns in Attack / Defend and Plant The Bomb, BBs, sight and Spotted
+through the gaps in props, bots that spread over their routes, Subway open to everyone, Woodland better up close and
+faster, and quicker menus with new defaults. 0.1 Beta 1 (2026-11-16) was the first Beta build: Depot made smaller and
 busier, Woodland's flags moved, bots taking five or six routes and noticing you like a person would, a Plant The Bomb
-fuse for each field, the order wheel with Spotted and Cover Me, softer shadows and volumetric haze.
-0.1 Dev 3 (2026-11-15) brought Plant The Bomb, the Pump Shotgun and the
-Compact SMG, levels up to 15, climbing onto ledges, Blender models for every map and the Sunlit Concrete look.
-0.1 Dev 2 (2026-11-09) rebuilt Depot as an indoor airsoft hall and Woodland as an open wood; brought smoke and flash
-bombs, the Sniper Rifle, detailed models of every replica and bot figures in real gear; and new menus and HUD. 0.1 Dev 1 (2026-10-30) was the first build: Depot, Woodland and a
+fuse for each field, the order wheel with Spotted and Cover Me, softer shadows and volumetric haze. 0.1 Dev 3
+(2026-11-15) brought Plant The Bomb, the Pump Shotgun and the Compact SMG, levels up to 15, climbing onto ledges,
+Blender models for every map and the Sunlit Concrete look. 0.1 Dev 2 (2026-11-09) rebuilt Depot as an indoor airsoft
+hall and Woodland as an open wood; brought smoke and flash bombs, the Sniper Rifle, detailed models of every replica and
+bot figures in real gear; and new menus and HUD. 0.1 Dev 1 (2026-10-30) was the first build: Depot, Woodland and a
 practice range, the AEG Rifle and the GBB Pistol, Elimination and Attack / Defend against bots, the hit call and
 walk-off, settings, saves and accessibility.
 
 ## Run it
 
 - **Players:** download the Windows installer or zip, or the Linux build, from the
-  [0.1 Beta 3 release page](https://github.com/ggbillyjoe3526/airsoft/releases/tag/0.1-beta.3): the Windows
-  installer (`Airsoft-0.1-beta.3-Windows-Setup.exe`), the Windows zip or the Linux zip. The installer is not signed
+  [0.1 release page](https://github.com/ggbillyjoe3526/airsoft/releases/tag/0.1.0): the Windows installer
+  (`Airsoft-0.1.0-Windows-Setup.exe`), the Windows zip or the Linux zip. The installer is not signed
   yet, so Windows warns about it: choose *More info*, then *Run anyway*.
 - **From source:** install Godot **4.7.2** (standard, not .NET), choose *Import*, pick this folder's `project.godot`
   and press F5.

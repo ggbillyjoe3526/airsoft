@@ -26,10 +26,10 @@ ends, time passes or small improvements pile up.
 |---|---|
 | 0.1 Dev 1, 0.1 Dev 2 … (`0.1-dev.1`, `0.1-dev.2` …) | **Dev**: building the game. Systems and content can be added, gameplay can change a lot, breaking changes are fine. Each build number is a full Dev release. |
 | 0.1 Beta 1, 0.1 Beta 2 … (`0.1-beta.1` …) | **Beta**: starts when the owner calls 0.1 feature complete. Fixes, balance, performance, stability, UX and polish; no new features unless he asks for one. |
-| 1.0 RC 1, 1.0 RC 2 … (`1.0-rc.1` …) | **Release candidate**: after 0.1 Beta 3 (owner, 2026-11-30 and 2026-12-01). Like Beta: fixes, balance, performance, stability, UX and polish, each build a candidate for 1.0. |
-| 1.0 (`1.0.0`) | The full launch and the first public release, in place of 0.1, with no Early Access stage (owner, 2026-11-30 and 2026-12-01): released when the owner calls the game complete (2026-10-12). |
-| 1.0.1, 1.0.2 … | Fixes, performance, balance, small UX and accessibility changes, small content, maintenance. |
-| Later | A themed update (Replica, Modes, Maps, Progression, and any more the owner adds), each with its own Dev and Beta builds, in the order he picks. Their numbers after 1.0 are his to set. |
+| 0.1 (`0.1.0`) | The first public release (owner, 2026-10-12): feature complete, light on content, released when the owner calls it a stable public product. It is the same game as 0.1 Beta 3, a plain release with no Early Access label (owner, 2026-12-02). |
+| 0.1.1, 0.1.2 … | Fixes, performance, balance, small UX and accessibility changes, small content, maintenance. |
+| 0.2, 0.3 … (`0.2.0` …) | A themed update (Replica, Modes, Maps, Progression, and any more the owner adds), each with its own Dev and Beta builds, in the order he picks. The next one shipped takes the next number. |
+| 1.0 (`1.0.0`) | The full launch: the owner calls the game complete (owner, 2026-10-12; "1.0 is the full launch", his card 2026-12-01). |
 
 ### The rules that come with it
 
@@ -37,12 +37,12 @@ ends, time passes or small improvements pile up.
   (`0.1-dev.1`, never `0.1-dev-1`). A GitHub release is titled "Airsoft 0.1 Dev 1".
 - **The order** (owner, 2026-10-18): "The first playable build will be tagged as "0.1 Dev 1". This will be followed
   by "0.1 Dev 2", "0.1 Dev 3", etc. Once out of Dev it will then move to "0.1 Beta 1", "0.1 Beta 2", etc and then
-  finally on to 0.1." That changed after 0.1 Beta 3 (owner, 2026-11-30): "the next version will be a 1.0 but I may
-  add RC to it. Not beta 4." He named it 1.0 RC 1 (decision card, 2026-12-01). The first public release is 1.0;
-  its tag is `1.0.0`.
+  finally on to 0.1." The first public release is named 0.1; its tag is `0.1.0`. After 0.1 Beta 3 he named 1.0 RC 1
+  next (2026-12-01), then took it back (2026-12-02): "The next version is "0.1" not "1.0". … This is not an RC. "0.1"
+  is exact same as 0.1 Beta 3."
 - **The Windows version number** (`tools/version.sh`) is four numbers that always go up: major, minor, the stage
-  (Dev 0, Beta 1, RC 2, release 3) and the build or patch number. 0.1 Beta 3 is 0.1.1.3, 1.0 RC 1 is 1.0.2.1, 1.0 is
-  1.0.3.0.
+  (Dev 0, Beta 1, RC 2, release 3) and the build or patch number. 0.1 Beta 3 is 0.1.1.3, 0.1 is 0.1.3.0, 0.1.1 is
+  0.1.3.1. The RC stage stays readable but no build uses it unless the owner names one.
 - **Only full releases are tagged** (owner, 2026-10-01). Playtests in between are plain commits; there are no letter
   checkpoints.
 - **Only the owner creates tags.** Sessions never create, rename or move one. After he tags, the next pull request
@@ -65,7 +65,7 @@ ends, time passes or small improvements pile up.
 - **What 0.1 is.** The browser game's 0.1 as the owner's rulings define it (owner, 2026-10-18): `docs/ROADMAP.md` ›
   What 0.1 is. 0.1 Dev 1 is the core slice (Depot, the AEG and GBB Pistol, bots, Elimination); the rest of 0.1 follows
   in later Dev builds. 0.1 is feature complete; its content can be light (owner, 2026-10-12).
-- **Later versions.** Every later feature has a themed update (`docs/ROADMAP.md` › After 1.0: the themed updates;
+- **Later versions.** Every later feature has a themed update (`docs/ROADMAP.md` › After 0.1: the themed updates;
   owner, 2026-10-05 and 2026-10-12). Don't build them during 0.1 unless the owner pulled them in. While 0.1 is in
   Dev, a system it needs goes there; new content (replicas, attachments, items, modes, maps, things to earn) goes to
   its update.
