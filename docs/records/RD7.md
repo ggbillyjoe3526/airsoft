@@ -54,7 +54,8 @@ Releases, steps 4 to 6:
   0.1.3.0), then uninstalled cleanly.
 - **The archive check** (step 6): PLAYTEST's last own task list from Beta 3 (ZS1) moved word for word to
   `docs/archive/0.1-beta/PLAYTEST-beta3.md`, named in `docs/archive/README.md`. `docs/DECISIONS.md` (188 KB) stays task
-  DA1's; KNOWN_ISSUES (54 KB) is all open rows.
+  DA1's; KNOWN_ISSUES (54 KB) is all open rows; ASSETS (82 KB) is the register of every shipped external asset
+  (CLAUDE.md §4), all live.
 - **The owner's checklist** is carried word for word to `/mnt/project-files/playtest/0.1.1-checklist.md` (54 open, new
   checks from N73); the 0.1 list is marked closed.
 - **Changelog note:** `changelog.d/next-build-0-1-1.md` (the changelog agent), written as 0.1.1's own release notes.
